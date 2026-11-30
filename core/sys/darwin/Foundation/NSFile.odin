@@ -418,19 +418,17 @@ foreign lib {
 	@(objc_type=FileManager, objc_selector="createDirectoryAtPath:attributes:", objc_name="createDirectoryAtPath_attributes")
 	FileManager_createDirectoryAtPath_attributes :: proc(self: ^FileManager, path: ^String, attributes: ^Dictionary) -> bool ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=FileManager, objc_selector="linkPath:toPath:handler:", objc_name="linkPath")
-		FileManager_linkPath :: proc(self: ^FileManager, src: ^String, dest: ^String, handler: id) -> bool ---
+	@(objc_type=FileManager, objc_selector="linkPath:toPath:handler:", objc_name="linkPath")
+	FileManager_linkPath :: proc(self: ^FileManager, src: ^String, dest: ^String, handler: id) -> bool ---
 
-		@(objc_type=FileManager, objc_selector="copyPath:toPath:handler:", objc_name="copyPath")
-		FileManager_copyPath :: proc(self: ^FileManager, src: ^String, dest: ^String, handler: id) -> bool ---
+	@(objc_type=FileManager, objc_selector="copyPath:toPath:handler:", objc_name="copyPath")
+	FileManager_copyPath :: proc(self: ^FileManager, src: ^String, dest: ^String, handler: id) -> bool ---
 
-		@(objc_type=FileManager, objc_selector="movePath:toPath:handler:", objc_name="movePath")
-		FileManager_movePath :: proc(self: ^FileManager, src: ^String, dest: ^String, handler: id) -> bool ---
+	@(objc_type=FileManager, objc_selector="movePath:toPath:handler:", objc_name="movePath")
+	FileManager_movePath :: proc(self: ^FileManager, src: ^String, dest: ^String, handler: id) -> bool ---
 
-		@(objc_type=FileManager, objc_selector="removeFileAtPath:handler:", objc_name="removeFileAtPath")
-		FileManager_removeFileAtPath :: proc(self: ^FileManager, path: ^String, handler: id) -> bool ---
-	}
+	@(objc_type=FileManager, objc_selector="removeFileAtPath:handler:", objc_name="removeFileAtPath")
+	FileManager_removeFileAtPath :: proc(self: ^FileManager, path: ^String, handler: id) -> bool ---
 
 	@(objc_type=FileManager, objc_selector="changeCurrentDirectoryPath:", objc_name="changeCurrentDirectoryPath")
 	FileManager_changeCurrentDirectoryPath :: proc(self: ^FileManager, path: ^String) -> bool ---
@@ -1089,31 +1087,29 @@ foreign lib {
 	@(objc_type=FileWrapper, objc_selector="symbolicLinkDestinationURL", objc_name="symbolicLinkDestinationURL")
 	FileWrapper_symbolicLinkDestinationURL :: proc(self: ^FileWrapper) -> ^URL ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=FileWrapper, objc_selector="initWithPath:", objc_name="initWithPath")
-		FileWrapper_initWithPath :: proc(self: ^FileWrapper, path: ^String) -> id ---
+	@(objc_type=FileWrapper, objc_selector="initWithPath:", objc_name="initWithPath")
+	FileWrapper_initWithPath :: proc(self: ^FileWrapper, path: ^String) -> id ---
 
-		@(objc_type=FileWrapper, objc_selector="initSymbolicLinkWithDestination:", objc_name="initSymbolicLinkWithDestination")
-		FileWrapper_initSymbolicLinkWithDestination :: proc(self: ^FileWrapper, path: ^String) -> id ---
+	@(objc_type=FileWrapper, objc_selector="initSymbolicLinkWithDestination:", objc_name="initSymbolicLinkWithDestination")
+	FileWrapper_initSymbolicLinkWithDestination :: proc(self: ^FileWrapper, path: ^String) -> id ---
 
-		@(objc_type=FileWrapper, objc_selector="needsToBeUpdatedFromPath:", objc_name="needsToBeUpdatedFromPath")
-		FileWrapper_needsToBeUpdatedFromPath :: proc(self: ^FileWrapper, path: ^String) -> bool ---
+	@(objc_type=FileWrapper, objc_selector="needsToBeUpdatedFromPath:", objc_name="needsToBeUpdatedFromPath")
+	FileWrapper_needsToBeUpdatedFromPath :: proc(self: ^FileWrapper, path: ^String) -> bool ---
 
-		@(objc_type=FileWrapper, objc_selector="updateFromPath:", objc_name="updateFromPath")
-		FileWrapper_updateFromPath :: proc(self: ^FileWrapper, path: ^String) -> bool ---
+	@(objc_type=FileWrapper, objc_selector="updateFromPath:", objc_name="updateFromPath")
+	FileWrapper_updateFromPath :: proc(self: ^FileWrapper, path: ^String) -> bool ---
 
-		@(objc_type=FileWrapper, objc_selector="writeToFile:atomically:updateFilenames:", objc_name="writeToFile")
-		FileWrapper_writeToFile :: proc(self: ^FileWrapper, path: ^String, atomicFlag: bool, updateFilenamesFlag: bool) -> bool ---
+	@(objc_type=FileWrapper, objc_selector="writeToFile:atomically:updateFilenames:", objc_name="writeToFile")
+	FileWrapper_writeToFile :: proc(self: ^FileWrapper, path: ^String, atomicFlag: bool, updateFilenamesFlag: bool) -> bool ---
 
-		@(objc_type=FileWrapper, objc_selector="addFileWithPath:", objc_name="addFileWithPath")
-		FileWrapper_addFileWithPath :: proc(self: ^FileWrapper, path: ^String) -> ^String ---
+	@(objc_type=FileWrapper, objc_selector="addFileWithPath:", objc_name="addFileWithPath")
+	FileWrapper_addFileWithPath :: proc(self: ^FileWrapper, path: ^String) -> ^String ---
 
-		@(objc_type=FileWrapper, objc_selector="addSymbolicLinkWithDestination:preferredFilename:", objc_name="addSymbolicLinkWithDestination")
-		FileWrapper_addSymbolicLinkWithDestination :: proc(self: ^FileWrapper, path: ^String, filename: ^String) -> ^String ---
+	@(objc_type=FileWrapper, objc_selector="addSymbolicLinkWithDestination:preferredFilename:", objc_name="addSymbolicLinkWithDestination")
+	FileWrapper_addSymbolicLinkWithDestination :: proc(self: ^FileWrapper, path: ^String, filename: ^String) -> ^String ---
 
-		@(objc_type=FileWrapper, objc_selector="symbolicLinkDestination", objc_name="symbolicLinkDestination")
-		FileWrapper_symbolicLinkDestination :: proc(self: ^FileWrapper) -> ^String ---
-	}
+	@(objc_type=FileWrapper, objc_selector="symbolicLinkDestination", objc_name="symbolicLinkDestination")
+	FileWrapper_symbolicLinkDestination :: proc(self: ^FileWrapper) -> ^String ---
 }
 
 

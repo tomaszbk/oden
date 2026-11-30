@@ -3,9 +3,6 @@ package runtime
 
 import "base:intrinsics"
 
-@(private="file")
-IS_WASM :: ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32
-
 @(private)
 RUNTIME_LINKAGE :: "strong"   when ODIN_USE_SEPARATE_MODULES else
 				   "internal" when ODIN_NO_ENTRY_POINT && (ODIN_BUILD_MODE == .Static || ODIN_BUILD_MODE == .Dynamic || ODIN_BUILD_MODE == .Object) else
@@ -17,17 +14,13 @@ RUNTIME_REQUIRE :: false // !ODIN_TILDE
 @(private)
 __float16 :: f16 when __ODIN_LLVM_F16_SUPPORTED else u16
 
-HAS_HARDWARE_SIMD :: false when (ODIN_ARCH == .amd64 || ODIN_ARCH == .i386) && !intrinsics.has_target_feature("sse2") else
-	false when (ODIN_ARCH == .arm64 || ODIN_ARCH == .arm32) && !intrinsics.has_target_feature("neon") else
-	false when (ODIN_ARCH == .wasm64p32 || ODIN_ARCH == .wasm32) && !intrinsics.has_target_feature("simd128") else
-	false when (ODIN_ARCH == .riscv64) && !intrinsics.has_target_feature("v") else
-	true
+HAS_HARDWARE_SIMD :: intrinsics.has_target_feature("sse2") when ODIN_ARCH == .amd64 else intrinsics.has_target_feature("neon")
 
 // Size of a native SIMD register for the current compilation target
 NATIVE_SIMD_BIT_WIDTH ::
 	512 when (ODIN_ARCH == .amd64) && intrinsics.has_target_feature("avx512f") else
 	256 when (ODIN_ARCH == .amd64) && (intrinsics.has_target_feature("avx2") || intrinsics.has_target_feature("avx")) else
-	// Fallback for no hardware SIMD, but also SSE, NEON, SVE, RVV and WASM SIMD128.
+	// SSE and NEON use 128-bit registers.
 	128
 
 @(private)
@@ -631,7 +624,7 @@ cstring_len :: proc "contextless" (s: cstring) -> int {
 			}
 		}
 
-		when ODIN_ARCH == .amd64 || ODIN_ARCH == .i386 {
+		when ODIN_ARCH == .amd64 {
 			for _ in 0..<128/SIZE-1 {
 				p += SIZE
 				v = intrinsics.volatile_load((^V)(p))
@@ -738,7 +731,7 @@ cstring16_len :: proc "contextless" (s: cstring16) -> int {
 				}
 			}
 
-			when ODIN_ARCH == .amd64 || ODIN_ARCH == .i386 {
+			when ODIN_ARCH == .amd64 {
 				for _ in 0..<128/SIZE-1 {
 					p += SIZE
 					v = intrinsics.volatile_load((^V)(p))
@@ -837,7 +830,7 @@ cstring16_to_string16 :: proc "contextless" (s: cstring16) -> string16 {
 
 @(no_sanitize_address)
 cstring_eq :: proc "contextless" (lhs, rhs: cstring) -> bool {
-	when HAS_HARDWARE_SIMD && (ODIN_ARCH == .amd64 || ODIN_ARCH == .i386) {
+	when HAS_HARDWARE_SIMD && ODIN_ARCH == .amd64 {
 		return cstring_cmp(lhs, rhs) == 0
 	} else {
 		x := ([^]byte)(lhs)
@@ -868,7 +861,7 @@ cstring_cmp :: proc "contextless" (lhs, rhs: cstring) -> int {
 		return -1 if x == nil else +1
 	}
 
-	when HAS_HARDWARE_SIMD && (ODIN_ARCH == .amd64 || ODIN_ARCH == .i386) {
+	when HAS_HARDWARE_SIMD && ODIN_ARCH == .amd64 {
 		AVX2 :: ODIN_ARCH == .amd64 && intrinsics.has_target_feature("avx2")
 		V    :: #simd[32]u8 when AVX2 else #simd[16]u8
 		M    :: u32         when AVX2 else u16
@@ -935,7 +928,7 @@ cstring16_eq :: proc "contextless" (lhs, rhs: cstring16) -> bool {
 		return false
 	}
 
-	when HAS_HARDWARE_SIMD && (ODIN_ARCH == .amd64 || ODIN_ARCH == .i386) {
+	when HAS_HARDWARE_SIMD && ODIN_ARCH == .amd64 {
 		AVX2  :: ODIN_ARCH == .amd64 && intrinsics.has_target_feature("avx2")
 		V     :: #simd[16]u16 when AVX2 else #simd[8]u16
 		M     :: u16          when AVX2 else u8
@@ -1519,15 +1512,9 @@ f16_to_f32 :: proc "contextless" (value_: __float16) -> f32 {
 // land in `s0` at both ends and every `_Float16` conversion in C code linked against this runtime
 // reads whatever the other register happened to hold. Everywhere else the helpers really do take
 // and return floats, so only arm32 changes shape.
-when ODIN_ARCH == .arm32 {
-	__f16_abi :: u16
-	__f32_abi :: u32
-	__f64_abi :: u64
-} else {
-	__f16_abi :: __float16
-	__f32_abi :: f32
-	__f64_abi :: f64
-}
+__f16_abi :: __float16
+__f32_abi :: f32
+__f64_abi :: f64
 
 @(link_name="__truncsfhf2", linkage=RUNTIME_LINKAGE, require=RUNTIME_REQUIRE)
 truncsfhf2 :: proc "c" (value: __f32_abi) -> __f16_abi {

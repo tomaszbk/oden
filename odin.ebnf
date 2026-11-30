@@ -130,7 +130,6 @@ Stmt             = EmptyStmt
                  | DeferStmt
                  | ReturnStmt ";"
                  | BranchStmt ";"
-                 | UsingStmt ";"
                  | Attribute Stmt
                  | Label Stmt
                  | ForeignBlock
@@ -216,10 +215,6 @@ DeferStmt        = "defer" ( Stmt | ( "{" StmtList "}" ) ) ;
 
 ReturnStmt       = [ ReturnStmtDirectivePrefix ] "return" [ ExprList ] ;
 ReturnStmtDirectivePrefix = "#force_inline" | "#force_no_inline" | "#must_tail" ;
-
-/* Using Statement */
-
-UsingStmt        = "using" ( IdentList | Expr ) ;
 
 /* Simple Statement (used in control flow init) */
 
@@ -454,8 +449,7 @@ ProcParamType    = Type
 PolyIdent        = [ "$" ] IDENT ;
 PolyIdentList    = PolyIdent { "," PolyIdent } ;
 
-ParamPrefix      = "using"
-                 | "#no_alias"
+ParamPrefix      = "#no_alias"
                  | "#any_int"
                  | "#by_ptr"
                  | "#c_vararg"

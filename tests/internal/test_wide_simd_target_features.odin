@@ -1,4 +1,4 @@
-#+build i386, amd64
+#+build linux
 package test_internal
 
 import "base:intrinsics"

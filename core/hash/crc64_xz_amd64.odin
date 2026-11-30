@@ -1,4 +1,4 @@
-#+build amd64
+#+build linux
 package hash
 
 import "core:simd/x86"

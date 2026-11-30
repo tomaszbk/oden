@@ -29,12 +29,10 @@ NSObject  :: intrinsics.objc_object
 MTLDevice :: intrinsics.objc_object
 cl_device_id :: struct {}
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	@(link_prefix="CG", default_calling_convention="c")
-	foreign lib {
-		DisplayCreateUUIDFromDisplayID :: proc( displayID: DirectDisplayID ) -> CF.UUIDRef ---
-		DisplayGetDisplayIDFromUUID :: proc( uuid: CF.UUIDRef ) -> DirectDisplayID ---
-	}
+@(link_prefix="CG", default_calling_convention="c")
+foreign lib {
+	DisplayCreateUUIDFromDisplayID :: proc( displayID: DirectDisplayID ) -> CF.UUIDRef ---
+	DisplayGetDisplayIDFromUUID :: proc( uuid: CF.UUIDRef ) -> DirectDisplayID ---
 }
 
 
@@ -355,82 +353,80 @@ foreign lib {
 	@(link_name="kCGPDFTagPropertyLanguageText")
 	PDFTagPropertyLanguageText: PDFTagProperty
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="kCGWindowNumber")
-		WindowNumber: CF.StringRef
+	@(link_name="kCGWindowNumber")
+	WindowNumber: CF.StringRef
 
-		@(link_name="kCGWindowStoreType")
-		WindowStoreType: CF.StringRef
+	@(link_name="kCGWindowStoreType")
+	WindowStoreType: CF.StringRef
 
-		@(link_name="kCGWindowLayer")
-		WindowLayer: CF.StringRef
+	@(link_name="kCGWindowLayer")
+	WindowLayer: CF.StringRef
 
-		@(link_name="kCGWindowBounds")
-		WindowBounds: CF.StringRef
+	@(link_name="kCGWindowBounds")
+	WindowBounds: CF.StringRef
 
-		@(link_name="kCGWindowSharingState")
-		WindowSharingState: CF.StringRef
+	@(link_name="kCGWindowSharingState")
+	WindowSharingState: CF.StringRef
 
-		@(link_name="kCGWindowAlpha")
-		WindowAlpha: CF.StringRef
+	@(link_name="kCGWindowAlpha")
+	WindowAlpha: CF.StringRef
 
-		@(link_name="kCGWindowOwnerPID")
-		WindowOwnerPID: CF.StringRef
+	@(link_name="kCGWindowOwnerPID")
+	WindowOwnerPID: CF.StringRef
 
-		@(link_name="kCGWindowMemoryUsage")
-		WindowMemoryUsage: CF.StringRef
+	@(link_name="kCGWindowMemoryUsage")
+	WindowMemoryUsage: CF.StringRef
 
-		@(link_name="kCGWindowWorkspace")
-		WindowWorkspace: CF.StringRef
+	@(link_name="kCGWindowWorkspace")
+	WindowWorkspace: CF.StringRef
 
-		@(link_name="kCGWindowOwnerName")
-		WindowOwnerName: CF.StringRef
+	@(link_name="kCGWindowOwnerName")
+	WindowOwnerName: CF.StringRef
 
-		@(link_name="kCGWindowName")
-		WindowName: CF.StringRef
+	@(link_name="kCGWindowName")
+	WindowName: CF.StringRef
 
-		@(link_name="kCGWindowIsOnscreen")
-		WindowIsOnscreen: CF.StringRef
+	@(link_name="kCGWindowIsOnscreen")
+	WindowIsOnscreen: CF.StringRef
 
-		@(link_name="kCGWindowBackingLocationVideoMemory")
-		WindowBackingLocationVideoMemory: CF.StringRef
+	@(link_name="kCGWindowBackingLocationVideoMemory")
+	WindowBackingLocationVideoMemory: CF.StringRef
 
-		@(link_name="kCGDisplayShowDuplicateLowResolutionModes")
-		DisplayShowDuplicateLowResolutionModes: CF.StringRef
+	@(link_name="kCGDisplayShowDuplicateLowResolutionModes")
+	DisplayShowDuplicateLowResolutionModes: CF.StringRef
 
-		@(link_name="kCGDisplayStreamSourceRect")
-		DisplayStreamSourceRect: CF.StringRef
+	@(link_name="kCGDisplayStreamSourceRect")
+	DisplayStreamSourceRect: CF.StringRef
 
-		@(link_name="kCGDisplayStreamDestinationRect")
-		DisplayStreamDestinationRect: CF.StringRef
+	@(link_name="kCGDisplayStreamDestinationRect")
+	DisplayStreamDestinationRect: CF.StringRef
 
-		@(link_name="kCGDisplayStreamPreserveAspectRatio")
-		DisplayStreamPreserveAspectRatio: CF.StringRef
+	@(link_name="kCGDisplayStreamPreserveAspectRatio")
+	DisplayStreamPreserveAspectRatio: CF.StringRef
 
-		@(link_name="kCGDisplayStreamColorSpace")
-		DisplayStreamColorSpace: CF.StringRef
+	@(link_name="kCGDisplayStreamColorSpace")
+	DisplayStreamColorSpace: CF.StringRef
 
-		@(link_name="kCGDisplayStreamMinimumFrameTime")
-		DisplayStreamMinimumFrameTime: CF.StringRef
+	@(link_name="kCGDisplayStreamMinimumFrameTime")
+	DisplayStreamMinimumFrameTime: CF.StringRef
 
-		@(link_name="kCGDisplayStreamShowCursor")
-		DisplayStreamShowCursor: CF.StringRef
+	@(link_name="kCGDisplayStreamShowCursor")
+	DisplayStreamShowCursor: CF.StringRef
 
-		@(link_name="kCGDisplayStreamQueueDepth")
-		DisplayStreamQueueDepth: CF.StringRef
+	@(link_name="kCGDisplayStreamQueueDepth")
+	DisplayStreamQueueDepth: CF.StringRef
 
-		@(link_name="kCGDisplayStreamYCbCrMatrix")
-		DisplayStreamYCbCrMatrix: CF.StringRef
+	@(link_name="kCGDisplayStreamYCbCrMatrix")
+	DisplayStreamYCbCrMatrix: CF.StringRef
 
-		@(link_name="kCGDisplayStreamYCbCrMatrix_ITU_R_709_2")
-		DisplayStreamYCbCrMatrix_ITU_R_709_2: CF.StringRef
+	@(link_name="kCGDisplayStreamYCbCrMatrix_ITU_R_709_2")
+	DisplayStreamYCbCrMatrix_ITU_R_709_2: CF.StringRef
 
-		@(link_name="kCGDisplayStreamYCbCrMatrix_ITU_R_601_4")
-		DisplayStreamYCbCrMatrix_ITU_R_601_4: CF.StringRef
+	@(link_name="kCGDisplayStreamYCbCrMatrix_ITU_R_601_4")
+	DisplayStreamYCbCrMatrix_ITU_R_601_4: CF.StringRef
 
-		@(link_name="kCGDisplayStreamYCbCrMatrix_SMPTE_240M_1995")
-		DisplayStreamYCbCrMatrix_SMPTE_240M_1995: CF.StringRef
-	}
+	@(link_name="kCGDisplayStreamYCbCrMatrix_SMPTE_240M_1995")
+	DisplayStreamYCbCrMatrix_SMPTE_240M_1995: CF.StringRef
 
 	@(link_name="CGRectGetMinX")
 	RectGetMinX :: proc(rect: Rect) -> Float ---
@@ -2028,592 +2024,590 @@ foreign lib {
 	@(link_name="CGPDFOperatorTableSetCallback")
 	PDFOperatorTableSetCallback :: proc(table: PDFOperatorTableRef, name: cstring, callback: PDFOperatorCallback) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="CGWindowListCopyWindowInfo")
-		WindowListCopyWindowInfo :: proc(option: WindowListOption, relativeToWindow: WindowID) -> CF.ArrayRef ---
+	@(link_name="CGWindowListCopyWindowInfo")
+	WindowListCopyWindowInfo :: proc(option: WindowListOption, relativeToWindow: WindowID) -> CF.ArrayRef ---
 
-		@(link_name="CGWindowListCreate")
-		WindowListCreate :: proc(option: WindowListOption, relativeToWindow: WindowID) -> CF.ArrayRef ---
+	@(link_name="CGWindowListCreate")
+	WindowListCreate :: proc(option: WindowListOption, relativeToWindow: WindowID) -> CF.ArrayRef ---
 
-		@(link_name="CGWindowListCreateDescriptionFromArray")
-		WindowListCreateDescriptionFromArray :: proc(windowArray: CF.ArrayRef) -> CF.ArrayRef ---
+	@(link_name="CGWindowListCreateDescriptionFromArray")
+	WindowListCreateDescriptionFromArray :: proc(windowArray: CF.ArrayRef) -> CF.ArrayRef ---
 
-		@(link_name="CGWindowListCreateImage")
-		WindowListCreateImage :: proc(screenBounds: Rect, listOption: WindowListOption, windowID: WindowID, imageOption: WindowImageOption) -> ImageRef ---
+	@(link_name="CGWindowListCreateImage")
+	WindowListCreateImage :: proc(screenBounds: Rect, listOption: WindowListOption, windowID: WindowID, imageOption: WindowImageOption) -> ImageRef ---
 
-		@(link_name="CGWindowListCreateImageFromArray")
-		WindowListCreateImageFromArray :: proc(screenBounds: Rect, windowArray: CF.ArrayRef, imageOption: WindowImageOption) -> ImageRef ---
+	@(link_name="CGWindowListCreateImageFromArray")
+	WindowListCreateImageFromArray :: proc(screenBounds: Rect, windowArray: CF.ArrayRef, imageOption: WindowImageOption) -> ImageRef ---
 
-		@(link_name="CGPreflightScreenCaptureAccess")
-		PreflightScreenCaptureAccess :: proc() -> cffi.bool ---
+	@(link_name="CGPreflightScreenCaptureAccess")
+	PreflightScreenCaptureAccess :: proc() -> cffi.bool ---
 
-		@(link_name="CGRequestScreenCaptureAccess")
-		RequestScreenCaptureAccess :: proc() -> cffi.bool ---
+	@(link_name="CGRequestScreenCaptureAccess")
+	RequestScreenCaptureAccess :: proc() -> cffi.bool ---
 
-		@(link_name="CGWindowLevelForKey")
-		WindowLevelForKey :: proc(key: WindowLevelKey) -> WindowLevel ---
+	@(link_name="CGWindowLevelForKey")
+	WindowLevelForKey :: proc(key: WindowLevelKey) -> WindowLevel ---
 
-		@(link_name="CGMainDisplayID")
-		MainDisplayID :: proc() -> DirectDisplayID ---
+	@(link_name="CGMainDisplayID")
+	MainDisplayID :: proc() -> DirectDisplayID ---
 
-		@(link_name="CGGetDisplaysWithPoint")
-		GetDisplaysWithPoint :: proc(point: Point, maxDisplays: cffi.uint32_t, displays: ^DirectDisplayID, matchingDisplayCount: ^cffi.uint32_t) -> Error ---
+	@(link_name="CGGetDisplaysWithPoint")
+	GetDisplaysWithPoint :: proc(point: Point, maxDisplays: cffi.uint32_t, displays: ^DirectDisplayID, matchingDisplayCount: ^cffi.uint32_t) -> Error ---
 
-		@(link_name="CGGetDisplaysWithRect")
-		GetDisplaysWithRect :: proc(rect: Rect, maxDisplays: cffi.uint32_t, displays: ^DirectDisplayID, matchingDisplayCount: ^cffi.uint32_t) -> Error ---
+	@(link_name="CGGetDisplaysWithRect")
+	GetDisplaysWithRect :: proc(rect: Rect, maxDisplays: cffi.uint32_t, displays: ^DirectDisplayID, matchingDisplayCount: ^cffi.uint32_t) -> Error ---
 
-		@(link_name="CGGetDisplaysWithOpenGLDisplayMask")
-		GetDisplaysWithOpenGLDisplayMask :: proc(mask: OpenGLDisplayMask, maxDisplays: cffi.uint32_t, displays: ^DirectDisplayID, matchingDisplayCount: ^cffi.uint32_t) -> Error ---
+	@(link_name="CGGetDisplaysWithOpenGLDisplayMask")
+	GetDisplaysWithOpenGLDisplayMask :: proc(mask: OpenGLDisplayMask, maxDisplays: cffi.uint32_t, displays: ^DirectDisplayID, matchingDisplayCount: ^cffi.uint32_t) -> Error ---
 
-		@(link_name="CGGetActiveDisplayList")
-		GetActiveDisplayList :: proc(maxDisplays: cffi.uint32_t, activeDisplays: ^DirectDisplayID, displayCount: ^cffi.uint32_t) -> Error ---
+	@(link_name="CGGetActiveDisplayList")
+	GetActiveDisplayList :: proc(maxDisplays: cffi.uint32_t, activeDisplays: ^DirectDisplayID, displayCount: ^cffi.uint32_t) -> Error ---
 
-		@(link_name="CGGetOnlineDisplayList")
-		GetOnlineDisplayList :: proc(maxDisplays: cffi.uint32_t, onlineDisplays: ^DirectDisplayID, displayCount: ^cffi.uint32_t) -> Error ---
+	@(link_name="CGGetOnlineDisplayList")
+	GetOnlineDisplayList :: proc(maxDisplays: cffi.uint32_t, onlineDisplays: ^DirectDisplayID, displayCount: ^cffi.uint32_t) -> Error ---
 
-		@(link_name="CGDisplayIDToOpenGLDisplayMask")
-		DisplayIDToOpenGLDisplayMask :: proc(display: DirectDisplayID) -> OpenGLDisplayMask ---
+	@(link_name="CGDisplayIDToOpenGLDisplayMask")
+	DisplayIDToOpenGLDisplayMask :: proc(display: DirectDisplayID) -> OpenGLDisplayMask ---
 
-		@(link_name="CGOpenGLDisplayMaskToDisplayID")
-		OpenGLDisplayMaskToDisplayID :: proc(mask: OpenGLDisplayMask) -> DirectDisplayID ---
+	@(link_name="CGOpenGLDisplayMaskToDisplayID")
+	OpenGLDisplayMaskToDisplayID :: proc(mask: OpenGLDisplayMask) -> DirectDisplayID ---
 
-		@(link_name="CGDisplayBounds")
-		DisplayBounds :: proc(display: DirectDisplayID) -> Rect ---
+	@(link_name="CGDisplayBounds")
+	DisplayBounds :: proc(display: DirectDisplayID) -> Rect ---
 
-		@(link_name="CGDisplayPixelsWide")
-		DisplayPixelsWide :: proc(display: DirectDisplayID) -> cffi.size_t ---
+	@(link_name="CGDisplayPixelsWide")
+	DisplayPixelsWide :: proc(display: DirectDisplayID) -> cffi.size_t ---
 
-		@(link_name="CGDisplayPixelsHigh")
-		DisplayPixelsHigh :: proc(display: DirectDisplayID) -> cffi.size_t ---
+	@(link_name="CGDisplayPixelsHigh")
+	DisplayPixelsHigh :: proc(display: DirectDisplayID) -> cffi.size_t ---
 
-		@(link_name="CGDisplayCopyAllDisplayModes")
-		DisplayCopyAllDisplayModes :: proc(display: DirectDisplayID, options: CF.DictionaryRef) -> CF.ArrayRef ---
+	@(link_name="CGDisplayCopyAllDisplayModes")
+	DisplayCopyAllDisplayModes :: proc(display: DirectDisplayID, options: CF.DictionaryRef) -> CF.ArrayRef ---
 
-		@(link_name="CGDisplayCopyDisplayMode")
-		DisplayCopyDisplayMode :: proc(display: DirectDisplayID) -> DisplayModeRef ---
+	@(link_name="CGDisplayCopyDisplayMode")
+	DisplayCopyDisplayMode :: proc(display: DirectDisplayID) -> DisplayModeRef ---
 
-		@(link_name="CGDisplaySetDisplayMode")
-		DisplaySetDisplayMode :: proc(display: DirectDisplayID, mode: DisplayModeRef, options: CF.DictionaryRef) -> Error ---
+	@(link_name="CGDisplaySetDisplayMode")
+	DisplaySetDisplayMode :: proc(display: DirectDisplayID, mode: DisplayModeRef, options: CF.DictionaryRef) -> Error ---
 
-		@(link_name="CGDisplayModeGetWidth")
-		DisplayModeGetWidth :: proc(mode: DisplayModeRef) -> cffi.size_t ---
+	@(link_name="CGDisplayModeGetWidth")
+	DisplayModeGetWidth :: proc(mode: DisplayModeRef) -> cffi.size_t ---
 
-		@(link_name="CGDisplayModeGetHeight")
-		DisplayModeGetHeight :: proc(mode: DisplayModeRef) -> cffi.size_t ---
+	@(link_name="CGDisplayModeGetHeight")
+	DisplayModeGetHeight :: proc(mode: DisplayModeRef) -> cffi.size_t ---
 
-		@(link_name="CGDisplayModeCopyPixelEncoding")
-		DisplayModeCopyPixelEncoding :: proc(mode: DisplayModeRef) -> CF.StringRef ---
+	@(link_name="CGDisplayModeCopyPixelEncoding")
+	DisplayModeCopyPixelEncoding :: proc(mode: DisplayModeRef) -> CF.StringRef ---
 
-		@(link_name="CGDisplayModeGetRefreshRate")
-		DisplayModeGetRefreshRate :: proc(mode: DisplayModeRef) -> cffi.double ---
+	@(link_name="CGDisplayModeGetRefreshRate")
+	DisplayModeGetRefreshRate :: proc(mode: DisplayModeRef) -> cffi.double ---
 
-		@(link_name="CGDisplayModeGetIOFlags")
-		DisplayModeGetIOFlags :: proc(mode: DisplayModeRef) -> cffi.uint32_t ---
+	@(link_name="CGDisplayModeGetIOFlags")
+	DisplayModeGetIOFlags :: proc(mode: DisplayModeRef) -> cffi.uint32_t ---
 
-		@(link_name="CGDisplayModeGetIODisplayModeID")
-		DisplayModeGetIODisplayModeID :: proc(mode: DisplayModeRef) -> cffi.int32_t ---
+	@(link_name="CGDisplayModeGetIODisplayModeID")
+	DisplayModeGetIODisplayModeID :: proc(mode: DisplayModeRef) -> cffi.int32_t ---
 
-		@(link_name="CGDisplayModeIsUsableForDesktopGUI")
-		DisplayModeIsUsableForDesktopGUI :: proc(mode: DisplayModeRef) -> cffi.bool ---
+	@(link_name="CGDisplayModeIsUsableForDesktopGUI")
+	DisplayModeIsUsableForDesktopGUI :: proc(mode: DisplayModeRef) -> cffi.bool ---
 
-		@(link_name="CGDisplayModeGetTypeID")
-		DisplayModeGetTypeID :: proc() -> CF.TypeID ---
+	@(link_name="CGDisplayModeGetTypeID")
+	DisplayModeGetTypeID :: proc() -> CF.TypeID ---
 
-		@(link_name="CGDisplayModeRetain")
-		DisplayModeRetain :: proc(mode: DisplayModeRef) -> DisplayModeRef ---
+	@(link_name="CGDisplayModeRetain")
+	DisplayModeRetain :: proc(mode: DisplayModeRef) -> DisplayModeRef ---
 
-		@(link_name="CGDisplayModeRelease")
-		DisplayModeRelease :: proc(mode: DisplayModeRef) ---
+	@(link_name="CGDisplayModeRelease")
+	DisplayModeRelease :: proc(mode: DisplayModeRef) ---
 
-		@(link_name="CGDisplayModeGetPixelWidth")
-		DisplayModeGetPixelWidth :: proc(mode: DisplayModeRef) -> cffi.size_t ---
+	@(link_name="CGDisplayModeGetPixelWidth")
+	DisplayModeGetPixelWidth :: proc(mode: DisplayModeRef) -> cffi.size_t ---
 
-		@(link_name="CGDisplayModeGetPixelHeight")
-		DisplayModeGetPixelHeight :: proc(mode: DisplayModeRef) -> cffi.size_t ---
+	@(link_name="CGDisplayModeGetPixelHeight")
+	DisplayModeGetPixelHeight :: proc(mode: DisplayModeRef) -> cffi.size_t ---
 
-		@(link_name="CGSetDisplayTransferByFormula")
-		SetDisplayTransferByFormula :: proc(display: DirectDisplayID, redMin: GammaValue, redMax: GammaValue, redGamma: GammaValue, greenMin: GammaValue, greenMax: GammaValue, greenGamma: GammaValue, blueMin: GammaValue, blueMax: GammaValue, blueGamma: GammaValue) -> Error ---
+	@(link_name="CGSetDisplayTransferByFormula")
+	SetDisplayTransferByFormula :: proc(display: DirectDisplayID, redMin: GammaValue, redMax: GammaValue, redGamma: GammaValue, greenMin: GammaValue, greenMax: GammaValue, greenGamma: GammaValue, blueMin: GammaValue, blueMax: GammaValue, blueGamma: GammaValue) -> Error ---
 
-		@(link_name="CGGetDisplayTransferByFormula")
-		GetDisplayTransferByFormula :: proc(display: DirectDisplayID, redMin: ^GammaValue, redMax: ^GammaValue, redGamma: ^GammaValue, greenMin: ^GammaValue, greenMax: ^GammaValue, greenGamma: ^GammaValue, blueMin: ^GammaValue, blueMax: ^GammaValue, blueGamma: ^GammaValue) -> Error ---
+	@(link_name="CGGetDisplayTransferByFormula")
+	GetDisplayTransferByFormula :: proc(display: DirectDisplayID, redMin: ^GammaValue, redMax: ^GammaValue, redGamma: ^GammaValue, greenMin: ^GammaValue, greenMax: ^GammaValue, greenGamma: ^GammaValue, blueMin: ^GammaValue, blueMax: ^GammaValue, blueGamma: ^GammaValue) -> Error ---
 
-		@(link_name="CGDisplayGammaTableCapacity")
-		DisplayGammaTableCapacity :: proc(display: DirectDisplayID) -> cffi.uint32_t ---
+	@(link_name="CGDisplayGammaTableCapacity")
+	DisplayGammaTableCapacity :: proc(display: DirectDisplayID) -> cffi.uint32_t ---
 
-		@(link_name="CGSetDisplayTransferByTable")
-		SetDisplayTransferByTable :: proc(display: DirectDisplayID, tableSize: cffi.uint32_t, redTable: ^GammaValue, greenTable: ^GammaValue, blueTable: ^GammaValue) -> Error ---
+	@(link_name="CGSetDisplayTransferByTable")
+	SetDisplayTransferByTable :: proc(display: DirectDisplayID, tableSize: cffi.uint32_t, redTable: ^GammaValue, greenTable: ^GammaValue, blueTable: ^GammaValue) -> Error ---
 
-		@(link_name="CGGetDisplayTransferByTable")
-		GetDisplayTransferByTable :: proc(display: DirectDisplayID, capacity: cffi.uint32_t, redTable: ^GammaValue, greenTable: ^GammaValue, blueTable: ^GammaValue, sampleCount: ^cffi.uint32_t) -> Error ---
+	@(link_name="CGGetDisplayTransferByTable")
+	GetDisplayTransferByTable :: proc(display: DirectDisplayID, capacity: cffi.uint32_t, redTable: ^GammaValue, greenTable: ^GammaValue, blueTable: ^GammaValue, sampleCount: ^cffi.uint32_t) -> Error ---
 
-		@(link_name="CGSetDisplayTransferByByteTable")
-		SetDisplayTransferByByteTable :: proc(display: DirectDisplayID, tableSize: cffi.uint32_t, redTable: ^cffi.uint8_t, greenTable: ^cffi.uint8_t, blueTable: ^cffi.uint8_t) -> Error ---
+	@(link_name="CGSetDisplayTransferByByteTable")
+	SetDisplayTransferByByteTable :: proc(display: DirectDisplayID, tableSize: cffi.uint32_t, redTable: ^cffi.uint8_t, greenTable: ^cffi.uint8_t, blueTable: ^cffi.uint8_t) -> Error ---
 
-		@(link_name="CGDisplayRestoreColorSyncSettings")
-		DisplayRestoreColorSyncSettings :: proc() ---
+	@(link_name="CGDisplayRestoreColorSyncSettings")
+	DisplayRestoreColorSyncSettings :: proc() ---
 
-		@(link_name="CGDisplayIsCaptured")
-		DisplayIsCaptured :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
+	@(link_name="CGDisplayIsCaptured")
+	DisplayIsCaptured :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayCapture")
-		DisplayCapture :: proc(display: DirectDisplayID) -> Error ---
+	@(link_name="CGDisplayCapture")
+	DisplayCapture :: proc(display: DirectDisplayID) -> Error ---
 
-		@(link_name="CGDisplayCaptureWithOptions")
-		DisplayCaptureWithOptions :: proc(display: DirectDisplayID, options: CaptureOptions) -> Error ---
+	@(link_name="CGDisplayCaptureWithOptions")
+	DisplayCaptureWithOptions :: proc(display: DirectDisplayID, options: CaptureOptions) -> Error ---
 
-		@(link_name="CGDisplayRelease")
-		DisplayRelease :: proc(display: DirectDisplayID) -> Error ---
+	@(link_name="CGDisplayRelease")
+	DisplayRelease :: proc(display: DirectDisplayID) -> Error ---
 
-		@(link_name="CGCaptureAllDisplays")
-		CaptureAllDisplays :: proc() -> Error ---
+	@(link_name="CGCaptureAllDisplays")
+	CaptureAllDisplays :: proc() -> Error ---
 
-		@(link_name="CGCaptureAllDisplaysWithOptions")
-		CaptureAllDisplaysWithOptions :: proc(options: CaptureOptions) -> Error ---
+	@(link_name="CGCaptureAllDisplaysWithOptions")
+	CaptureAllDisplaysWithOptions :: proc(options: CaptureOptions) -> Error ---
 
-		@(link_name="CGReleaseAllDisplays")
-		ReleaseAllDisplays :: proc() -> Error ---
+	@(link_name="CGReleaseAllDisplays")
+	ReleaseAllDisplays :: proc() -> Error ---
 
-		@(link_name="CGShieldingWindowID")
-		ShieldingWindowID :: proc(display: DirectDisplayID) -> WindowID ---
+	@(link_name="CGShieldingWindowID")
+	ShieldingWindowID :: proc(display: DirectDisplayID) -> WindowID ---
 
-		@(link_name="CGShieldingWindowLevel")
-		ShieldingWindowLevel :: proc() -> WindowLevel ---
+	@(link_name="CGShieldingWindowLevel")
+	ShieldingWindowLevel :: proc() -> WindowLevel ---
 
-		@(link_name="CGDisplayCreateImage")
-		DisplayCreateImage :: proc(displayID: DirectDisplayID) -> ImageRef ---
+	@(link_name="CGDisplayCreateImage")
+	DisplayCreateImage :: proc(displayID: DirectDisplayID) -> ImageRef ---
 
-		@(link_name="CGDisplayCreateImageForRect")
-		DisplayCreateImageForRect :: proc(display: DirectDisplayID, rect: Rect) -> ImageRef ---
+	@(link_name="CGDisplayCreateImageForRect")
+	DisplayCreateImageForRect :: proc(display: DirectDisplayID, rect: Rect) -> ImageRef ---
 
-		@(link_name="CGDisplayHideCursor")
-		DisplayHideCursor :: proc(display: DirectDisplayID) -> Error ---
+	@(link_name="CGDisplayHideCursor")
+	DisplayHideCursor :: proc(display: DirectDisplayID) -> Error ---
 
-		@(link_name="CGDisplayShowCursor")
-		DisplayShowCursor :: proc(display: DirectDisplayID) -> Error ---
+	@(link_name="CGDisplayShowCursor")
+	DisplayShowCursor :: proc(display: DirectDisplayID) -> Error ---
 
-		@(link_name="CGDisplayMoveCursorToPoint")
-		DisplayMoveCursorToPoint :: proc(display: DirectDisplayID, point: Point) -> Error ---
+	@(link_name="CGDisplayMoveCursorToPoint")
+	DisplayMoveCursorToPoint :: proc(display: DirectDisplayID, point: Point) -> Error ---
 
-		@(link_name="CGGetLastMouseDelta")
-		GetLastMouseDelta :: proc(deltaX: ^cffi.int32_t, deltaY: ^cffi.int32_t) ---
+	@(link_name="CGGetLastMouseDelta")
+	GetLastMouseDelta :: proc(deltaX: ^cffi.int32_t, deltaY: ^cffi.int32_t) ---
 
-		@(link_name="CGDisplayGetDrawingContext")
-		DisplayGetDrawingContext :: proc(display: DirectDisplayID) -> ContextRef ---
+	@(link_name="CGDisplayGetDrawingContext")
+	DisplayGetDrawingContext :: proc(display: DirectDisplayID) -> ContextRef ---
 
-		@(link_name="CGDisplayAvailableModes")
-		DisplayAvailableModes :: proc(dsp: DirectDisplayID) -> CF.ArrayRef ---
+	@(link_name="CGDisplayAvailableModes")
+	DisplayAvailableModes :: proc(dsp: DirectDisplayID) -> CF.ArrayRef ---
 
-		@(link_name="CGDisplayBestModeForParameters")
-		DisplayBestModeForParameters :: proc(display: DirectDisplayID, bitsPerPixel: cffi.size_t, width: cffi.size_t, height: cffi.size_t, exactMatch: ^darwin.boolean_t) -> CF.DictionaryRef ---
+	@(link_name="CGDisplayBestModeForParameters")
+	DisplayBestModeForParameters :: proc(display: DirectDisplayID, bitsPerPixel: cffi.size_t, width: cffi.size_t, height: cffi.size_t, exactMatch: ^darwin.boolean_t) -> CF.DictionaryRef ---
 
-		@(link_name="CGDisplayBestModeForParametersAndRefreshRate")
-		DisplayBestModeForParametersAndRefreshRate :: proc(display: DirectDisplayID, bitsPerPixel: cffi.size_t, width: cffi.size_t, height: cffi.size_t, refreshRate: RefreshRate, exactMatch: ^darwin.boolean_t) -> CF.DictionaryRef ---
+	@(link_name="CGDisplayBestModeForParametersAndRefreshRate")
+	DisplayBestModeForParametersAndRefreshRate :: proc(display: DirectDisplayID, bitsPerPixel: cffi.size_t, width: cffi.size_t, height: cffi.size_t, refreshRate: RefreshRate, exactMatch: ^darwin.boolean_t) -> CF.DictionaryRef ---
 
-		@(link_name="CGDisplayCurrentMode")
-		DisplayCurrentMode :: proc(display: DirectDisplayID) -> CF.DictionaryRef ---
+	@(link_name="CGDisplayCurrentMode")
+	DisplayCurrentMode :: proc(display: DirectDisplayID) -> CF.DictionaryRef ---
 
-		@(link_name="CGDisplaySwitchToMode")
-		DisplaySwitchToMode :: proc(display: DirectDisplayID, mode: CF.DictionaryRef) -> Error ---
+	@(link_name="CGDisplaySwitchToMode")
+	DisplaySwitchToMode :: proc(display: DirectDisplayID, mode: CF.DictionaryRef) -> Error ---
 
-		@(link_name="CGBeginDisplayConfiguration")
-		BeginDisplayConfiguration :: proc(config: ^DisplayConfigRef) -> Error ---
+	@(link_name="CGBeginDisplayConfiguration")
+	BeginDisplayConfiguration :: proc(config: ^DisplayConfigRef) -> Error ---
 
-		@(link_name="CGConfigureDisplayOrigin")
-		ConfigureDisplayOrigin :: proc(config: DisplayConfigRef, display: DirectDisplayID, x: cffi.int32_t, y: cffi.int32_t) -> Error ---
+	@(link_name="CGConfigureDisplayOrigin")
+	ConfigureDisplayOrigin :: proc(config: DisplayConfigRef, display: DirectDisplayID, x: cffi.int32_t, y: cffi.int32_t) -> Error ---
 
-		@(link_name="CGConfigureDisplayWithDisplayMode")
-		ConfigureDisplayWithDisplayMode :: proc(config: DisplayConfigRef, display: DirectDisplayID, mode: DisplayModeRef, options: CF.DictionaryRef) -> Error ---
+	@(link_name="CGConfigureDisplayWithDisplayMode")
+	ConfigureDisplayWithDisplayMode :: proc(config: DisplayConfigRef, display: DirectDisplayID, mode: DisplayModeRef, options: CF.DictionaryRef) -> Error ---
 
-		@(link_name="CGConfigureDisplayStereoOperation")
-		ConfigureDisplayStereoOperation :: proc(config: DisplayConfigRef, display: DirectDisplayID, stereo: darwin.boolean_t, forceBlueLine: darwin.boolean_t) -> Error ---
+	@(link_name="CGConfigureDisplayStereoOperation")
+	ConfigureDisplayStereoOperation :: proc(config: DisplayConfigRef, display: DirectDisplayID, stereo: darwin.boolean_t, forceBlueLine: darwin.boolean_t) -> Error ---
 
-		@(link_name="CGConfigureDisplayMirrorOfDisplay")
-		ConfigureDisplayMirrorOfDisplay :: proc(config: DisplayConfigRef, display: DirectDisplayID, master: DirectDisplayID) -> Error ---
+	@(link_name="CGConfigureDisplayMirrorOfDisplay")
+	ConfigureDisplayMirrorOfDisplay :: proc(config: DisplayConfigRef, display: DirectDisplayID, master: DirectDisplayID) -> Error ---
 
-		@(link_name="CGCancelDisplayConfiguration")
-		CancelDisplayConfiguration :: proc(config: DisplayConfigRef) -> Error ---
+	@(link_name="CGCancelDisplayConfiguration")
+	CancelDisplayConfiguration :: proc(config: DisplayConfigRef) -> Error ---
 
-		@(link_name="CGCompleteDisplayConfiguration")
-		CompleteDisplayConfiguration :: proc(config: DisplayConfigRef, option: ConfigureOption) -> Error ---
+	@(link_name="CGCompleteDisplayConfiguration")
+	CompleteDisplayConfiguration :: proc(config: DisplayConfigRef, option: ConfigureOption) -> Error ---
 
-		@(link_name="CGRestorePermanentDisplayConfiguration")
-		RestorePermanentDisplayConfiguration :: proc() ---
+	@(link_name="CGRestorePermanentDisplayConfiguration")
+	RestorePermanentDisplayConfiguration :: proc() ---
 
-		@(link_name="CGDisplayRegisterReconfigurationCallback")
-		DisplayRegisterReconfigurationCallback :: proc(callback: DisplayReconfigurationCallBack, userInfo: rawptr) -> Error ---
+	@(link_name="CGDisplayRegisterReconfigurationCallback")
+	DisplayRegisterReconfigurationCallback :: proc(callback: DisplayReconfigurationCallBack, userInfo: rawptr) -> Error ---
 
-		@(link_name="CGDisplayRemoveReconfigurationCallback")
-		DisplayRemoveReconfigurationCallback :: proc(callback: DisplayReconfigurationCallBack, userInfo: rawptr) -> Error ---
+	@(link_name="CGDisplayRemoveReconfigurationCallback")
+	DisplayRemoveReconfigurationCallback :: proc(callback: DisplayReconfigurationCallBack, userInfo: rawptr) -> Error ---
 
-		@(link_name="CGDisplaySetStereoOperation")
-		DisplaySetStereoOperation :: proc(display: DirectDisplayID, stereo: darwin.boolean_t, forceBlueLine: darwin.boolean_t, option: ConfigureOption) -> Error ---
+	@(link_name="CGDisplaySetStereoOperation")
+	DisplaySetStereoOperation :: proc(display: DirectDisplayID, stereo: darwin.boolean_t, forceBlueLine: darwin.boolean_t, option: ConfigureOption) -> Error ---
 
-		@(link_name="CGDisplayIsActive")
-		DisplayIsActive :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
+	@(link_name="CGDisplayIsActive")
+	DisplayIsActive :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayIsAsleep")
-		DisplayIsAsleep :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
+	@(link_name="CGDisplayIsAsleep")
+	DisplayIsAsleep :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayIsOnline")
-		DisplayIsOnline :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
+	@(link_name="CGDisplayIsOnline")
+	DisplayIsOnline :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayIsMain")
-		DisplayIsMain :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
+	@(link_name="CGDisplayIsMain")
+	DisplayIsMain :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayIsBuiltin")
-		DisplayIsBuiltin :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
+	@(link_name="CGDisplayIsBuiltin")
+	DisplayIsBuiltin :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayIsInMirrorSet")
-		DisplayIsInMirrorSet :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
+	@(link_name="CGDisplayIsInMirrorSet")
+	DisplayIsInMirrorSet :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayIsAlwaysInMirrorSet")
-		DisplayIsAlwaysInMirrorSet :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
+	@(link_name="CGDisplayIsAlwaysInMirrorSet")
+	DisplayIsAlwaysInMirrorSet :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayIsInHWMirrorSet")
-		DisplayIsInHWMirrorSet :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
+	@(link_name="CGDisplayIsInHWMirrorSet")
+	DisplayIsInHWMirrorSet :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayMirrorsDisplay")
-		DisplayMirrorsDisplay :: proc(display: DirectDisplayID) -> DirectDisplayID ---
+	@(link_name="CGDisplayMirrorsDisplay")
+	DisplayMirrorsDisplay :: proc(display: DirectDisplayID) -> DirectDisplayID ---
 
-		@(link_name="CGDisplayUsesOpenGLAcceleration")
-		DisplayUsesOpenGLAcceleration :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
+	@(link_name="CGDisplayUsesOpenGLAcceleration")
+	DisplayUsesOpenGLAcceleration :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayIsStereo")
-		DisplayIsStereo :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
+	@(link_name="CGDisplayIsStereo")
+	DisplayIsStereo :: proc(display: DirectDisplayID) -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayPrimaryDisplay")
-		DisplayPrimaryDisplay :: proc(display: DirectDisplayID) -> DirectDisplayID ---
+	@(link_name="CGDisplayPrimaryDisplay")
+	DisplayPrimaryDisplay :: proc(display: DirectDisplayID) -> DirectDisplayID ---
 
-		@(link_name="CGDisplayUnitNumber")
-		DisplayUnitNumber :: proc(display: DirectDisplayID) -> cffi.uint32_t ---
+	@(link_name="CGDisplayUnitNumber")
+	DisplayUnitNumber :: proc(display: DirectDisplayID) -> cffi.uint32_t ---
 
-		@(link_name="CGDisplayVendorNumber")
-		DisplayVendorNumber :: proc(display: DirectDisplayID) -> cffi.uint32_t ---
+	@(link_name="CGDisplayVendorNumber")
+	DisplayVendorNumber :: proc(display: DirectDisplayID) -> cffi.uint32_t ---
 
-		@(link_name="CGDisplayModelNumber")
-		DisplayModelNumber :: proc(display: DirectDisplayID) -> cffi.uint32_t ---
+	@(link_name="CGDisplayModelNumber")
+	DisplayModelNumber :: proc(display: DirectDisplayID) -> cffi.uint32_t ---
 
-		@(link_name="CGDisplaySerialNumber")
-		DisplaySerialNumber :: proc(display: DirectDisplayID) -> cffi.uint32_t ---
+	@(link_name="CGDisplaySerialNumber")
+	DisplaySerialNumber :: proc(display: DirectDisplayID) -> cffi.uint32_t ---
 
-		@(link_name="CGDisplayIOServicePort")
-		DisplayIOServicePort :: proc(display: DirectDisplayID) -> darwin.mach_port_t ---
+	@(link_name="CGDisplayIOServicePort")
+	DisplayIOServicePort :: proc(display: DirectDisplayID) -> darwin.mach_port_t ---
 
-		@(link_name="CGDisplayScreenSize")
-		DisplayScreenSize :: proc(display: DirectDisplayID) -> Size ---
+	@(link_name="CGDisplayScreenSize")
+	DisplayScreenSize :: proc(display: DirectDisplayID) -> Size ---
 
-		@(link_name="CGDisplayRotation")
-		DisplayRotation :: proc(display: DirectDisplayID) -> cffi.double ---
+	@(link_name="CGDisplayRotation")
+	DisplayRotation :: proc(display: DirectDisplayID) -> cffi.double ---
 
-		@(link_name="CGDisplayCopyColorSpace")
-		DisplayCopyColorSpace :: proc(display: DirectDisplayID) -> ColorSpaceRef ---
+	@(link_name="CGDisplayCopyColorSpace")
+	DisplayCopyColorSpace :: proc(display: DirectDisplayID) -> ColorSpaceRef ---
 
-		@(link_name="CGConfigureDisplayMode")
-		ConfigureDisplayMode :: proc(config: DisplayConfigRef, display: DirectDisplayID, mode: CF.DictionaryRef) -> Error ---
+	@(link_name="CGConfigureDisplayMode")
+	ConfigureDisplayMode :: proc(config: DisplayConfigRef, display: DirectDisplayID, mode: CF.DictionaryRef) -> Error ---
 
-		@(link_name="CGConfigureDisplayFadeEffect")
-		ConfigureDisplayFadeEffect :: proc(config: DisplayConfigRef, fadeOutSeconds: DisplayFadeInterval, fadeInSeconds: DisplayFadeInterval, fadeRed: cffi.float, fadeGreen: cffi.float, fadeBlue: cffi.float) -> Error ---
+	@(link_name="CGConfigureDisplayFadeEffect")
+	ConfigureDisplayFadeEffect :: proc(config: DisplayConfigRef, fadeOutSeconds: DisplayFadeInterval, fadeInSeconds: DisplayFadeInterval, fadeRed: cffi.float, fadeGreen: cffi.float, fadeBlue: cffi.float) -> Error ---
 
-		@(link_name="CGAcquireDisplayFadeReservation")
-		AcquireDisplayFadeReservation :: proc(seconds: DisplayReservationInterval, token: ^DisplayFadeReservationToken) -> Error ---
+	@(link_name="CGAcquireDisplayFadeReservation")
+	AcquireDisplayFadeReservation :: proc(seconds: DisplayReservationInterval, token: ^DisplayFadeReservationToken) -> Error ---
 
-		@(link_name="CGReleaseDisplayFadeReservation")
-		ReleaseDisplayFadeReservation :: proc(token: DisplayFadeReservationToken) -> Error ---
+	@(link_name="CGReleaseDisplayFadeReservation")
+	ReleaseDisplayFadeReservation :: proc(token: DisplayFadeReservationToken) -> Error ---
 
-		@(link_name="CGDisplayFade")
-		DisplayFade :: proc(token: DisplayFadeReservationToken, duration: DisplayFadeInterval, startBlend: DisplayBlendFraction, endBlend: DisplayBlendFraction, redBlend: cffi.float, greenBlend: cffi.float, blueBlend: cffi.float, synchronous: darwin.boolean_t) -> Error ---
+	@(link_name="CGDisplayFade")
+	DisplayFade :: proc(token: DisplayFadeReservationToken, duration: DisplayFadeInterval, startBlend: DisplayBlendFraction, endBlend: DisplayBlendFraction, redBlend: cffi.float, greenBlend: cffi.float, blueBlend: cffi.float, synchronous: darwin.boolean_t) -> Error ---
 
-		@(link_name="CGDisplayFadeOperationInProgress")
-		DisplayFadeOperationInProgress :: proc() -> darwin.boolean_t ---
+	@(link_name="CGDisplayFadeOperationInProgress")
+	DisplayFadeOperationInProgress :: proc() -> darwin.boolean_t ---
 
-		@(link_name="CGDisplayStreamUpdateGetTypeID")
-		DisplayStreamUpdateGetTypeID :: proc() -> CF.TypeID ---
+	@(link_name="CGDisplayStreamUpdateGetTypeID")
+	DisplayStreamUpdateGetTypeID :: proc() -> CF.TypeID ---
 
-		@(link_name="CGDisplayStreamUpdateGetRects")
-		DisplayStreamUpdateGetRects :: proc(updateRef: DisplayStreamUpdateRef, rectType: DisplayStreamUpdateRectType, rectCount: ^cffi.size_t) -> ^Rect ---
+	@(link_name="CGDisplayStreamUpdateGetRects")
+	DisplayStreamUpdateGetRects :: proc(updateRef: DisplayStreamUpdateRef, rectType: DisplayStreamUpdateRectType, rectCount: ^cffi.size_t) -> ^Rect ---
 
-		@(link_name="CGDisplayStreamUpdateCreateMergedUpdate")
-		DisplayStreamUpdateCreateMergedUpdate :: proc(firstUpdate: DisplayStreamUpdateRef, secondUpdate: DisplayStreamUpdateRef) -> DisplayStreamUpdateRef ---
+	@(link_name="CGDisplayStreamUpdateCreateMergedUpdate")
+	DisplayStreamUpdateCreateMergedUpdate :: proc(firstUpdate: DisplayStreamUpdateRef, secondUpdate: DisplayStreamUpdateRef) -> DisplayStreamUpdateRef ---
 
-		@(link_name="CGDisplayStreamUpdateGetMovedRectsDelta")
-		DisplayStreamUpdateGetMovedRectsDelta :: proc(updateRef: DisplayStreamUpdateRef, dx: ^Float, dy: ^Float) ---
+	@(link_name="CGDisplayStreamUpdateGetMovedRectsDelta")
+	DisplayStreamUpdateGetMovedRectsDelta :: proc(updateRef: DisplayStreamUpdateRef, dx: ^Float, dy: ^Float) ---
 
-		@(link_name="CGDisplayStreamUpdateGetDropCount")
-		DisplayStreamUpdateGetDropCount :: proc(updateRef: DisplayStreamUpdateRef) -> cffi.size_t ---
+	@(link_name="CGDisplayStreamUpdateGetDropCount")
+	DisplayStreamUpdateGetDropCount :: proc(updateRef: DisplayStreamUpdateRef) -> cffi.size_t ---
 
-		@(link_name="CGDisplayStreamGetTypeID")
-		DisplayStreamGetTypeID :: proc() -> CF.TypeID ---
+	@(link_name="CGDisplayStreamGetTypeID")
+	DisplayStreamGetTypeID :: proc() -> CF.TypeID ---
 
-		@(link_name="CGDisplayStreamCreate")
-		DisplayStreamCreate :: proc(display: DirectDisplayID, outputWidth: cffi.size_t, outputHeight: cffi.size_t, pixelFormat: cffi.int32_t, properties: CF.DictionaryRef, handler: DisplayStreamFrameAvailableHandler) -> DisplayStreamRef ---
+	@(link_name="CGDisplayStreamCreate")
+	DisplayStreamCreate :: proc(display: DirectDisplayID, outputWidth: cffi.size_t, outputHeight: cffi.size_t, pixelFormat: cffi.int32_t, properties: CF.DictionaryRef, handler: DisplayStreamFrameAvailableHandler) -> DisplayStreamRef ---
 
-		@(link_name="CGDisplayStreamCreateWithDispatchQueue")
-		DisplayStreamCreateWithDispatchQueue :: proc(display: DirectDisplayID, outputWidth: cffi.size_t, outputHeight: cffi.size_t, pixelFormat: cffi.int32_t, properties: CF.DictionaryRef, queue: CF.dispatch_queue_t, handler: DisplayStreamFrameAvailableHandler) -> DisplayStreamRef ---
+	@(link_name="CGDisplayStreamCreateWithDispatchQueue")
+	DisplayStreamCreateWithDispatchQueue :: proc(display: DirectDisplayID, outputWidth: cffi.size_t, outputHeight: cffi.size_t, pixelFormat: cffi.int32_t, properties: CF.DictionaryRef, queue: CF.dispatch_queue_t, handler: DisplayStreamFrameAvailableHandler) -> DisplayStreamRef ---
 
-		@(link_name="CGDisplayStreamStart")
-		DisplayStreamStart :: proc(displayStream: DisplayStreamRef) -> Error ---
+	@(link_name="CGDisplayStreamStart")
+	DisplayStreamStart :: proc(displayStream: DisplayStreamRef) -> Error ---
 
-		@(link_name="CGDisplayStreamStop")
-		DisplayStreamStop :: proc(displayStream: DisplayStreamRef) -> Error ---
+	@(link_name="CGDisplayStreamStop")
+	DisplayStreamStop :: proc(displayStream: DisplayStreamRef) -> Error ---
 
-		@(link_name="CGDisplayStreamGetRunLoopSource")
-		DisplayStreamGetRunLoopSource :: proc(displayStream: DisplayStreamRef) -> CF.RunLoopSourceRef ---
+	@(link_name="CGDisplayStreamGetRunLoopSource")
+	DisplayStreamGetRunLoopSource :: proc(displayStream: DisplayStreamRef) -> CF.RunLoopSourceRef ---
 
-		@(link_name="CGRegisterScreenRefreshCallback")
-		RegisterScreenRefreshCallback :: proc(callback: ScreenRefreshCallback, userInfo: rawptr) -> Error ---
+	@(link_name="CGRegisterScreenRefreshCallback")
+	RegisterScreenRefreshCallback :: proc(callback: ScreenRefreshCallback, userInfo: rawptr) -> Error ---
 
-		@(link_name="CGUnregisterScreenRefreshCallback")
-		UnregisterScreenRefreshCallback :: proc(callback: ScreenRefreshCallback, userInfo: rawptr) ---
+	@(link_name="CGUnregisterScreenRefreshCallback")
+	UnregisterScreenRefreshCallback :: proc(callback: ScreenRefreshCallback, userInfo: rawptr) ---
 
-		@(link_name="CGWaitForScreenRefreshRects")
-		WaitForScreenRefreshRects :: proc(rects: ^^Rect, count: ^cffi.uint32_t) -> Error ---
+	@(link_name="CGWaitForScreenRefreshRects")
+	WaitForScreenRefreshRects :: proc(rects: ^^Rect, count: ^cffi.uint32_t) -> Error ---
 
-		@(link_name="CGScreenRegisterMoveCallback")
-		ScreenRegisterMoveCallback :: proc(callback: ScreenUpdateMoveCallback, userInfo: rawptr) -> Error ---
+	@(link_name="CGScreenRegisterMoveCallback")
+	ScreenRegisterMoveCallback :: proc(callback: ScreenUpdateMoveCallback, userInfo: rawptr) -> Error ---
 
-		@(link_name="CGScreenUnregisterMoveCallback")
-		ScreenUnregisterMoveCallback :: proc(callback: ScreenUpdateMoveCallback, userInfo: rawptr) ---
+	@(link_name="CGScreenUnregisterMoveCallback")
+	ScreenUnregisterMoveCallback :: proc(callback: ScreenUpdateMoveCallback, userInfo: rawptr) ---
 
-		@(link_name="CGWaitForScreenUpdateRects")
-		WaitForScreenUpdateRects :: proc(requestedOperations: ScreenUpdateOperation, currentOperation: ^ScreenUpdateOperation, rects: ^^Rect, rectCount: ^cffi.size_t, delta: ^ScreenUpdateMoveDelta) -> Error ---
+	@(link_name="CGWaitForScreenUpdateRects")
+	WaitForScreenUpdateRects :: proc(requestedOperations: ScreenUpdateOperation, currentOperation: ^ScreenUpdateOperation, rects: ^^Rect, rectCount: ^cffi.size_t, delta: ^ScreenUpdateMoveDelta) -> Error ---
 
-		@(link_name="CGReleaseScreenRefreshRects")
-		ReleaseScreenRefreshRects :: proc(rects: ^Rect) ---
+	@(link_name="CGReleaseScreenRefreshRects")
+	ReleaseScreenRefreshRects :: proc(rects: ^Rect) ---
 
-		@(link_name="CGCursorIsVisible")
-		CursorIsVisible :: proc() -> darwin.boolean_t ---
+	@(link_name="CGCursorIsVisible")
+	CursorIsVisible :: proc() -> darwin.boolean_t ---
 
-		@(link_name="CGCursorIsDrawnInFramebuffer")
-		CursorIsDrawnInFramebuffer :: proc() -> darwin.boolean_t ---
+	@(link_name="CGCursorIsDrawnInFramebuffer")
+	CursorIsDrawnInFramebuffer :: proc() -> darwin.boolean_t ---
 
-		@(link_name="CGWarpMouseCursorPosition")
-		WarpMouseCursorPosition :: proc(newCursorPosition: Point) -> Error ---
+	@(link_name="CGWarpMouseCursorPosition")
+	WarpMouseCursorPosition :: proc(newCursorPosition: Point) -> Error ---
 
-		@(link_name="CGAssociateMouseAndMouseCursorPosition")
-		AssociateMouseAndMouseCursorPosition :: proc(connected: darwin.boolean_t) -> Error ---
+	@(link_name="CGAssociateMouseAndMouseCursorPosition")
+	AssociateMouseAndMouseCursorPosition :: proc(connected: darwin.boolean_t) -> Error ---
 
-		@(link_name="CGWindowServerCreateServerPort")
-		WindowServerCreateServerPort :: proc() -> CF.MachPortRef ---
+	@(link_name="CGWindowServerCreateServerPort")
+	WindowServerCreateServerPort :: proc() -> CF.MachPortRef ---
 
-		@(link_name="CGEnableEventStateCombining")
-		EnableEventStateCombining :: proc(combineState: darwin.boolean_t) -> Error ---
+	@(link_name="CGEnableEventStateCombining")
+	EnableEventStateCombining :: proc(combineState: darwin.boolean_t) -> Error ---
 
-		@(link_name="CGInhibitLocalEvents")
-		InhibitLocalEvents :: proc(inhibit: darwin.boolean_t) -> Error ---
+	@(link_name="CGInhibitLocalEvents")
+	InhibitLocalEvents :: proc(inhibit: darwin.boolean_t) -> Error ---
 
-		@(link_name="CGPostMouseEvent")
-		PostMouseEvent :: proc(mouseCursorPosition: Point, updateMouseCursorPosition: darwin.boolean_t, buttonCount: ButtonCount, mouseButtonDown: darwin.boolean_t, #c_vararg args: ..any) -> Error ---
+	@(link_name="CGPostMouseEvent")
+	PostMouseEvent :: proc(mouseCursorPosition: Point, updateMouseCursorPosition: darwin.boolean_t, buttonCount: ButtonCount, mouseButtonDown: darwin.boolean_t, #c_vararg args: ..any) -> Error ---
 
-		@(link_name="CGPostScrollWheelEvent")
-		PostScrollWheelEvent :: proc(wheelCount: WheelCount, wheel1: cffi.int32_t, #c_vararg args: ..any) -> Error ---
+	@(link_name="CGPostScrollWheelEvent")
+	PostScrollWheelEvent :: proc(wheelCount: WheelCount, wheel1: cffi.int32_t, #c_vararg args: ..any) -> Error ---
 
-		@(link_name="CGPostKeyboardEvent")
-		PostKeyboardEvent :: proc(keyChar: CharCode, virtualKey: KeyCode, keyDown: darwin.boolean_t) -> Error ---
+	@(link_name="CGPostKeyboardEvent")
+	PostKeyboardEvent :: proc(keyChar: CharCode, virtualKey: KeyCode, keyDown: darwin.boolean_t) -> Error ---
 
-		@(link_name="CGSetLocalEventsFilterDuringSuppressionState")
-		SetLocalEventsFilterDuringSuppressionState :: proc(filter: EventFilterMask, state: EventSuppressionState) -> Error ---
+	@(link_name="CGSetLocalEventsFilterDuringSuppressionState")
+	SetLocalEventsFilterDuringSuppressionState :: proc(filter: EventFilterMask, state: EventSuppressionState) -> Error ---
 
-		@(link_name="CGSetLocalEventsSuppressionInterval")
-		SetLocalEventsSuppressionInterval :: proc(seconds: CF.TimeInterval) -> Error ---
+	@(link_name="CGSetLocalEventsSuppressionInterval")
+	SetLocalEventsSuppressionInterval :: proc(seconds: CF.TimeInterval) -> Error ---
 
-		@(link_name="CGWindowServerCFMachPort")
-		WindowServerCFMachPort :: proc() -> CF.MachPortRef ---
+	@(link_name="CGWindowServerCFMachPort")
+	WindowServerCFMachPort :: proc() -> CF.MachPortRef ---
 
-		@(link_name="CGEventGetTypeID")
-		EventGetTypeID :: proc() -> CF.TypeID ---
+	@(link_name="CGEventGetTypeID")
+	EventGetTypeID :: proc() -> CF.TypeID ---
 
-		@(link_name="CGEventCreate")
-		EventCreate :: proc(source: EventSourceRef) -> EventRef ---
+	@(link_name="CGEventCreate")
+	EventCreate :: proc(source: EventSourceRef) -> EventRef ---
 
-		@(link_name="CGEventCreateData")
-		EventCreateData :: proc(allocator: CF.AllocatorRef, event: EventRef) -> CF.DataRef ---
+	@(link_name="CGEventCreateData")
+	EventCreateData :: proc(allocator: CF.AllocatorRef, event: EventRef) -> CF.DataRef ---
 
-		@(link_name="CGEventCreateFromData")
-		EventCreateFromData :: proc(allocator: CF.AllocatorRef, data: CF.DataRef) -> EventRef ---
+	@(link_name="CGEventCreateFromData")
+	EventCreateFromData :: proc(allocator: CF.AllocatorRef, data: CF.DataRef) -> EventRef ---
 
-		@(link_name="CGEventCreateMouseEvent")
-		EventCreateMouseEvent :: proc(source: EventSourceRef, mouseType: EventType, mouseCursorPosition: Point, mouseButton: MouseButton) -> EventRef ---
+	@(link_name="CGEventCreateMouseEvent")
+	EventCreateMouseEvent :: proc(source: EventSourceRef, mouseType: EventType, mouseCursorPosition: Point, mouseButton: MouseButton) -> EventRef ---
 
-		@(link_name="CGEventCreateKeyboardEvent")
-		EventCreateKeyboardEvent :: proc(source: EventSourceRef, virtualKey: KeyCode, keyDown: cffi.bool) -> EventRef ---
+	@(link_name="CGEventCreateKeyboardEvent")
+	EventCreateKeyboardEvent :: proc(source: EventSourceRef, virtualKey: KeyCode, keyDown: cffi.bool) -> EventRef ---
 
-		@(link_name="CGEventCreateScrollWheelEvent")
-		EventCreateScrollWheelEvent :: proc(source: EventSourceRef, units: ScrollEventUnit, wheelCount: cffi.uint32_t, wheel1: cffi.int32_t, #c_vararg args: ..any) -> EventRef ---
+	@(link_name="CGEventCreateScrollWheelEvent")
+	EventCreateScrollWheelEvent :: proc(source: EventSourceRef, units: ScrollEventUnit, wheelCount: cffi.uint32_t, wheel1: cffi.int32_t, #c_vararg args: ..any) -> EventRef ---
 
-		@(link_name="CGEventCreateScrollWheelEvent2")
-		EventCreateScrollWheelEvent2 :: proc(source: EventSourceRef, units: ScrollEventUnit, wheelCount: cffi.uint32_t, wheel1: cffi.int32_t, wheel2: cffi.int32_t, wheel3: cffi.int32_t) -> EventRef ---
+	@(link_name="CGEventCreateScrollWheelEvent2")
+	EventCreateScrollWheelEvent2 :: proc(source: EventSourceRef, units: ScrollEventUnit, wheelCount: cffi.uint32_t, wheel1: cffi.int32_t, wheel2: cffi.int32_t, wheel3: cffi.int32_t) -> EventRef ---
 
-		@(link_name="CGEventCreateCopy")
-		EventCreateCopy :: proc(event: EventRef) -> EventRef ---
+	@(link_name="CGEventCreateCopy")
+	EventCreateCopy :: proc(event: EventRef) -> EventRef ---
 
-		@(link_name="CGEventCreateSourceFromEvent")
-		EventCreateSourceFromEvent :: proc(event: EventRef) -> EventSourceRef ---
+	@(link_name="CGEventCreateSourceFromEvent")
+	EventCreateSourceFromEvent :: proc(event: EventRef) -> EventSourceRef ---
 
-		@(link_name="CGEventSetSource")
-		EventSetSource :: proc(event: EventRef, source: EventSourceRef) ---
+	@(link_name="CGEventSetSource")
+	EventSetSource :: proc(event: EventRef, source: EventSourceRef) ---
 
-		@(link_name="CGEventGetType")
-		EventGetType :: proc(event: EventRef) -> EventType ---
+	@(link_name="CGEventGetType")
+	EventGetType :: proc(event: EventRef) -> EventType ---
 
-		@(link_name="CGEventSetType")
-		EventSetType :: proc(event: EventRef, type: EventType) ---
+	@(link_name="CGEventSetType")
+	EventSetType :: proc(event: EventRef, type: EventType) ---
 
-		@(link_name="CGEventGetTimestamp")
-		EventGetTimestamp :: proc(event: EventRef) -> EventTimestamp ---
+	@(link_name="CGEventGetTimestamp")
+	EventGetTimestamp :: proc(event: EventRef) -> EventTimestamp ---
 
-		@(link_name="CGEventSetTimestamp")
-		EventSetTimestamp :: proc(event: EventRef, timestamp: EventTimestamp) ---
+	@(link_name="CGEventSetTimestamp")
+	EventSetTimestamp :: proc(event: EventRef, timestamp: EventTimestamp) ---
 
-		@(link_name="CGEventGetLocation")
-		EventGetLocation :: proc(event: EventRef) -> Point ---
+	@(link_name="CGEventGetLocation")
+	EventGetLocation :: proc(event: EventRef) -> Point ---
 
-		@(link_name="CGEventGetUnflippedLocation")
-		EventGetUnflippedLocation :: proc(event: EventRef) -> Point ---
+	@(link_name="CGEventGetUnflippedLocation")
+	EventGetUnflippedLocation :: proc(event: EventRef) -> Point ---
 
-		@(link_name="CGEventSetLocation")
-		EventSetLocation :: proc(event: EventRef, location: Point) ---
+	@(link_name="CGEventSetLocation")
+	EventSetLocation :: proc(event: EventRef, location: Point) ---
 
-		@(link_name="CGEventGetFlags")
-		EventGetFlags :: proc(event: EventRef) -> EventFlags ---
+	@(link_name="CGEventGetFlags")
+	EventGetFlags :: proc(event: EventRef) -> EventFlags ---
 
-		@(link_name="CGEventSetFlags")
-		EventSetFlags :: proc(event: EventRef, flags: EventFlags) ---
+	@(link_name="CGEventSetFlags")
+	EventSetFlags :: proc(event: EventRef, flags: EventFlags) ---
 
-		@(link_name="CGEventKeyboardGetUnicodeString")
-		EventKeyboardGetUnicodeString :: proc(event: EventRef, maxStringLength: CF.UniCharCount, actualStringLength: ^CF.UniCharCount, unicodeString: ^CF.UniChar) ---
+	@(link_name="CGEventKeyboardGetUnicodeString")
+	EventKeyboardGetUnicodeString :: proc(event: EventRef, maxStringLength: CF.UniCharCount, actualStringLength: ^CF.UniCharCount, unicodeString: ^CF.UniChar) ---
 
-		@(link_name="CGEventKeyboardSetUnicodeString")
-		EventKeyboardSetUnicodeString :: proc(event: EventRef, stringLength: CF.UniCharCount, unicodeString: ^CF.UniChar) ---
+	@(link_name="CGEventKeyboardSetUnicodeString")
+	EventKeyboardSetUnicodeString :: proc(event: EventRef, stringLength: CF.UniCharCount, unicodeString: ^CF.UniChar) ---
 
-		@(link_name="CGEventGetIntegerValueField")
-		EventGetIntegerValueField :: proc(event: EventRef, field: EventField) -> cffi.int64_t ---
+	@(link_name="CGEventGetIntegerValueField")
+	EventGetIntegerValueField :: proc(event: EventRef, field: EventField) -> cffi.int64_t ---
 
-		@(link_name="CGEventSetIntegerValueField")
-		EventSetIntegerValueField :: proc(event: EventRef, field: EventField, value: cffi.int64_t) ---
+	@(link_name="CGEventSetIntegerValueField")
+	EventSetIntegerValueField :: proc(event: EventRef, field: EventField, value: cffi.int64_t) ---
 
-		@(link_name="CGEventGetDoubleValueField")
-		EventGetDoubleValueField :: proc(event: EventRef, field: EventField) -> cffi.double ---
+	@(link_name="CGEventGetDoubleValueField")
+	EventGetDoubleValueField :: proc(event: EventRef, field: EventField) -> cffi.double ---
 
-		@(link_name="CGEventSetDoubleValueField")
-		EventSetDoubleValueField :: proc(event: EventRef, field: EventField, value: cffi.double) ---
+	@(link_name="CGEventSetDoubleValueField")
+	EventSetDoubleValueField :: proc(event: EventRef, field: EventField, value: cffi.double) ---
 
-		@(link_name="CGEventTapCreate")
-		EventTapCreate :: proc(tap: EventTapLocation, place: EventTapPlacement, options: EventTapOptions, eventsOfInterest: EventMask, callback: EventTapCallBack, userInfo: rawptr) -> CF.MachPortRef ---
+	@(link_name="CGEventTapCreate")
+	EventTapCreate :: proc(tap: EventTapLocation, place: EventTapPlacement, options: EventTapOptions, eventsOfInterest: EventMask, callback: EventTapCallBack, userInfo: rawptr) -> CF.MachPortRef ---
 
-		@(link_name="CGEventTapCreateForPSN")
-		EventTapCreateForPSN :: proc(processSerialNumber: rawptr, place: EventTapPlacement, options: EventTapOptions, eventsOfInterest: EventMask, callback: EventTapCallBack, userInfo: rawptr) -> CF.MachPortRef ---
+	@(link_name="CGEventTapCreateForPSN")
+	EventTapCreateForPSN :: proc(processSerialNumber: rawptr, place: EventTapPlacement, options: EventTapOptions, eventsOfInterest: EventMask, callback: EventTapCallBack, userInfo: rawptr) -> CF.MachPortRef ---
 
-		@(link_name="CGEventTapCreateForPid")
-		EventTapCreateForPid :: proc(pid: posix.pid_t, place: EventTapPlacement, options: EventTapOptions, eventsOfInterest: EventMask, callback: EventTapCallBack, userInfo: rawptr) -> CF.MachPortRef ---
+	@(link_name="CGEventTapCreateForPid")
+	EventTapCreateForPid :: proc(pid: posix.pid_t, place: EventTapPlacement, options: EventTapOptions, eventsOfInterest: EventMask, callback: EventTapCallBack, userInfo: rawptr) -> CF.MachPortRef ---
 
-		@(link_name="CGEventTapEnable")
-		EventTapEnable :: proc(tap: CF.MachPortRef, enable: cffi.bool) ---
+	@(link_name="CGEventTapEnable")
+	EventTapEnable :: proc(tap: CF.MachPortRef, enable: cffi.bool) ---
 
-		@(link_name="CGEventTapIsEnabled")
-		EventTapIsEnabled :: proc(tap: CF.MachPortRef) -> cffi.bool ---
+	@(link_name="CGEventTapIsEnabled")
+	EventTapIsEnabled :: proc(tap: CF.MachPortRef) -> cffi.bool ---
 
-		@(link_name="CGEventTapPostEvent")
-		EventTapPostEvent :: proc(proxy: EventTapProxy, event: EventRef) ---
+	@(link_name="CGEventTapPostEvent")
+	EventTapPostEvent :: proc(proxy: EventTapProxy, event: EventRef) ---
 
-		@(link_name="CGEventPost")
-		EventPost :: proc(tap: EventTapLocation, event: EventRef) ---
+	@(link_name="CGEventPost")
+	EventPost :: proc(tap: EventTapLocation, event: EventRef) ---
 
-		@(link_name="CGEventPostToPSN")
-		EventPostToPSN :: proc(processSerialNumber: rawptr, event: EventRef) ---
+	@(link_name="CGEventPostToPSN")
+	EventPostToPSN :: proc(processSerialNumber: rawptr, event: EventRef) ---
 
-		@(link_name="CGEventPostToPid")
-		EventPostToPid :: proc(pid: posix.pid_t, event: EventRef) ---
+	@(link_name="CGEventPostToPid")
+	EventPostToPid :: proc(pid: posix.pid_t, event: EventRef) ---
 
-		@(link_name="CGGetEventTapList")
-		GetEventTapList :: proc(maxNumberOfTaps: cffi.uint32_t, tapList: ^EventTapInformation, eventTapCount: ^cffi.uint32_t) -> Error ---
+	@(link_name="CGGetEventTapList")
+	GetEventTapList :: proc(maxNumberOfTaps: cffi.uint32_t, tapList: ^EventTapInformation, eventTapCount: ^cffi.uint32_t) -> Error ---
 
-		@(link_name="CGPreflightListenEventAccess")
-		PreflightListenEventAccess :: proc() -> cffi.bool ---
+	@(link_name="CGPreflightListenEventAccess")
+	PreflightListenEventAccess :: proc() -> cffi.bool ---
 
-		@(link_name="CGRequestListenEventAccess")
-		RequestListenEventAccess :: proc() -> cffi.bool ---
+	@(link_name="CGRequestListenEventAccess")
+	RequestListenEventAccess :: proc() -> cffi.bool ---
 
-		@(link_name="CGPreflightPostEventAccess")
-		PreflightPostEventAccess :: proc() -> cffi.bool ---
+	@(link_name="CGPreflightPostEventAccess")
+	PreflightPostEventAccess :: proc() -> cffi.bool ---
 
-		@(link_name="CGRequestPostEventAccess")
-		RequestPostEventAccess :: proc() -> cffi.bool ---
+	@(link_name="CGRequestPostEventAccess")
+	RequestPostEventAccess :: proc() -> cffi.bool ---
 
-		@(link_name="CGEventSourceGetTypeID")
-		EventSourceGetTypeID :: proc() -> CF.TypeID ---
+	@(link_name="CGEventSourceGetTypeID")
+	EventSourceGetTypeID :: proc() -> CF.TypeID ---
 
-		@(link_name="CGEventSourceCreate")
-		EventSourceCreate :: proc(stateID: EventSourceStateID) -> EventSourceRef ---
+	@(link_name="CGEventSourceCreate")
+	EventSourceCreate :: proc(stateID: EventSourceStateID) -> EventSourceRef ---
 
-		@(link_name="CGEventSourceGetKeyboardType")
-		EventSourceGetKeyboardType :: proc(source: EventSourceRef) -> EventSourceKeyboardType ---
+	@(link_name="CGEventSourceGetKeyboardType")
+	EventSourceGetKeyboardType :: proc(source: EventSourceRef) -> EventSourceKeyboardType ---
 
-		@(link_name="CGEventSourceSetKeyboardType")
-		EventSourceSetKeyboardType :: proc(source: EventSourceRef, keyboardType: EventSourceKeyboardType) ---
+	@(link_name="CGEventSourceSetKeyboardType")
+	EventSourceSetKeyboardType :: proc(source: EventSourceRef, keyboardType: EventSourceKeyboardType) ---
 
-		@(link_name="CGEventSourceGetPixelsPerLine")
-		EventSourceGetPixelsPerLine :: proc(source: EventSourceRef) -> cffi.double ---
+	@(link_name="CGEventSourceGetPixelsPerLine")
+	EventSourceGetPixelsPerLine :: proc(source: EventSourceRef) -> cffi.double ---
 
-		@(link_name="CGEventSourceSetPixelsPerLine")
-		EventSourceSetPixelsPerLine :: proc(source: EventSourceRef, pixelsPerLine: cffi.double) ---
+	@(link_name="CGEventSourceSetPixelsPerLine")
+	EventSourceSetPixelsPerLine :: proc(source: EventSourceRef, pixelsPerLine: cffi.double) ---
 
-		@(link_name="CGEventSourceGetSourceStateID")
-		EventSourceGetSourceStateID :: proc(source: EventSourceRef) -> EventSourceStateID ---
+	@(link_name="CGEventSourceGetSourceStateID")
+	EventSourceGetSourceStateID :: proc(source: EventSourceRef) -> EventSourceStateID ---
 
-		@(link_name="CGEventSourceButtonState")
-		EventSourceButtonState :: proc(stateID: EventSourceStateID, button: MouseButton) -> cffi.bool ---
+	@(link_name="CGEventSourceButtonState")
+	EventSourceButtonState :: proc(stateID: EventSourceStateID, button: MouseButton) -> cffi.bool ---
 
-		@(link_name="CGEventSourceKeyState")
-		EventSourceKeyState :: proc(stateID: EventSourceStateID, key: KeyCode) -> cffi.bool ---
+	@(link_name="CGEventSourceKeyState")
+	EventSourceKeyState :: proc(stateID: EventSourceStateID, key: KeyCode) -> cffi.bool ---
 
-		@(link_name="CGEventSourceFlagsState")
-		EventSourceFlagsState :: proc(stateID: EventSourceStateID) -> EventFlags ---
+	@(link_name="CGEventSourceFlagsState")
+	EventSourceFlagsState :: proc(stateID: EventSourceStateID) -> EventFlags ---
 
-		@(link_name="CGEventSourceSecondsSinceLastEventType")
-		EventSourceSecondsSinceLastEventType :: proc(stateID: EventSourceStateID, eventType: EventType) -> CF.TimeInterval ---
+	@(link_name="CGEventSourceSecondsSinceLastEventType")
+	EventSourceSecondsSinceLastEventType :: proc(stateID: EventSourceStateID, eventType: EventType) -> CF.TimeInterval ---
 
-		@(link_name="CGEventSourceCounterForEventType")
-		EventSourceCounterForEventType :: proc(stateID: EventSourceStateID, eventType: EventType) -> cffi.uint32_t ---
+	@(link_name="CGEventSourceCounterForEventType")
+	EventSourceCounterForEventType :: proc(stateID: EventSourceStateID, eventType: EventType) -> cffi.uint32_t ---
 
-		@(link_name="CGEventSourceSetUserData")
-		EventSourceSetUserData :: proc(source: EventSourceRef, userData: cffi.int64_t) ---
+	@(link_name="CGEventSourceSetUserData")
+	EventSourceSetUserData :: proc(source: EventSourceRef, userData: cffi.int64_t) ---
 
-		@(link_name="CGEventSourceGetUserData")
-		EventSourceGetUserData :: proc(source: EventSourceRef) -> cffi.int64_t ---
+	@(link_name="CGEventSourceGetUserData")
+	EventSourceGetUserData :: proc(source: EventSourceRef) -> cffi.int64_t ---
 
-		@(link_name="CGEventSourceSetLocalEventsFilterDuringSuppressionState")
-		EventSourceSetLocalEventsFilterDuringSuppressionState :: proc(source: EventSourceRef, filter: EventFilterMask, state: EventSuppressionState) ---
+	@(link_name="CGEventSourceSetLocalEventsFilterDuringSuppressionState")
+	EventSourceSetLocalEventsFilterDuringSuppressionState :: proc(source: EventSourceRef, filter: EventFilterMask, state: EventSuppressionState) ---
 
-		@(link_name="CGEventSourceGetLocalEventsFilterDuringSuppressionState")
-		EventSourceGetLocalEventsFilterDuringSuppressionState :: proc(source: EventSourceRef, state: EventSuppressionState) -> EventFilterMask ---
+	@(link_name="CGEventSourceGetLocalEventsFilterDuringSuppressionState")
+	EventSourceGetLocalEventsFilterDuringSuppressionState :: proc(source: EventSourceRef, state: EventSuppressionState) -> EventFilterMask ---
 
-		@(link_name="CGEventSourceSetLocalEventsSuppressionInterval")
-		EventSourceSetLocalEventsSuppressionInterval :: proc(source: EventSourceRef, seconds: CF.TimeInterval) ---
+	@(link_name="CGEventSourceSetLocalEventsSuppressionInterval")
+	EventSourceSetLocalEventsSuppressionInterval :: proc(source: EventSourceRef, seconds: CF.TimeInterval) ---
 
-		@(link_name="CGEventSourceGetLocalEventsSuppressionInterval")
-		EventSourceGetLocalEventsSuppressionInterval :: proc(source: EventSourceRef) -> CF.TimeInterval ---
+	@(link_name="CGEventSourceGetLocalEventsSuppressionInterval")
+	EventSourceGetLocalEventsSuppressionInterval :: proc(source: EventSourceRef) -> CF.TimeInterval ---
 
-		@(link_name="CGPSConverterCreate")
-		PSConverterCreate :: proc(info: rawptr, callbacks: ^PSConverterCallbacks, options: CF.DictionaryRef) -> PSConverterRef ---
+	@(link_name="CGPSConverterCreate")
+	PSConverterCreate :: proc(info: rawptr, callbacks: ^PSConverterCallbacks, options: CF.DictionaryRef) -> PSConverterRef ---
 
-		@(link_name="CGPSConverterConvert")
-		PSConverterConvert :: proc(converter: PSConverterRef, provider: DataProviderRef, consumer: DataConsumerRef, options: CF.DictionaryRef) -> cffi.bool ---
+	@(link_name="CGPSConverterConvert")
+	PSConverterConvert :: proc(converter: PSConverterRef, provider: DataProviderRef, consumer: DataConsumerRef, options: CF.DictionaryRef) -> cffi.bool ---
 
-		@(link_name="CGPSConverterAbort")
-		PSConverterAbort :: proc(converter: PSConverterRef) -> cffi.bool ---
+	@(link_name="CGPSConverterAbort")
+	PSConverterAbort :: proc(converter: PSConverterRef) -> cffi.bool ---
 
-		@(link_name="CGPSConverterIsConverting")
-		PSConverterIsConverting :: proc(converter: PSConverterRef) -> cffi.bool ---
+	@(link_name="CGPSConverterIsConverting")
+	PSConverterIsConverting :: proc(converter: PSConverterRef) -> cffi.bool ---
 
-		@(link_name="CGPSConverterGetTypeID")
-		PSConverterGetTypeID :: proc() -> CF.TypeID ---
+	@(link_name="CGPSConverterGetTypeID")
+	PSConverterGetTypeID :: proc() -> CF.TypeID ---
 
-		@(link_name="CGSessionCopyCurrentDictionary")
-		SessionCopyCurrentDictionary :: proc() -> CF.DictionaryRef ---
+	@(link_name="CGSessionCopyCurrentDictionary")
+	SessionCopyCurrentDictionary :: proc() -> CF.DictionaryRef ---
 
-		@(link_name="CGDirectDisplayCopyCurrentMetalDevice")
-		DirectDisplayCopyCurrentMetalDevice :: proc(display: DirectDisplayID) -> ^MTLDevice ---
-	}
+	@(link_name="CGDirectDisplayCopyCurrentMetalDevice")
+	DirectDisplayCopyCurrentMetalDevice :: proc(display: DirectDisplayID) -> ^MTLDevice ---
 }
 
 
@@ -2678,50 +2672,48 @@ PDFTagProperty :: distinct CF.StringRef
 PDFOperatorTableRef :: distinct ^PDFOperatorTable
 PDFScannerRef :: distinct ^PDFScanner
 PDFOperatorCallback :: proc "c" ( scanner: PDFScannerRef, info: rawptr )
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	WindowID :: distinct cffi.uint32_t
-	WindowLevel :: distinct cffi.int32_t
-	DirectDisplayID :: distinct cffi.uint32_t
-	OpenGLDisplayMask :: distinct cffi.uint32_t
-	RefreshRate :: distinct cffi.double
-	DisplayModeRef :: distinct ^DisplayMode
-	GammaValue :: distinct cffi.float
-	DisplayCount :: distinct cffi.uint32_t
-	DisplayErr :: distinct Error
-	DisplayConfigRef :: distinct ^_CGDisplayConfigRef
-	DisplayReconfigurationCallBack :: proc "c" ( display: DirectDisplayID, flags: DisplayChangeSummaryFlags, userInfo: rawptr )
-	DisplayFadeReservationToken :: distinct cffi.uint32_t
-	DisplayBlendFraction :: distinct cffi.float
-	DisplayFadeInterval :: distinct cffi.float
-	DisplayReservationInterval :: distinct cffi.float
-	DisplayStreamRef :: distinct ^DisplayStream
-	DisplayStreamUpdateRef :: distinct ^DisplayStreamUpdate
-	DisplayStreamFrameAvailableHandler :: ^Objc_Block(proc "c" ( status: DisplayStreamFrameStatus, displayTime: cffi.uint64_t, frameSurface: IOSurfaceRef, updateRef: DisplayStreamUpdateRef ))
-	EventErr :: distinct Error
-	ButtonCount :: distinct cffi.uint32_t
-	WheelCount :: distinct cffi.uint32_t
-	CharCode :: distinct cffi.uint16_t
-	KeyCode :: distinct cffi.uint16_t
-	ScreenRefreshCallback :: proc "c" ( count: cffi.uint32_t, rects: ^Rect, userInfo: rawptr )
-	ScreenUpdateMoveCallback :: proc "c" ( delta: ScreenUpdateMoveDelta, count: cffi.size_t, rects: ^Rect, userInfo: rawptr )
-	RectCount :: distinct cffi.uint32_t
-	EventRef :: distinct ^__CGEvent
-	EventTimestamp :: distinct cffi.uint64_t
-	EventMask :: distinct cffi.uint64_t
-	EventTapProxy :: distinct ^__CGEventTapProxy
-	EventTapCallBack :: proc "c" ( proxy: EventTapProxy, type: EventType, event: EventRef, userInfo: rawptr ) -> EventRef
-	EventTapInformation :: distinct __CGEventTapInformation
-	EventSourceRef :: distinct ^__CGEventSource
-	EventSourceKeyboardType :: distinct cffi.uint32_t
-	PSConverterRef :: distinct ^PSConverter
-	PSConverterBeginDocumentCallback :: proc "c" ( info: rawptr )
-	PSConverterEndDocumentCallback :: proc "c" ( info: rawptr, success: cffi.bool )
-	PSConverterBeginPageCallback :: proc "c" ( info: rawptr, pageNumber: cffi.size_t, pageInfo: CF.DictionaryRef )
-	PSConverterEndPageCallback :: proc "c" ( info: rawptr, pageNumber: cffi.size_t, pageInfo: CF.DictionaryRef )
-	PSConverterProgressCallback :: proc "c" ( info: rawptr )
-	PSConverterMessageCallback :: proc "c" ( info: rawptr, message: CF.StringRef )
-	PSConverterReleaseInfoCallback :: proc "c" ( info: rawptr )
-}
+WindowID :: distinct cffi.uint32_t
+WindowLevel :: distinct cffi.int32_t
+DirectDisplayID :: distinct cffi.uint32_t
+OpenGLDisplayMask :: distinct cffi.uint32_t
+RefreshRate :: distinct cffi.double
+DisplayModeRef :: distinct ^DisplayMode
+GammaValue :: distinct cffi.float
+DisplayCount :: distinct cffi.uint32_t
+DisplayErr :: distinct Error
+DisplayConfigRef :: distinct ^_CGDisplayConfigRef
+DisplayReconfigurationCallBack :: proc "c" ( display: DirectDisplayID, flags: DisplayChangeSummaryFlags, userInfo: rawptr )
+DisplayFadeReservationToken :: distinct cffi.uint32_t
+DisplayBlendFraction :: distinct cffi.float
+DisplayFadeInterval :: distinct cffi.float
+DisplayReservationInterval :: distinct cffi.float
+DisplayStreamRef :: distinct ^DisplayStream
+DisplayStreamUpdateRef :: distinct ^DisplayStreamUpdate
+DisplayStreamFrameAvailableHandler :: ^Objc_Block(proc "c" ( status: DisplayStreamFrameStatus, displayTime: cffi.uint64_t, frameSurface: IOSurfaceRef, updateRef: DisplayStreamUpdateRef ))
+EventErr :: distinct Error
+ButtonCount :: distinct cffi.uint32_t
+WheelCount :: distinct cffi.uint32_t
+CharCode :: distinct cffi.uint16_t
+KeyCode :: distinct cffi.uint16_t
+ScreenRefreshCallback :: proc "c" ( count: cffi.uint32_t, rects: ^Rect, userInfo: rawptr )
+ScreenUpdateMoveCallback :: proc "c" ( delta: ScreenUpdateMoveDelta, count: cffi.size_t, rects: ^Rect, userInfo: rawptr )
+RectCount :: distinct cffi.uint32_t
+EventRef :: distinct ^__CGEvent
+EventTimestamp :: distinct cffi.uint64_t
+EventMask :: distinct cffi.uint64_t
+EventTapProxy :: distinct ^__CGEventTapProxy
+EventTapCallBack :: proc "c" ( proxy: EventTapProxy, type: EventType, event: EventRef, userInfo: rawptr ) -> EventRef
+EventTapInformation :: distinct __CGEventTapInformation
+EventSourceRef :: distinct ^__CGEventSource
+EventSourceKeyboardType :: distinct cffi.uint32_t
+PSConverterRef :: distinct ^PSConverter
+PSConverterBeginDocumentCallback :: proc "c" ( info: rawptr )
+PSConverterEndDocumentCallback :: proc "c" ( info: rawptr, success: cffi.bool )
+PSConverterBeginPageCallback :: proc "c" ( info: rawptr, pageNumber: cffi.size_t, pageInfo: CF.DictionaryRef )
+PSConverterEndPageCallback :: proc "c" ( info: rawptr, pageNumber: cffi.size_t, pageInfo: CF.DictionaryRef )
+PSConverterProgressCallback :: proc "c" ( info: rawptr )
+PSConverterMessageCallback :: proc "c" ( info: rawptr, message: CF.StringRef )
+PSConverterReleaseInfoCallback :: proc "c" ( info: rawptr )
 
 RectEdge :: enum cffi.uint {
 	MinXEdge = 0,
@@ -3062,292 +3054,290 @@ PDFTagType :: enum cffi.int {
 	Object             = 800,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	WindowSharingType :: enum cffi.uint {
-		None      = 0,
-		ReadOnly  = 1,
-		ReadWrite = 2,
-	}
+WindowSharingType :: enum cffi.uint {
+	None      = 0,
+	ReadOnly  = 1,
+	ReadWrite = 2,
+}
 
-	WindowBackingType :: enum cffi.uint {
-		StoreRetained    = 0,
-		StoreNonretained = 1,
-		StoreBuffered    = 2,
-	}
+WindowBackingType :: enum cffi.uint {
+	StoreRetained    = 0,
+	StoreNonretained = 1,
+	StoreBuffered    = 2,
+}
 
-	WindowListOption :: enum cffi.uint {
-		All                    = 0,
-		OnScreenOnly           = 1,
-		OnScreenAboveWindow    = 2,
-		OnScreenBelowWindow    = 4,
-		IncludingWindow        = 8,
-		ExcludeDesktopElements = 16,
-	}
+WindowListOption :: enum cffi.uint {
+	All                    = 0,
+	OnScreenOnly           = 1,
+	OnScreenAboveWindow    = 2,
+	OnScreenBelowWindow    = 4,
+	IncludingWindow        = 8,
+	ExcludeDesktopElements = 16,
+}
 
-	WindowImageOption :: enum cffi.uint {
-		Default             = 0,
-		BoundsIgnoreFraming = 1,
-		ShouldBeOpaque      = 2,
-		OnlyShadows         = 4,
-		BestResolution      = 8,
-		NominalResolution   = 16,
-	}
+WindowImageOption :: enum cffi.uint {
+	Default             = 0,
+	BoundsIgnoreFraming = 1,
+	ShouldBeOpaque      = 2,
+	OnlyShadows         = 4,
+	BestResolution      = 8,
+	NominalResolution   = 16,
+}
 
-	WindowLevelKey :: enum cffi.int {
-		BaseWindowLevelKey              = 0,
-		MinimumWindowLevelKey           = 1,
-		DesktopWindowLevelKey           = 2,
-		BackstopMenuLevelKey            = 3,
-		NormalWindowLevelKey            = 4,
-		FloatingWindowLevelKey          = 5,
-		TornOffMenuWindowLevelKey       = 6,
-		DockWindowLevelKey              = 7,
-		MainMenuWindowLevelKey          = 8,
-		StatusWindowLevelKey            = 9,
-		ModalPanelWindowLevelKey        = 10,
-		PopUpMenuWindowLevelKey         = 11,
-		DraggingWindowLevelKey          = 12,
-		ScreenSaverWindowLevelKey       = 13,
-		MaximumWindowLevelKey           = 14,
-		OverlayWindowLevelKey           = 15,
-		HelpWindowLevelKey              = 16,
-		UtilityWindowLevelKey           = 17,
-		DesktopIconWindowLevelKey       = 18,
-		CursorWindowLevelKey            = 19,
-		AssistiveTechHighWindowLevelKey = 20,
-		NumberOfWindowLevelKeys         = 21,
-	}
+WindowLevelKey :: enum cffi.int {
+	BaseWindowLevelKey              = 0,
+	MinimumWindowLevelKey           = 1,
+	DesktopWindowLevelKey           = 2,
+	BackstopMenuLevelKey            = 3,
+	NormalWindowLevelKey            = 4,
+	FloatingWindowLevelKey          = 5,
+	TornOffMenuWindowLevelKey       = 6,
+	DockWindowLevelKey              = 7,
+	MainMenuWindowLevelKey          = 8,
+	StatusWindowLevelKey            = 9,
+	ModalPanelWindowLevelKey        = 10,
+	PopUpMenuWindowLevelKey         = 11,
+	DraggingWindowLevelKey          = 12,
+	ScreenSaverWindowLevelKey       = 13,
+	MaximumWindowLevelKey           = 14,
+	OverlayWindowLevelKey           = 15,
+	HelpWindowLevelKey              = 16,
+	UtilityWindowLevelKey           = 17,
+	DesktopIconWindowLevelKey       = 18,
+	CursorWindowLevelKey            = 19,
+	AssistiveTechHighWindowLevelKey = 20,
+	NumberOfWindowLevelKeys         = 21,
+}
 
-	CaptureOption :: enum cffi.uint {
-		NoFill = 0,
-	}
-	CaptureOptions :: bit_set[CaptureOption; cffi.uint]
-	CaptureOptions_NoOptions :: CaptureOptions{}
+CaptureOption :: enum cffi.uint {
+	NoFill = 0,
+}
+CaptureOptions :: bit_set[CaptureOption; cffi.uint]
+CaptureOptions_NoOptions :: CaptureOptions{}
 
-	ConfigureOption :: enum cffi.uint {
-		ForAppOnly  = 0,
-		ForSession  = 1,
-		Permanently = 2,
-	}
+ConfigureOption :: enum cffi.uint {
+	ForAppOnly  = 0,
+	ForSession  = 1,
+	Permanently = 2,
+}
 
-	DisplayChangeSummaryFlag :: enum cffi.uint {
-		BeginConfigurationFlag  = 0,
-		MovedFlag               = 1,
-		SetMainFlag             = 2,
-		SetModeFlag             = 3,
-		AddFlag                 = 4,
-		RemoveFlag              = 5,
-		EnabledFlag             = 8,
-		DisabledFlag            = 9,
-		MirrorFlag              = 10,
-		UnMirrorFlag            = 11,
-		DesktopShapeChangedFlag = 12,
-	}
+DisplayChangeSummaryFlag :: enum cffi.uint {
+	BeginConfigurationFlag  = 0,
+	MovedFlag               = 1,
+	SetMainFlag             = 2,
+	SetModeFlag             = 3,
+	AddFlag                 = 4,
+	RemoveFlag              = 5,
+	EnabledFlag             = 8,
+	DisabledFlag            = 9,
+	MirrorFlag              = 10,
+	UnMirrorFlag            = 11,
+	DesktopShapeChangedFlag = 12,
+}
 
-	DisplayChangeSummaryFlags :: bit_set[DisplayChangeSummaryFlag; cffi.uint]
+DisplayChangeSummaryFlags :: bit_set[DisplayChangeSummaryFlag; cffi.uint]
 
-	DisplayStreamUpdateRectType :: enum cffi.int {
-		RefreshedRects    = 0,
-		MovedRects        = 1,
-		DirtyRects        = 2,
-		ReducedDirtyRects = 3,
-	}
+DisplayStreamUpdateRectType :: enum cffi.int {
+	RefreshedRects    = 0,
+	MovedRects        = 1,
+	DirtyRects        = 2,
+	ReducedDirtyRects = 3,
+}
 
-	DisplayStreamFrameStatus :: enum cffi.int {
-		FrameComplete = 0,
-		FrameIdle     = 1,
-		FrameBlank    = 2,
-		Stopped       = 3,
-	}
+DisplayStreamFrameStatus :: enum cffi.int {
+	FrameComplete = 0,
+	FrameIdle     = 1,
+	FrameBlank    = 2,
+	Stopped       = 3,
+}
 
-	ScreenUpdateOperationFlag :: enum cffi.uint {
-		Move                       = 0,
-		ReducedDirtyRectangleCount = 31,
-	}
-	ScreenUpdateOperation :: bit_set[ScreenUpdateOperationFlag; cffi.uint]
-	ScreenUpdateOperation_Refresh :: ScreenUpdateOperation{}
+ScreenUpdateOperationFlag :: enum cffi.uint {
+	Move                       = 0,
+	ReducedDirtyRectangleCount = 31,
+}
+ScreenUpdateOperation :: bit_set[ScreenUpdateOperationFlag; cffi.uint]
+ScreenUpdateOperation_Refresh :: ScreenUpdateOperation{}
 
-	EventFilterMaskFlag :: enum cffi.uint {
-		PermitLocalMouseEvents    = 0,
-		PermitLocalKeyboardEvents = 1,
-		PermitSystemDefinedEvents = 2,
-	}
+EventFilterMaskFlag :: enum cffi.uint {
+	PermitLocalMouseEvents    = 0,
+	PermitLocalKeyboardEvents = 1,
+	PermitSystemDefinedEvents = 2,
+}
 
-	EventFilterMask :: bit_set[EventFilterMaskFlag; cffi.uint]
+EventFilterMask :: bit_set[EventFilterMaskFlag; cffi.uint]
 
-	EventSuppressionState :: enum cffi.uint {
-		SuppressionInterval            = 0,
-		RemoteMouseDrag                = 1,
-		NumberOfEventSuppressionStates = 2,
-	}
+EventSuppressionState :: enum cffi.uint {
+	SuppressionInterval            = 0,
+	RemoteMouseDrag                = 1,
+	NumberOfEventSuppressionStates = 2,
+}
 
-	MouseButton :: enum cffi.uint {
-		Left   = 0,
-		Right  = 1,
-		Center = 2,
-	}
+MouseButton :: enum cffi.uint {
+	Left   = 0,
+	Right  = 1,
+	Center = 2,
+}
 
-	ScrollEventUnit :: enum cffi.uint {
-		Pixel = 0,
-		Line  = 1,
-	}
+ScrollEventUnit :: enum cffi.uint {
+	Pixel = 0,
+	Line  = 1,
+}
 
-	MomentumScrollPhase :: enum cffi.uint {
-		None     = 0,
-		Begin    = 1,
-		Continue = 2,
-		End      = 3,
-	}
+MomentumScrollPhase :: enum cffi.uint {
+	None     = 0,
+	Begin    = 1,
+	Continue = 2,
+	End      = 3,
+}
 
-	ScrollPhase :: enum cffi.uint {
-		Began     = 1,
-		Changed   = 2,
-		Ended     = 4,
-		Cancelled = 8,
-		MayBegin  = 128,
-	}
+ScrollPhase :: enum cffi.uint {
+	Began     = 1,
+	Changed   = 2,
+	Ended     = 4,
+	Cancelled = 8,
+	MayBegin  = 128,
+}
 
-	GesturePhase :: enum cffi.uint {
-		None      = 0,
-		Began     = 1,
-		Changed   = 2,
-		Ended     = 4,
-		Cancelled = 8,
-		MayBegin  = 128,
-	}
+GesturePhase :: enum cffi.uint {
+	None      = 0,
+	Began     = 1,
+	Changed   = 2,
+	Ended     = 4,
+	Cancelled = 8,
+	MayBegin  = 128,
+}
 
-	EventFlag :: enum cffi.ulonglong {
-		FlagMaskAlphaShift   = 16,
-		FlagMaskShift        = 17,
-		FlagMaskControl      = 18,
-		FlagMaskAlternate    = 19,
-		FlagMaskCommand      = 20,
-		FlagMaskHelp         = 22,
-		FlagMaskSecondaryFn  = 23,
-		FlagMaskNumericPad   = 21,
-		FlagMaskNonCoalesced = 8,
-	}
+EventFlag :: enum cffi.ulonglong {
+	FlagMaskAlphaShift   = 16,
+	FlagMaskShift        = 17,
+	FlagMaskControl      = 18,
+	FlagMaskAlternate    = 19,
+	FlagMaskCommand      = 20,
+	FlagMaskHelp         = 22,
+	FlagMaskSecondaryFn  = 23,
+	FlagMaskNumericPad   = 21,
+	FlagMaskNonCoalesced = 8,
+}
 
-	EventFlags :: bit_set[EventFlag; cffi.ulonglong]
+EventFlags :: bit_set[EventFlag; cffi.ulonglong]
 
-	EventType :: enum cffi.uint {
-		Null                   = 0,
-		LeftMouseDown          = 1,
-		LeftMouseUp            = 2,
-		RightMouseDown         = 3,
-		RightMouseUp           = 4,
-		MouseMoved             = 5,
-		LeftMouseDragged       = 6,
-		RightMouseDragged      = 7,
-		KeyDown                = 10,
-		KeyUp                  = 11,
-		FlagsChanged           = 12,
-		ScrollWheel            = 22,
-		TabletPointer          = 23,
-		TabletProximity        = 24,
-		OtherMouseDown         = 25,
-		OtherMouseUp           = 26,
-		OtherMouseDragged      = 27,
-		TapDisabledByTimeout   = 4294967294,
-		TapDisabledByUserInput = 4294967295,
-	}
+EventType :: enum cffi.uint {
+	Null                   = 0,
+	LeftMouseDown          = 1,
+	LeftMouseUp            = 2,
+	RightMouseDown         = 3,
+	RightMouseUp           = 4,
+	MouseMoved             = 5,
+	LeftMouseDragged       = 6,
+	RightMouseDragged      = 7,
+	KeyDown                = 10,
+	KeyUp                  = 11,
+	FlagsChanged           = 12,
+	ScrollWheel            = 22,
+	TabletPointer          = 23,
+	TabletProximity        = 24,
+	OtherMouseDown         = 25,
+	OtherMouseUp           = 26,
+	OtherMouseDragged      = 27,
+	TapDisabledByTimeout   = 4294967294,
+	TapDisabledByUserInput = 4294967295,
+}
 
-	EventField :: enum cffi.uint {
-		MouseEventNumber                 = 0,
-		MouseEventClickState             = 1,
-		MouseEventPressure               = 2,
-		MouseEventButtonNumber           = 3,
-		MouseEventDeltaX                 = 4,
-		MouseEventDeltaY                 = 5,
-		MouseEventInstantMouser          = 6,
-		MouseEventSubtype                = 7,
-		KeyboardEventAutorepeat          = 8,
-		KeyboardEventKeycode             = 9,
-		KeyboardEventKeyboardType        = 10,
-		ScrollWheelEventDeltaAxis1       = 11,
-		ScrollWheelEventDeltaAxis2       = 12,
-		ScrollWheelEventDeltaAxis3       = 13,
-		ScrollWheelEventFixedPtDeltaAxis1 = 93,
-		ScrollWheelEventFixedPtDeltaAxis2 = 94,
-		ScrollWheelEventFixedPtDeltaAxis3 = 95,
-		ScrollWheelEventPointDeltaAxis1  = 96,
-		ScrollWheelEventPointDeltaAxis2  = 97,
-		ScrollWheelEventPointDeltaAxis3  = 98,
-		ScrollWheelEventScrollPhase      = 99,
-		ScrollWheelEventScrollCount      = 100,
-		ScrollWheelEventMomentumPhase    = 123,
-		ScrollWheelEventInstantMouser    = 14,
-		TabletEventPointX                = 15,
-		TabletEventPointY                = 16,
-		TabletEventPointZ                = 17,
-		TabletEventPointButtons          = 18,
-		TabletEventPointPressure         = 19,
-		TabletEventTiltX                 = 20,
-		TabletEventTiltY                 = 21,
-		TabletEventRotation              = 22,
-		TabletEventTangentialPressure    = 23,
-		TabletEventDeviceID              = 24,
-		TabletEventVendor1               = 25,
-		TabletEventVendor2               = 26,
-		TabletEventVendor3               = 27,
-		TabletProximityEventVendorID     = 28,
-		TabletProximityEventTabletID     = 29,
-		TabletProximityEventPointerID    = 30,
-		TabletProximityEventDeviceID     = 31,
-		TabletProximityEventSystemTabletID = 32,
-		TabletProximityEventVendorPointerType = 33,
-		TabletProximityEventVendorPointerSerialNumber = 34,
-		TabletProximityEventVendorUniqueID = 35,
-		TabletProximityEventCapabilityMask = 36,
-		TabletProximityEventPointerType  = 37,
-		TabletProximityEventEnterProximity = 38,
-		TargetProcessSerialNumber        = 39,
-		TargetUnixProcessID              = 40,
-		SourceUnixProcessID              = 41,
-		SourceUserData                   = 42,
-		SourceUserID                     = 43,
-		SourceGroupID                    = 44,
-		SourceStateID                    = 45,
-		ScrollWheelEventIsContinuous     = 88,
-		MouseEventWindowUnderMousePointer = 91,
-		MouseEventWindowUnderMousePointerThatCanHandleThisEvent = 92,
-		UnacceleratedPointerMovementX    = 170,
-		UnacceleratedPointerMovementY    = 171,
-		ScrollWheelEventMomentumOptionPhase = 173,
-		ScrollWheelEventAcceleratedDeltaAxis1 = 176,
-		ScrollWheelEventAcceleratedDeltaAxis2 = 175,
-		ScrollWheelEventRawDeltaAxis1    = 178,
-		ScrollWheelEventRawDeltaAxis2    = 177,
-	}
+EventField :: enum cffi.uint {
+	MouseEventNumber                 = 0,
+	MouseEventClickState             = 1,
+	MouseEventPressure               = 2,
+	MouseEventButtonNumber           = 3,
+	MouseEventDeltaX                 = 4,
+	MouseEventDeltaY                 = 5,
+	MouseEventInstantMouser          = 6,
+	MouseEventSubtype                = 7,
+	KeyboardEventAutorepeat          = 8,
+	KeyboardEventKeycode             = 9,
+	KeyboardEventKeyboardType        = 10,
+	ScrollWheelEventDeltaAxis1       = 11,
+	ScrollWheelEventDeltaAxis2       = 12,
+	ScrollWheelEventDeltaAxis3       = 13,
+	ScrollWheelEventFixedPtDeltaAxis1 = 93,
+	ScrollWheelEventFixedPtDeltaAxis2 = 94,
+	ScrollWheelEventFixedPtDeltaAxis3 = 95,
+	ScrollWheelEventPointDeltaAxis1  = 96,
+	ScrollWheelEventPointDeltaAxis2  = 97,
+	ScrollWheelEventPointDeltaAxis3  = 98,
+	ScrollWheelEventScrollPhase      = 99,
+	ScrollWheelEventScrollCount      = 100,
+	ScrollWheelEventMomentumPhase    = 123,
+	ScrollWheelEventInstantMouser    = 14,
+	TabletEventPointX                = 15,
+	TabletEventPointY                = 16,
+	TabletEventPointZ                = 17,
+	TabletEventPointButtons          = 18,
+	TabletEventPointPressure         = 19,
+	TabletEventTiltX                 = 20,
+	TabletEventTiltY                 = 21,
+	TabletEventRotation              = 22,
+	TabletEventTangentialPressure    = 23,
+	TabletEventDeviceID              = 24,
+	TabletEventVendor1               = 25,
+	TabletEventVendor2               = 26,
+	TabletEventVendor3               = 27,
+	TabletProximityEventVendorID     = 28,
+	TabletProximityEventTabletID     = 29,
+	TabletProximityEventPointerID    = 30,
+	TabletProximityEventDeviceID     = 31,
+	TabletProximityEventSystemTabletID = 32,
+	TabletProximityEventVendorPointerType = 33,
+	TabletProximityEventVendorPointerSerialNumber = 34,
+	TabletProximityEventVendorUniqueID = 35,
+	TabletProximityEventCapabilityMask = 36,
+	TabletProximityEventPointerType  = 37,
+	TabletProximityEventEnterProximity = 38,
+	TargetProcessSerialNumber        = 39,
+	TargetUnixProcessID              = 40,
+	SourceUnixProcessID              = 41,
+	SourceUserData                   = 42,
+	SourceUserID                     = 43,
+	SourceGroupID                    = 44,
+	SourceStateID                    = 45,
+	ScrollWheelEventIsContinuous     = 88,
+	MouseEventWindowUnderMousePointer = 91,
+	MouseEventWindowUnderMousePointerThatCanHandleThisEvent = 92,
+	UnacceleratedPointerMovementX    = 170,
+	UnacceleratedPointerMovementY    = 171,
+	ScrollWheelEventMomentumOptionPhase = 173,
+	ScrollWheelEventAcceleratedDeltaAxis1 = 176,
+	ScrollWheelEventAcceleratedDeltaAxis2 = 175,
+	ScrollWheelEventRawDeltaAxis1    = 178,
+	ScrollWheelEventRawDeltaAxis2    = 177,
+}
 
-	EventMouseSubtype :: enum cffi.uint {
-		Default         = 0,
-		TabletPoint     = 1,
-		TabletProximity = 2,
-	}
+EventMouseSubtype :: enum cffi.uint {
+	Default         = 0,
+	TabletPoint     = 1,
+	TabletProximity = 2,
+}
 
-	EventTapLocation :: enum cffi.uint {
-		HIDEventTap              = 0,
-		SessionEventTap          = 1,
-		AnnotatedSessionEventTap = 2,
-	}
+EventTapLocation :: enum cffi.uint {
+	HIDEventTap              = 0,
+	SessionEventTap          = 1,
+	AnnotatedSessionEventTap = 2,
+}
 
-	EventTapPlacement :: enum cffi.uint {
-		HeadInsertEventTap = 0,
-		TailAppendEventTap = 1,
-	}
+EventTapPlacement :: enum cffi.uint {
+	HeadInsertEventTap = 0,
+	TailAppendEventTap = 1,
+}
 
-	EventTapOption :: enum cffi.uint {
-		ListenOnly = 0,
-	}
-	EventTapOptions :: bit_set[EventTapOption; cffi.uint]
-	EventTapOptions_Default :: EventTapOptions{}
+EventTapOption :: enum cffi.uint {
+	ListenOnly = 0,
+}
+EventTapOptions :: bit_set[EventTapOption; cffi.uint]
+EventTapOptions_Default :: EventTapOptions{}
 
-	EventSourceStateID :: enum cffi.int {
-		Private              = -1,
-		CombinedSessionState = 0,
-		HIDSystemState       = 1,
-	}
+EventSourceStateID :: enum cffi.int {
+	Private              = -1,
+	CombinedSessionState = 0,
+	HIDSystemState       = 1,
 }
 
 Point :: struct #align (8) {
@@ -3523,55 +3513,53 @@ PDFOperatorTable :: struct {}
 
 PDFScanner :: struct {}
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	DisplayMode :: struct {}
+DisplayMode :: struct {}
 
-	DeviceColor :: struct #align (4) {
-		red:   cffi.float,
-		green: cffi.float,
-		blue:  cffi.float,
-	}
+DeviceColor :: struct #align (4) {
+	red:   cffi.float,
+	green: cffi.float,
+	blue:  cffi.float,
+}
 
-	_CGDisplayConfigRef :: struct {}
+_CGDisplayConfigRef :: struct {}
 
-	DisplayStream :: struct {}
+DisplayStream :: struct {}
 
-	DisplayStreamUpdate :: struct {}
+DisplayStreamUpdate :: struct {}
 
-	ScreenUpdateMoveDelta :: struct #align (4) {
-		dX: cffi.int32_t,
-		dY: cffi.int32_t,
-	}
+ScreenUpdateMoveDelta :: struct #align (4) {
+	dX: cffi.int32_t,
+	dY: cffi.int32_t,
+}
 
-	__CGEvent :: struct {}
+__CGEvent :: struct {}
 
-	__CGEventTapProxy :: struct {}
+__CGEventTapProxy :: struct {}
 
-	__CGEventTapInformation :: struct #align (8) {
-		eventTapID:         cffi.uint32_t,
-		tapPoint:           EventTapLocation,
-		options:            EventTapOptions,
-		eventsOfInterest:   EventMask,
-		tappingProcess:     posix.pid_t,
-		processBeingTapped: posix.pid_t,
-		enabled:            cffi.bool,
-		minUsecLatency:     cffi.float,
-		avgUsecLatency:     cffi.float,
-		maxUsecLatency:     cffi.float,
-	}
+__CGEventTapInformation :: struct #align (8) {
+	eventTapID:         cffi.uint32_t,
+	tapPoint:           EventTapLocation,
+	options:            EventTapOptions,
+	eventsOfInterest:   EventMask,
+	tappingProcess:     posix.pid_t,
+	processBeingTapped: posix.pid_t,
+	enabled:            cffi.bool,
+	minUsecLatency:     cffi.float,
+	avgUsecLatency:     cffi.float,
+	maxUsecLatency:     cffi.float,
+}
 
-	__CGEventSource :: struct {}
+__CGEventSource :: struct {}
 
-	PSConverter :: struct {}
+PSConverter :: struct {}
 
-	PSConverterCallbacks :: struct #align (8) {
-		version:       cffi.uint,
-		beginDocument: PSConverterBeginDocumentCallback,
-		endDocument:   PSConverterEndDocumentCallback,
-		beginPage:     PSConverterBeginPageCallback,
-		endPage:       PSConverterEndPageCallback,
-		noteProgress:  PSConverterProgressCallback,
-		noteMessage:   PSConverterMessageCallback,
-		releaseInfo:   PSConverterReleaseInfoCallback,
-	}
+PSConverterCallbacks :: struct #align (8) {
+	version:       cffi.uint,
+	beginDocument: PSConverterBeginDocumentCallback,
+	endDocument:   PSConverterEndDocumentCallback,
+	beginPage:     PSConverterBeginPageCallback,
+	endPage:       PSConverterEndPageCallback,
+	noteProgress:  PSConverterProgressCallback,
+	noteMessage:   PSConverterMessageCallback,
+	releaseInfo:   PSConverterReleaseInfoCallback,
 }

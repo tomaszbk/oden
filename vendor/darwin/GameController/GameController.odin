@@ -1229,14 +1229,7 @@ ControllerPlayerIndex :: enum cffi.long {
 	_4    = 3,
 }
 
-when ODIN_PLATFORM_SUBTARGET_IOS {
-	UIEventType :: enum cffi.ulong {
-		Gamepad = 0,
-		Stylus  = 1,
-	}
-	UIEventTypes :: bit_set[UIEventType; cffi.ulong]
-	UIEventTypes_None :: UIEventTypes{}
-}
+
 
 Point2 :: struct #align (4) {
 	x: cffi.float,

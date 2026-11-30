@@ -74,15 +74,10 @@ foreign lib {
 }
 
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	@(objc_class="GKMatchmakerViewController", objc_superclass=UI_ViewController)
-	MatchmakerViewController :: struct {
-		using _: UI_ViewController,
-		using _: ViewController,
-	}
-} else when ODIN_PLATFORM_SUBTARGET_IOS {
-	@(objc_class="GKMatchmakerViewController", objc_superclass=UI_NavigationController)
-	MatchmakerViewController :: struct { using _: UI_NavigationController}
+@(objc_class="GKMatchmakerViewController", objc_superclass=UI_ViewController)
+MatchmakerViewController :: struct {
+	using _: UI_ViewController,
+	using _: ViewController,
 }
 
 foreign lib {

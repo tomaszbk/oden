@@ -55,36 +55,31 @@ _os_version :: proc (allocator: runtime.Allocator, loc := #caller_location) -> (
 
 	res.os = {int(version.majorVersion), int(version.minorVersion), int(version.patchVersion)}
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		res.platform = .iOS
-		ws(&b, "iOS")
-	} else {
-		res.platform = .MacOS
-		switch version.majorVersion {
-		case 27: ws(&b, "macOS Golden Gate")
-		case 26: ws(&b, "macOS Tahoe")
-		case 15: ws(&b, "macOS Sequoia")
-		case 14: ws(&b, "macOS Sonoma")
-		case 13: ws(&b, "macOS Ventura")
-		case 12: ws(&b, "macOS Monterey")
-		case 11: ws(&b, "macOS Big Sur")
-		case 10:
-			switch version.minorVersion {
-			case 15: ws(&b, "macOS Catalina")
-			case 14: ws(&b, "macOS Mojave")
-			case 13: ws(&b, "macOS High Sierra")
-			case 12: ws(&b, "macOS Sierra")
-			case 11: ws(&b, "OS X El Capitan")
-			case 10: ws(&b, "OS X Yosemite")
-			case:
-				// `ProcessInfo.operatingSystemVersion` is 10.10 and up.
-				unreachable()
-			}
+	res.platform = .MacOS
+	switch version.majorVersion {
+	case 27: ws(&b, "macOS Golden Gate")
+	case 26: ws(&b, "macOS Tahoe")
+	case 15: ws(&b, "macOS Sequoia")
+	case 14: ws(&b, "macOS Sonoma")
+	case 13: ws(&b, "macOS Ventura")
+	case 12: ws(&b, "macOS Monterey")
+	case 11: ws(&b, "macOS Big Sur")
+	case 10:
+		switch version.minorVersion {
+		case 15: ws(&b, "macOS Catalina")
+		case 14: ws(&b, "macOS Mojave")
+		case 13: ws(&b, "macOS High Sierra")
+		case 12: ws(&b, "macOS Sierra")
+		case 11: ws(&b, "OS X El Capitan")
+		case 10: ws(&b, "OS X Yosemite")
 		case:
-			// New version not yet added here.
-			assert(version.majorVersion > 15)
-			ws(&b, "macOS Unknown")
+			// `ProcessInfo.operatingSystemVersion` is 10.10 and up.
+			unreachable()
 		}
+	case:
+		// New version not yet added here.
+		assert(version.majorVersion > 15)
+		ws(&b, "macOS Unknown")
 	}
 
 	ws(&b, " ")

@@ -76,23 +76,10 @@ struct AsmOperandConstraint {
 	i32 width_operand; // ShiftCount
 };
 
-// NOTE(Jeroen): On riscv64, glibc and musl define these as plain integer macros, which break the REG_* table enums.
-// On x86 they're enum constants with self-referencing macros, which the struct-scoped enums shadow harmlessly.
-#undef REG_PC
-#undef REG_RA
-#undef REG_SP
-#undef REG_TP
-#undef REG_S0
-#undef REG_S1
-#undef REG_A0
-#undef REG_S2
-
 #include "asm_tables_amd64.cpp"
-#include "asm_tables_riscv.cpp"
 #include "asm_tables_arm64.cpp"
 
 void init_asm_tables(i64 word_size_bytes) {
 	g_asm_amd64.init(word_size_bytes*8);
-	g_asm_riscv.init(word_size_bytes*8);
 	g_asm_arm64.init(word_size_bytes*8);
 }

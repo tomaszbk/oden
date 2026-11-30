@@ -286,8 +286,6 @@ clone_one :: proc(node: ^Node) -> (res: ^Node, next: ^^Node) {
 			r.body = clone(r.body)
 		case ^Branch_Stmt:
 			r.label = auto_cast clone(r.label)
-		case ^Using_Stmt:
-			r.list = clone(r.list)
 		case ^Bad_Decl:
 		case ^Value_Decl:
 			r.attributes = clone(r.attributes)

@@ -1,5 +1,5 @@
 #+private
-#+build darwin, netbsd, freebsd, openbsd
+#+build darwin
 package os
 
 import "base:runtime"

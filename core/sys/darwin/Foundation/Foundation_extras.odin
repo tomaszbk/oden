@@ -20,11 +20,7 @@ UIntegerMax :: max(UInteger)
 Float :: CG.Float
 Point :: CG.Point
 
-when ODIN_PLATFORM_SUBTARGET_IOS {
-	// `NSSize` and `NSRect` only exist on macOS, they are provided on iOS as well for portable code
-	Size :: CG.Size
-	Rect :: CG.Rect
-}
+
 
 MinX :: proc "contextless" (r: Rect) -> Float { return r.origin.x }
 MinY :: proc "contextless" (r: Rect) -> Float { return r.origin.y }

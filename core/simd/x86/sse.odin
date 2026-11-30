@@ -1,4 +1,4 @@
-#+build i386, amd64
+#+build linux
 package simd_x86
 
 import "base:intrinsics"
@@ -1035,44 +1035,42 @@ _MM_TRANSPOSE4_PS :: #force_inline proc "c" (row0, row1, row2, row3: ^__m128) {
 	row3^ = _mm_movehl_ps(tmp3, tmp1)
 }
 
-when ODIN_ARCH == .amd64 {
-	// Store 128-bits (composed of 4 packed single-precision (32-bit) floating-point elements)
-	// from `a` into memory using a non-temporal memory hint. `mem_addr` must be aligned on a 16-byte
-	// boundary or a general-protection exception may be generated.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_stream_ps)
-	// @(enable_target_feature="sse")
-	// _mm_stream_ps :: asm (mem_addr: ^f32, a: __m128) {
-	// 	movntps [mem_addr], a
-	// }
+// Store 128-bits (composed of 4 packed single-precision (32-bit) floating-point elements)
+// from `a` into memory using a non-temporal memory hint. `mem_addr` must be aligned on a 16-byte
+// boundary or a general-protection exception may be generated.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_stream_ps)
+// @(enable_target_feature="sse")
+// _mm_stream_ps :: asm (mem_addr: ^f32, a: __m128) {
+// 	movntps [mem_addr], a
+// }
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer,
-	// and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtss_si64)
-	@(require_results, enable_target_feature="sse")
-	_mm_cvtss_si64 :: #force_inline proc "c"(a: __m128) -> i64 {
-		return llvm_cvtss2si64(a)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer,
+// and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtss_si64)
+@(require_results, enable_target_feature="sse")
+_mm_cvtss_si64 :: #force_inline proc "c"(a: __m128) -> i64 {
+	return llvm_cvtss2si64(a)
+}
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer with truncation,
-	// and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvttss_si64)
-	@(require_results, enable_target_feature="sse")
-	_mm_cvttss_si64 :: #force_inline proc "c"(a: __m128) -> i64 {
-		return llvm_cvttss2si64(a)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer with truncation,
+// and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvttss_si64)
+@(require_results, enable_target_feature="sse")
+_mm_cvttss_si64 :: #force_inline proc "c"(a: __m128) -> i64 {
+	return llvm_cvttss2si64(a)
+}
 
-	// Convert the signed 64-bit integer `b` to a single-precision (32-bit) floating-point element,
-	// store the result in the lower element of `dst`, and copy the upper 3 packed elements
-	// from `a` to the upper elements of `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtsi64_ss)
-	@(require_results, enable_target_feature="sse")
-	_mm_cvtsi64_ss :: #force_inline proc "c"(a: __m128, b: i64) -> __m128 {
-		return simd.replace(a, 0, f32(b))
-	}
+// Convert the signed 64-bit integer `b` to a single-precision (32-bit) floating-point element,
+// store the result in the lower element of `dst`, and copy the upper 3 packed elements
+// from `a` to the upper elements of `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtsi64_ss)
+@(require_results, enable_target_feature="sse")
+_mm_cvtsi64_ss :: #force_inline proc "c"(a: __m128, b: i64) -> __m128 {
+	return simd.replace(a, 0, f32(b))
 }
 
 @(private="file", default_calling_convention="none")
@@ -1107,10 +1105,8 @@ foreign _ {
 	@(link_name="llvm.prefetch.p0")         llvm_prefetch    :: proc(p: rawptr, rw: i32, loc: i32, ty: i32) ---
 }
 
-when ODIN_ARCH == .amd64 {
-	@(private="file", default_calling_convention="none")
-	foreign _ {
-		@(link_name="llvm.x86.sse.cvtss2si64")  llvm_cvtss2si64  :: proc(a: simd.f32x4) -> i64 ---
-		@(link_name="llvm.x86.sse.cvttss2si64") llvm_cvttss2si64 :: proc(a: simd.f32x4) -> i64 ---
-	}
+@(private="file", default_calling_convention="none")
+foreign _ {
+	@(link_name="llvm.x86.sse.cvtss2si64")  llvm_cvtss2si64  :: proc(a: simd.f32x4) -> i64 ---
+	@(link_name="llvm.x86.sse.cvttss2si64") llvm_cvttss2si64 :: proc(a: simd.f32x4) -> i64 ---
 }

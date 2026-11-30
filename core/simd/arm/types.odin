@@ -1,4 +1,4 @@
-#+build arm64,arm32
+#+build darwin
 package simd_arm
 
 // Type aliases to match `arm_neon.h`.

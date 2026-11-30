@@ -386,9 +386,7 @@ test_write_names :: proc(t: ^testing.T) {
 		testing.expectf(t, sevenz.write_entry(&sw, name, transmute([]u8)name) == nil, "write %q", name)
 	}
 	testing.expect_value(t, sevenz.write_entry(&sw, "/abs/./x//", []u8{1}), nil)
-	when ODIN_OS == .Windows {
-		testing.expect_value(t, sevenz.write_entry(&sw, "C:\\win\\path.txt", []u8{2}), nil)
-	}
+
 	testing.expect_value(t, sevenz.commit(&sw), nil)
 	sevenz.close(&sw)
 
@@ -403,10 +401,7 @@ test_write_names :: proc(t: ^testing.T) {
 	}
 	_, _, ok, _ := sevenz.find(&r, "abs/./x")
 	testing.expect(t, ok, "leading slash and trailing slashes dropped")
-	when ODIN_OS == .Windows {
-		_, _, ok, _ = sevenz.find(&r, "win/path.txt")
-		testing.expect(t, ok, "drive and backslashes")
-	}
+
 	bad, _, _, _ := sevenz.find(&r, "bad\xff\xfename")
 	want := []u8{'b', 0, 'a', 0, 'd', 0, 0xFF, 0xEF, 0xFE, 0xEF, 'n', 0, 'a', 0, 'm', 0, 'e', 0}
 	testing.expectf(t, bytes.equal(bad.raw_path, want), "raw name %x", bad.raw_path)
@@ -762,11 +757,9 @@ test_write_directory :: proc(t: ^testing.T) {
 		testing.expect_value(t, os.write_entire_file(full, p.data), nil)
 	}
 	links := false
-	when ODIN_OS != .Windows {
-		link, _ := os.join_path({root, "link"}, context.temp_allocator)
-		testing.expect_value(t, os.symlink("z.txt", link), nil)
-		links = true
-	}
+	link, _ := os.join_path({root, "link"}, context.temp_allocator)
+	testing.expect_value(t, os.symlink("z.txt", link), nil)
+	links = true
 
 	Dir_Expect :: struct {
 		options: sevenz.Writer_Options,

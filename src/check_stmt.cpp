@@ -775,142 +775,6 @@ gb_internal void check_label(CheckerContext *ctx, Ast *label, Ast *parent) {
 	}
 }
 
-// Returns 'true' for 'continue', 'false' for 'return'
-gb_internal bool check_using_stmt_entity(CheckerContext *ctx, AstUsingStmt *us, Ast *expr, bool is_selector, Entity *e) {
-	if (e == nullptr) {
-		if (is_blank_ident(expr)) {
-			error(us->token, "'using' in a statement is not allowed with the blank identifier '_'");
-		} else {
-			error(us->token, "'using' applied to an unknown entity");
-		}
-		return true;
-	}
-
-	add_entity_use(ctx, expr, e);
-	
-	ERROR_BLOCK();
-
-	switch (e->kind) {
-	case Entity_TypeName: {
-		Type *t = base_type(e->type);
-		if (t->kind == Type_Enum) {
-			for_array(i, t->Enum.fields) {
-				Entity *f = t->Enum.fields[i];
-				if (!is_entity_exported(f)) continue;
-
-				Entity *found = scope_insert(ctx->scope, f);
-				if (found != nullptr) {
-					gbString expr_str = expr_to_string(expr);
-					error(us->token, "Namespace collision while 'using' enum '%s' of: %.*s", expr_str, LIT(found->token.string));
-					gb_string_free(expr_str);
-					return false;
-				}
-				f->using_parent = e;
-			}
-		} else {
-			error(us->token, "'using' can be only applied to enum type entities");
-		}
-
-		break;
-	}
-
-	case Entity_ImportName: {
-		Scope *scope = e->ImportName.scope;
-		rw_mutex_lock(&scope->mutex);
-		defer (rw_mutex_unlock(&scope->mutex));
-
-		for (u32 i = 0; i < scope->elements.cap; i++) {
-			if (!scope->elements.slots[i].hash) {
-				continue;
-			}
-
-			Entity *decl = scope->elements.slots[i].value;
-			if (!is_entity_exported(decl, true)) {
-				continue;
-			}
-			u32 hash = scope->elements.slots[i].hash;
-			auto interned = scope->elements.keys[i];
-
-			Entity *found = scope_insert_with_name(ctx->scope, interned, hash, decl);
-			if (found != nullptr) {
-				gbString expr_str = expr_to_string(expr);
-				error(us->token,
-				      "Namespace collision while 'using' import name '%s' of: %.*s\n"
-				      "\tat %s\n"
-				      "\tat %s",
-				      expr_str, LIT(found->token.string),
-				      token_pos_to_string(found->token.pos),
-				      token_pos_to_string(decl->token.pos)
-				      );
-				gb_string_free(expr_str);
-				return false;
-			}
-		}
-
-		break;
-	}
-
-	case Entity_Variable: {
-		bool is_ptr = is_type_pointer(e->type) || is_type_soa_pointer(e->type);
-		Type *t = base_type(type_deref(e->type));
-		if (t->kind == Type_Struct) {
-			wait_for_record_signal(&t->Struct.fields_wait_signal, &t->Struct.checking_thread);
-
-			Scope *found = t->Struct.scope;
-			GB_ASSERT(found != nullptr);
-			for (auto const &entry : found->elements) {
-				Entity *f = entry.value;
-				if (f->kind == Entity_Variable) {
-					Entity *uvar = alloc_entity_using_variable(e, f->token, f->type, expr);
-					if (!is_ptr && e->flags & EntityFlag_Value) uvar->flags |= EntityFlag_Value;
-					if (e->flags & EntityFlag_Param)            uvar->flags |= EntityFlag_Param;
-					if (e->flags & EntityFlag_SoaPtrField)      uvar->flags |= EntityFlag_SoaPtrField;
-					Entity *prev = scope_insert(ctx->scope, uvar);
-					if (prev != nullptr) {
-						gbString expr_str = expr_to_string(expr);
-						error(us->token, "Namespace collision while using '%s' of: '%.*s'", expr_str, LIT(prev->token.string));
-						gb_string_free(expr_str);
-						return false;
-					}
-				}
-			}
-		} else {
-			error(us->token, "'using' can only be applied to variables of type 'struct'");
-			return false;
-		}
-
-		break;
-	}
-
-	case Entity_Constant:
-		error(us->token, "'using' cannot be applied to a constant");
-		break;
-
-	case Entity_Procedure:
-	case Entity_ProcGroup:
-	case Entity_Builtin:
-		error(us->token, "'using' cannot be applied to a procedure");
-		break;
-
-	case Entity_Nil:
-		error(us->token, "'using' cannot be applied to 'nil'");
-		break;
-
-	case Entity_Label:
-		error(us->token, "'using' cannot be applied to a label");
-		break;
-
-	case Entity_Invalid:
-		error(us->token, "'using' cannot be applied to an invalid entity");
-		break;
-
-	default:
-		GB_PANIC("TODO(bill): 'using' other expressions?");
-	}
-
-	return true;
-}
-
 gb_internal void error_var_decl_identifier(Ast *name) {
 	GB_ASSERT(name != nullptr);
 	GB_ASSERT(name->kind != Ast_Ident);
@@ -1552,9 +1416,6 @@ gb_internal void check_type_switch_stmt(CheckerContext *ctx, Ast *node, u32 mod_
 	TypeSet seen = {};
 	defer (type_set_destroy(&seen));
 
-	Ast *first_shim_case = nullptr;
-	isize shim_case_count = 0;
-
 	for (Ast *stmt : bs->stmts) {
 		if (stmt->kind != Ast_CaseClause) {
 			// NOTE(bill): error handled by above multiple default checker
@@ -1607,7 +1468,6 @@ gb_internal void check_type_switch_stmt(CheckerContext *ctx, Ast *node, u32 mod_
 					continue;
 				}
 
-				Type *seen_type = y.type;
 				if (switch_kind == TypeSwitch_Union) {
 					GB_ASSERT(is_type_union(bt));
 					bool tag_type_found = false;
@@ -1618,25 +1478,13 @@ gb_internal void check_type_switch_stmt(CheckerContext *ctx, Ast *node, u32 mod_
 						}
 					}
 					if (!tag_type_found) {
-						Type *vt = type_info_variant_shim_type(bt, y.type);
-						if (vt != nullptr) {
-							tag_type_found = true;
-							seen_type = vt;
-
-							if (first_shim_case == nullptr) {
-								first_shim_case = type_expr;
-							}
-							shim_case_count += 1;
-						}
-					}
-					if (!tag_type_found) {
 						gbString type_str = type_to_string(y.type);
 						error(y.expr, "Unknown variant type, got '%s'", type_str);
 						gb_string_free(type_str);
 						continue;
 					}
 					case_type = y.type;
-					add_type_info_type(ctx, seen_type);
+					add_type_info_type(ctx, y.type);
 				} else if (switch_kind == TypeSwitch_Any) {
 					case_type = y.type;
 					add_type_info_type(ctx, y.type);
@@ -1644,7 +1492,7 @@ gb_internal void check_type_switch_stmt(CheckerContext *ctx, Ast *node, u32 mod_
 					GB_PANIC("Unknown type to type switch statement");
 				}
 
-				if (type_set_update(&seen, seen_type)) {
+				if (type_set_update(&seen, y.type)) {
 					TokenPos pos = cc->token.pos;
 					gbString expr_str = expr_to_string(y.expr);
 					error(y.expr,
@@ -1686,16 +1534,6 @@ gb_internal void check_type_switch_stmt(CheckerContext *ctx, Ast *node, u32 mod_
 		}
 		check_stmt_list(ctx, cc->stmts, mod_flags);
 		check_close_scope(ctx);
-	}
-
-	if (first_shim_case != nullptr) {
-		gbString type_str = expr_to_string(first_shim_case);
-		if (shim_case_count == 1) {
-			warning(first_shim_case, "'case %s' on 'runtime.Type_Info.variant' is deprecated as it now holds pointers; use 'case ^%s'", type_str, type_str);
-		} else {
-			warning(first_shim_case, "'case %s' and %td other value cases on 'runtime.Type_Info.variant' are deprecated as it now holds pointers; use 'case ^%s' and so on", type_str, shim_case_count-1, type_str);
-		}
-		gb_string_free(type_str);
 	}
 
 	if (!is_partial && is_type_union(type_deref(x.type))) {
@@ -3092,47 +2930,6 @@ gb_internal void check_stmt_internal(CheckerContext *ctx, Ast *node, u32 flags) 
 			}
 		}
 
-	case_end;
-
-	case_ast_node(us, UsingStmt, node);
-		if (us->list.count == 0) {
-			error(us->token, "Empty 'using' list");
-			return;
-		}
-
-		u64 feature_flags = check_feature_flags(ctx, node);
-		if ((feature_flags & OptInFeatureFlag_UsingStmt) == 0) {
-			ERROR_BLOCK();
-			error(node, "'using' has been disallowed as it is considered bad practice to use as a statement outside of immediate refactoring");
-			error_line("\tIf you do require it for refactoring purposes or legacy code, it can be enabled on a per-file basis with '#+feature using-stmt'\n");
-		}
-
-		for (Ast *expr : us->list) {
-			expr = unparen_expr(expr);
-			Entity *e = nullptr;
-
-			bool is_selector = false;
-			Operand o = {};
-			switch (expr->kind) {
-			case Ast_Ident:
-				e = check_ident(ctx, &o, expr, nullptr, nullptr, true);
-				break;
-			case Ast_SelectorExpr:
-				e = check_selector(ctx, &o, expr, nullptr);
-				is_selector = true;
-				break;
-			case Ast_Implicit:
-				error(us->token, "'using' applied to an implicit value");
-				continue;
-			default:
-				error(us->token, "'using' can only be applied to an entity, got %.*s", LIT(ast_strings[expr->kind]));
-				continue;
-			}
-
-			if (!check_using_stmt_entity(ctx, us, expr, is_selector, e)) {
-				return;
-			}
-		}
 	case_end;
 
 	case_ast_node(fb, ForeignBlockDecl, node);

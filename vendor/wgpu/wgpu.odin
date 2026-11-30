@@ -7,33 +7,7 @@ WGPU_DEBUG  :: #config(WGPU_DEBUG,  false)
 
 @(private) TYPE :: "debug" when WGPU_DEBUG else "release"
 
-when ODIN_OS == .Windows {
-	@(private) ARCH :: "x86_64"   when ODIN_ARCH == .amd64 else "x86_64" when ODIN_ARCH == .i386 else #panic("unsupported WGPU Native architecture")
-	@(private) EXT  :: ".dll.lib" when WGPU_SHARED else ".lib"
-	@(private) LIB  :: "lib/wgpu-windows-" + ARCH + "-msvc-" + TYPE + "/lib/wgpu_native" + EXT
-
-	when !#exists(LIB) {
-		#panic("Could not find the compiled WGPU Native library at '" + #directory + LIB + "', these can be downloaded from https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1, make sure to read the docs at '" + #directory + "doc.odin'")
-	}
-
-	@(export)
-	foreign import libwgpu {
-		LIB,
-		"system:d3dcompiler.lib",
-		"system:ws2_32.lib",
-		"system:userenv.lib",
-		"system:bcrypt.lib",
-		"system:ntdll.lib",
-		"system:opengl32.lib",
-		"system:advapi32.lib",
-		"system:user32.lib",
-		"system:gdi32.lib",
-		"system:ole32.lib",
-		"system:oleaut32.lib",
-		"system:propsys.lib",
-		"system:runtimeobject.lib",
-	}
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	@(private) ARCH :: "x86_64" when ODIN_ARCH == .amd64 else "aarch64" when ODIN_ARCH == .arm64 else #panic("unsupported WGPU Native architecture")
 	@(private) EXT  :: ".dylib" when WGPU_SHARED else ".a"
 	@(private) LIB  :: "lib/wgpu-macos-" + ARCH + "-" + TYPE + "/lib/libwgpu_native" + EXT
@@ -50,7 +24,7 @@ when ODIN_OS == .Windows {
 		"system:QuartzCore.framework",
 		"system:Metal.framework",
 	}
-} else when ODIN_OS == .Linux {
+} else {
 	@(private) ARCH :: "x86_64" when ODIN_ARCH == .amd64 else "aarch64" when ODIN_ARCH == .arm64 else #panic("unsupported WGPU Native architecture")
 	@(private) EXT  :: ".so"    when WGPU_SHARED else ".a"
 	@(private) LIB  :: "lib/wgpu-linux-" + ARCH + "-" + TYPE + "/lib/libwgpu_native" + EXT
@@ -65,9 +39,6 @@ when ODIN_OS == .Windows {
 		"system:dl",
 		"system:m",
 	}
-} else when ODIN_OS == .JS {
-	@(export)
-	foreign import libwgpu "wgpu"
 }
 
 ARRAY_LAYER_COUNT_UNDEFINED :: max(u32)
@@ -1860,17 +1831,15 @@ foreign libwgpu {
 // Wrappers of Instance
 
 CreateInstance :: proc "c" (/* NULLABLE */ descriptor: /* const */ ^InstanceDescriptor = nil) -> Instance {
-	when ODIN_OS != .JS {
-		v := (transmute([4]u8)GetVersion()).wzyx
+	v := (transmute([4]u8)GetVersion()).wzyx
 
-		if v.xyz != BINDINGS_VERSION.xyz {
-			buf: [1024]byte
-			n := copy(buf[:],  "wgpu-native version mismatch: ")
-			n += copy(buf[n:], "bindings are for version ")
-			n += copy(buf[n:], BINDINGS_VERSION_STRING)
-			n += copy(buf[n:], ", but a different version is linked")
-			panic_contextless(string(buf[:n]))
-		}
+	if v.xyz != BINDINGS_VERSION.xyz {
+		buf: [1024]byte
+		n := copy(buf[:],  "wgpu-native version mismatch: ")
+		n += copy(buf[n:], "bindings are for version ")
+		n += copy(buf[n:], BINDINGS_VERSION_STRING)
+		n += copy(buf[n:], ", but a different version is linked")
+		panic_contextless(string(buf[:n]))
 	}
 
 	return RawCreateInstance(descriptor)

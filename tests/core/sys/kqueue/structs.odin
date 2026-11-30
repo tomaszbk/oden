@@ -1,4 +1,4 @@
-#+build darwin, freebsd, openbsd, netbsd
+#+build darwin
 package tests_core_sys_kqueue
 
 import "core:strings"
@@ -20,8 +20,12 @@ structs :: proc(t: ^testing.T) {
 		})
 		testing.expect_value(t, c_start_err, nil)
 
+		compiler := os.get_env("ODEN", context.temp_allocator)
+		if compiler == "" {
+			compiler = ODIN_ROOT + "oden"
+		}
 		o_compilation, o_start_err := os.process_start({
-			command = {ODIN_ROOT + "/odin", "build", #directory + "/structs", "-out:" + #directory + "/structs/odin_structs"},
+			command = {compiler, "build", #directory + "/structs", "-out:" + #directory + "/structs/odin_structs"},
 			stdout = os.stdout,
 			stderr = os.stderr,
 		})

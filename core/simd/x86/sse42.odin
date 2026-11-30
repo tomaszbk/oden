@@ -1,4 +1,4 @@
-#+build i386, amd64
+#+build linux
 package simd_x86
 
 import "core:simd"
@@ -241,15 +241,13 @@ _mm_cmpgt_epi64 :: #force_inline proc "c" (a, b: __m128i) -> __m128i {
 	return transmute(__m128i)simd.lanes_gt(a, b)
 }
 
-when ODIN_ARCH == .amd64 {
-	// Starting with the initial value in `crc`, accumulates a CRC32 value for unsigned 64-bit integer `v`,
-	// and stores the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_crc32_u64)
-	@(require_results, enable_target_feature="sse4.2")
-	_mm_crc32_u64 :: #force_inline proc "c" (crc: u64, v: u64) -> u64 {
-		return llvm_crc32_64_64(crc, v)
-	}
+// Starting with the initial value in `crc`, accumulates a CRC32 value for unsigned 64-bit integer `v`,
+// and stores the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_crc32_u64)
+@(require_results, enable_target_feature="sse4.2")
+_mm_crc32_u64 :: #force_inline proc "c" (crc: u64, v: u64) -> u64 {
+	return llvm_crc32_64_64(crc, v)
 }
 
 @(private="file", default_calling_convention="none")
@@ -273,9 +271,7 @@ foreign _ {
 	@(link_name="llvm.x86.sse42.crc32.32.32")   llvm_crc32_32_32   :: proc(crc: u32, v: u32) -> u32 ---
 }
 
-when ODIN_ARCH == .amd64 {
-	@(private="file", default_calling_convention="none")
-	foreign _ {
-		@(link_name="llvm.x86.sse42.crc32.64.64") llvm_crc32_64_64 :: proc(crc: u64, v: u64) -> u64 ---
-	}
+@(private="file", default_calling_convention="none")
+foreign _ {
+	@(link_name="llvm.x86.sse42.crc32.64.64") llvm_crc32_64_64 :: proc(crc: u64, v: u64) -> u64 ---
 }

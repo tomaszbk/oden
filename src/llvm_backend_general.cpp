@@ -114,23 +114,10 @@ gb_internal WORKER_TASK_PROC(lb_init_module_worker_proc) {
 		LLVMMetadataRef debug_ref = LLVMValueAsMetadata(LLVMConstInt(LLVMInt32TypeInContext(m->ctx), DEBUG_METADATA_VERSION, true));
 		LLVMAddModuleFlag(m->mod, LLVMModuleFlagBehaviorWarning, "Debug Info Version", 18, debug_ref);
 
-		switch (build_context.metrics.os) {
-		case TargetOs_windows:
-			LLVMAddModuleFlag(m->mod,
-				LLVMModuleFlagBehaviorWarning,
-				"CodeView", 8,
-				LLVMValueAsMetadata(LLVMConstInt(LLVMInt32TypeInContext(m->ctx), 1, true)));
-			break;
-
-		case TargetOs_darwin:
-		case TargetOs_linux:
-			// NOTE: other targets keep LLVM's default, DWARF 4
-			LLVMAddModuleFlag(m->mod,
-				LLVMModuleFlagBehaviorWarning,
-				"Dwarf Version", 13,
-				LLVMValueAsMetadata(LLVMConstInt(LLVMInt32TypeInContext(m->ctx), 5, true)));
-			break;
-		}
+		LLVMAddModuleFlag(m->mod,
+			LLVMModuleFlagBehaviorWarning,
+			"Dwarf Version", 13,
+			LLVMValueAsMetadata(LLVMConstInt(LLVMInt32TypeInContext(m->ctx), 5, true)));
 		m->debug_builder = LLVMCreateDIBuilder(m->mod);
 	}
 
@@ -591,8 +578,6 @@ gb_internal bool lb_init_generator(lbGenerator *gen, Checker *c) {
 	mpsc_init(&gen->objc_selectors, heap_allocator());
 	mpsc_init(&gen->objc_classes, heap_allocator());
 	mpsc_init(&gen->objc_ivars, heap_allocator());
-	mpsc_init(&gen->raddebug_section_strings, heap_allocator());
-	mpsc_init(&gen->raddebug_generated_views, heap_allocator());
 
 	return true;
 }

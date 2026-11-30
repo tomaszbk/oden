@@ -144,12 +144,6 @@ ODIN_OS                         :: ODIN_OS
 ODIN_OS_STRING                  :: ODIN_OS_STRING
 
 /*
-	An `enum` value indicating the platform subtarget, chosen using the `-subtarget` switch.
-	Possible values are: `.Default` `.iPhone`, .iPhoneSimulator, and `.Android`.
-*/
-ODIN_PLATFORM_SUBTARGET         :: ODIN_PLATFORM_SUBTARGET
-
-/*
 	A `string` representing the path of the folder containing the Odin compiler,
 	relative to which we expect to find the `base` and `core` package collections.
 */
@@ -186,7 +180,7 @@ ODIN_USE_SEPARATE_MODULES       :: ODIN_USE_SEPARATE_MODULES
 ODIN_VALGRIND_SUPPORT           :: ODIN_VALGRIND_SUPPORT
 
 /*
-	A `string` which identifies the compiler being used. The official compiler sets this to `"odin"`.
+	A `string` which identifies the compiler being used. The Oden compiler sets this to `"oden"`.
 */
 ODIN_VENDOR                     :: ODIN_VENDOR
 
@@ -200,32 +194,6 @@ ODIN_VERSION                    :: ODIN_VERSION
 	Empty if `.git` could not be detected at the time the compiler was built.
 */
 ODIN_VERSION_HASH               :: ODIN_VERSION_HASH
-
-/*
-	An `enum` set by the `-subsystem` flag, specifying which Windows subsystem the PE file was created for.
-	Possible values are:
-		`.Unknown` - Default and only value on non-Windows platforms
-		`.Console` - Default on Windows
-		`.Windows` - Can be used by graphical applications so Windows doesn't open an empty console
-
-	There are some other possible values for e.g. EFI applications, but only Console and Windows are supported.
-
-	See also: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-image_optional_header64
-*/
-ODIN_WINDOWS_SUBSYSTEM          :: ODIN_WINDOWS_SUBSYSTEM
-
-/*
-	An `string` set by the `-subsystem` flag, specifying which Windows subsystem the PE file was created for.
-	Possible values are:
-		"UNKNOWN" - Default and only value on non-Windows platforms
-		"CONSOLE" - Default on Windows
-		"WINDOWS" - Can be used by graphical applications so Windows doesn't open an empty console
-
-	There are some other possible values for e.g. EFI applications, but only Console and Windows are supported.
-
-	See also: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-image_optional_header64
-*/
-ODIN_WINDOWS_SUBSYSTEM_STRING   :: ODIN_WINDOWS_SUBSYSTEM_STRING
 
 /*
 	`true` if LLVM supports the f16 type.

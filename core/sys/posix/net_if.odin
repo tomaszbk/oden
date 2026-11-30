@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -45,7 +44,7 @@ foreign lib {
 	if_freenameindex :: proc(ptr: ^if_nameindex_t) ---
 }
 
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD || ODIN_OS == .Linux {
+when ODIN_OS == .Darwin || ODIN_OS == .Linux {
 
 	// NOTE: `_t` suffix added due to name conflict.
 

@@ -184,34 +184,11 @@ MapCameraZoomRange_initWithMinCenterCoordinateDistance :: proc {
 }
 
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	@(objc_class="MKMapFeatureAnnotation")
-	MapFeatureAnnotation :: struct { using _: intrinsics.objc_object}
-} else when ODIN_PLATFORM_SUBTARGET_IOS {
-	@(objc_class="MKMapFeatureAnnotation", objc_superclass=NS.Object)
-	MapFeatureAnnotation :: struct {
-		using _: NS.Object,
-		using _: Annotation,
-	}
-}
+@(objc_class="MKMapFeatureAnnotation")
+MapFeatureAnnotation :: struct { using _: intrinsics.objc_object}
 
 foreign lib {
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapFeatureAnnotation, objc_selector="init", objc_name="init")
-		MapFeatureAnnotation_init :: proc(self: ^MapFeatureAnnotation) -> instancetype ---
 
-		@(objc_type=MapFeatureAnnotation, objc_selector="new", objc_name="new", objc_is_class_method=true)
-		MapFeatureAnnotation_new :: proc() -> ^MapFeatureAnnotation ---
-
-		@(objc_type=MapFeatureAnnotation, objc_selector="featureType", objc_name="featureType")
-		MapFeatureAnnotation_featureType :: proc(self: ^MapFeatureAnnotation) -> MapFeatureType ---
-
-		@(objc_type=MapFeatureAnnotation, objc_selector="iconStyle", objc_name="iconStyle")
-		MapFeatureAnnotation_iconStyle :: proc(self: ^MapFeatureAnnotation) -> ^IconStyle ---
-
-		@(objc_type=MapFeatureAnnotation, objc_selector="pointOfInterestCategory", objc_name="pointOfInterestCategory")
-		MapFeatureAnnotation_pointOfInterestCategory :: proc(self: ^MapFeatureAnnotation) -> ^NS.String ---
-	}
 }
 
 
@@ -234,25 +211,15 @@ foreign lib {
 	@(objc_type=MapItem, objc_selector="openMapsWithItems:launchOptions:", objc_name="openMapsWithItems_launchOptions", objc_is_class_method=true)
 	MapItem_openMapsWithItems_launchOptions :: proc(mapItems: ^NS.Array, launchOptions: ^NS.Dictionary) -> bool ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=MapItem, objc_selector="openInMapsWithLaunchOptions:completionHandler:", objc_name="openInMapsWithLaunchOptions_completionHandler")
-		MapItem_openInMapsWithLaunchOptions_completionHandler :: proc(self: ^MapItem, launchOptions: ^NS.Dictionary, completion: ^Objc_Block(proc "c" ( success: bool ))) ---
-	}
+	@(objc_type=MapItem, objc_selector="openInMapsWithLaunchOptions:completionHandler:", objc_name="openInMapsWithLaunchOptions_completionHandler")
+	MapItem_openInMapsWithLaunchOptions_completionHandler :: proc(self: ^MapItem, launchOptions: ^NS.Dictionary, completion: ^Objc_Block(proc "c" ( success: bool ))) ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapItem, objc_selector="openInMapsWithLaunchOptions:fromScene:completionHandler:", objc_name="openInMapsWithLaunchOptions_fromScene_completionHandler")
-		MapItem_openInMapsWithLaunchOptions_fromScene_completionHandler :: proc(self: ^MapItem, launchOptions: ^NS.Dictionary, scene: ^UI_Scene, completion: ^Objc_Block(proc "c" ( success: bool ))) ---
-	}
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=MapItem, objc_selector="openMapsWithItems:launchOptions:completionHandler:", objc_name="openMapsWithItems_launchOptions_completionHandler", objc_is_class_method=true)
-		MapItem_openMapsWithItems_launchOptions_completionHandler :: proc(mapItems: ^NS.Array, launchOptions: ^NS.Dictionary, completion: ^Objc_Block(proc "c" ( success: bool ))) ---
-	}
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapItem, objc_selector="openMapsWithItems:launchOptions:fromScene:completionHandler:", objc_name="openMapsWithItems_launchOptions_fromScene_completionHandler", objc_is_class_method=true)
-		MapItem_openMapsWithItems_launchOptions_fromScene_completionHandler :: proc(mapItems: ^NS.Array, launchOptions: ^NS.Dictionary, scene: ^UI_Scene, completion: ^Objc_Block(proc "c" ( success: bool ))) ---
-	}
+	@(objc_type=MapItem, objc_selector="openMapsWithItems:launchOptions:completionHandler:", objc_name="openMapsWithItems_launchOptions_completionHandler", objc_is_class_method=true)
+	MapItem_openMapsWithItems_launchOptions_completionHandler :: proc(mapItems: ^NS.Array, launchOptions: ^NS.Dictionary, completion: ^Objc_Block(proc "c" ( success: bool ))) ---
+
+
 
 	@(objc_type=MapItem, objc_selector="identifier", objc_name="identifier")
 	MapItem_identifier :: proc(self: ^MapItem) -> ^MapItemIdentifier ---
@@ -308,30 +275,16 @@ foreign lib {
 
 
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	@(objc_type=MapItem, objc_name="openInMapsWithLaunchOptions")
-	MapItem_openInMapsWithLaunchOptions :: proc {
-		MapItem_openInMapsWithLaunchOptions_,
-		MapItem_openInMapsWithLaunchOptions_completionHandler,
-	}
+@(objc_type=MapItem, objc_name="openInMapsWithLaunchOptions")
+MapItem_openInMapsWithLaunchOptions :: proc {
+	MapItem_openInMapsWithLaunchOptions_,
+	MapItem_openInMapsWithLaunchOptions_completionHandler,
+}
 
-	@(objc_type=MapItem, objc_name="openMapsWithItems", objc_is_class_method=true)
-	MapItem_openMapsWithItems :: proc {
-		MapItem_openMapsWithItems_launchOptions,
-		MapItem_openMapsWithItems_launchOptions_completionHandler,
-	}
-} else when ODIN_PLATFORM_SUBTARGET_IOS {
-	@(objc_type=MapItem, objc_name="openInMapsWithLaunchOptions")
-	MapItem_openInMapsWithLaunchOptions :: proc {
-		MapItem_openInMapsWithLaunchOptions_,
-		MapItem_openInMapsWithLaunchOptions_fromScene_completionHandler,
-	}
-
-	@(objc_type=MapItem, objc_name="openMapsWithItems", objc_is_class_method=true)
-	MapItem_openMapsWithItems :: proc {
-		MapItem_openMapsWithItems_launchOptions,
-		MapItem_openMapsWithItems_launchOptions_fromScene_completionHandler,
-	}
+@(objc_type=MapItem, objc_name="openMapsWithItems", objc_is_class_method=true)
+MapItem_openMapsWithItems :: proc {
+	MapItem_openMapsWithItems_launchOptions,
+	MapItem_openMapsWithItems_launchOptions_completionHandler,
 }
 
 
@@ -498,15 +451,10 @@ foreign lib {
 	@(objc_type=MapSnapshot, objc_selector="image", objc_name="image")
 	MapSnapshot_image :: proc(self: ^MapSnapshot) -> ^UI_Image ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=MapSnapshot, objc_selector="appearance", objc_name="appearance")
-		MapSnapshot_appearance :: proc(self: ^MapSnapshot) -> ^UI_Appearance ---
-	}
+	@(objc_type=MapSnapshot, objc_selector="appearance", objc_name="appearance")
+	MapSnapshot_appearance :: proc(self: ^MapSnapshot) -> ^UI_Appearance ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapSnapshot, objc_selector="traitCollection", objc_name="traitCollection")
-		MapSnapshot_traitCollection :: proc(self: ^MapSnapshot) -> ^UI_TraitCollection ---
-	}
+
 }
 
 
@@ -565,45 +513,21 @@ foreign lib {
 	@(objc_type=MapSnapshotOptions, objc_selector="setShowsBuildings:", objc_name="setShowsBuildings")
 	MapSnapshotOptions_setShowsBuildings :: proc(self: ^MapSnapshotOptions, showsBuildings: bool) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=MapSnapshotOptions, objc_selector="size", objc_name="size")
-		MapSnapshotOptions_size :: proc(self: ^MapSnapshotOptions) -> NS.Size ---
+	@(objc_type=MapSnapshotOptions, objc_selector="size", objc_name="size")
+	MapSnapshotOptions_size :: proc(self: ^MapSnapshotOptions) -> NS.Size ---
 
-		@(objc_type=MapSnapshotOptions, objc_selector="setSize:", objc_name="setSize")
-		MapSnapshotOptions_setSize :: proc(self: ^MapSnapshotOptions, size: NS.Size) ---
-	} else when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapSnapshotOptions, objc_selector="size", objc_name="size")
-		MapSnapshotOptions_size :: proc(self: ^MapSnapshotOptions) -> CG.Size ---
+	@(objc_type=MapSnapshotOptions, objc_selector="setSize:", objc_name="setSize")
+	MapSnapshotOptions_setSize :: proc(self: ^MapSnapshotOptions, size: NS.Size) ---
 
-		@(objc_type=MapSnapshotOptions, objc_selector="setSize:", objc_name="setSize")
-		MapSnapshotOptions_setSize :: proc(self: ^MapSnapshotOptions, size: CG.Size) ---
-	}
+	@(objc_type=MapSnapshotOptions, objc_selector="appearance", objc_name="appearance")
+	MapSnapshotOptions_appearance :: proc(self: ^MapSnapshotOptions) -> ^UI_Appearance ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=MapSnapshotOptions, objc_selector="appearance", objc_name="appearance")
-		MapSnapshotOptions_appearance :: proc(self: ^MapSnapshotOptions) -> ^UI_Appearance ---
-	}
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapSnapshotOptions, objc_selector="scale", objc_name="scale")
-		MapSnapshotOptions_scale :: proc(self: ^MapSnapshotOptions) -> CG.Float ---
 
-		@(objc_type=MapSnapshotOptions, objc_selector="setScale:", objc_name="setScale")
-		MapSnapshotOptions_setScale :: proc(self: ^MapSnapshotOptions, scale: CG.Float) ---
-	}
+	@(objc_type=MapSnapshotOptions, objc_selector="setAppearance:", objc_name="setAppearance")
+	MapSnapshotOptions_setAppearance :: proc(self: ^MapSnapshotOptions, appearance: ^UI_Appearance) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=MapSnapshotOptions, objc_selector="setAppearance:", objc_name="setAppearance")
-		MapSnapshotOptions_setAppearance :: proc(self: ^MapSnapshotOptions, appearance: ^UI_Appearance) ---
-	}
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapSnapshotOptions, objc_selector="traitCollection", objc_name="traitCollection")
-		MapSnapshotOptions_traitCollection :: proc(self: ^MapSnapshotOptions) -> ^UI_TraitCollection ---
-
-		@(objc_type=MapSnapshotOptions, objc_selector="setTraitCollection:", objc_name="setTraitCollection")
-		MapSnapshotOptions_setTraitCollection :: proc(self: ^MapSnapshotOptions, traitCollection: ^UI_TraitCollection) ---
-	}
 }
 
 
@@ -650,19 +574,11 @@ foreign lib {
 	@(objc_type=MapView, objc_selector="mapRectThatFits:", objc_name="mapRectThatFits_")
 	MapView_mapRectThatFits_ :: proc(self: ^MapView, mapRect: MapRect) -> MapRect ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=MapView, objc_selector="setVisibleMapRect:edgePadding:animated:", objc_name="setVisibleMapRect_edgePadding_animated")
-		MapView_setVisibleMapRect_edgePadding_animated :: proc(self: ^MapView, mapRect: MapRect, insets: NS.EdgeInsets, animate: bool) ---
+	@(objc_type=MapView, objc_selector="setVisibleMapRect:edgePadding:animated:", objc_name="setVisibleMapRect_edgePadding_animated")
+	MapView_setVisibleMapRect_edgePadding_animated :: proc(self: ^MapView, mapRect: MapRect, insets: NS.EdgeInsets, animate: bool) ---
 
-		@(objc_type=MapView, objc_selector="mapRectThatFits:edgePadding:", objc_name="mapRectThatFits_edgePadding")
-		MapView_mapRectThatFits_edgePadding :: proc(self: ^MapView, mapRect: MapRect, insets: NS.EdgeInsets) -> MapRect ---
-	} else when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapView, objc_selector="setVisibleMapRect:edgePadding:animated:", objc_name="setVisibleMapRect_edgePadding_animated")
-		MapView_setVisibleMapRect_edgePadding_animated :: proc(self: ^MapView, mapRect: MapRect, insets: UI_EdgeInsets, animate: bool) ---
-
-		@(objc_type=MapView, objc_selector="mapRectThatFits:edgePadding:", objc_name="mapRectThatFits_edgePadding")
-		MapView_mapRectThatFits_edgePadding :: proc(self: ^MapView, mapRect: MapRect, insets: UI_EdgeInsets) -> MapRect ---
-	}
+	@(objc_type=MapView, objc_selector="mapRectThatFits:edgePadding:", objc_name="mapRectThatFits_edgePadding")
+	MapView_mapRectThatFits_edgePadding :: proc(self: ^MapView, mapRect: MapRect, insets: NS.EdgeInsets) -> MapRect ---
 
 	@(objc_type=MapView, objc_selector="setCamera:animated:", objc_name="setCamera_animated")
 	MapView_setCamera_animated :: proc(self: ^MapView, camera: ^MapCamera, animated: bool) ---
@@ -745,18 +661,12 @@ foreign lib {
 	@(objc_type=MapView, objc_selector="region", objc_name="region")
 	MapView_region :: proc(self: ^MapView) -> CoordinateRegion ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapView, objc_selector="selectableMapFeatures", objc_name="selectableMapFeatures")
-		MapView_selectableMapFeatures :: proc(self: ^MapView) -> MapFeatureOptions ---
-	}
+
 
 	@(objc_type=MapView, objc_selector="setRegion:", objc_name="setRegion_")
 	MapView_setRegion_ :: proc(self: ^MapView, region: CoordinateRegion) ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapView, objc_selector="setSelectableMapFeatures:", objc_name="setSelectableMapFeatures")
-		MapView_setSelectableMapFeatures :: proc(self: ^MapView, selectableMapFeatures: MapFeatureOptions) ---
-	}
+
 
 	@(objc_type=MapView, objc_selector="centerCoordinate", objc_name="centerCoordinate")
 	MapView_centerCoordinate :: proc(self: ^MapView) -> CL.LocationCoordinate2D ---
@@ -941,10 +851,7 @@ foreign lib {
 	@(objc_type=MapView, objc_selector="insertOverlay:atIndex:", objc_name="insertOverlay_atIndex")
 	MapView_insertOverlay_atIndex :: proc(self: ^MapView, overlay: ^Overlay, index: NS.UInteger) ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapView, objc_selector="viewForOverlay:", objc_name="viewForOverlay")
-		MapView_viewForOverlay :: proc(self: ^MapView, overlay: ^Overlay) -> ^OverlayView ---
-	}
+
 
 	@(objc_type=MapView, objc_selector="exchangeOverlayAtIndex:withOverlayAtIndex:", objc_name="exchangeOverlayAtIndex")
 	MapView_exchangeOverlayAtIndex :: proc(self: ^MapView, index1: NS.UInteger, index2: NS.UInteger) ---
@@ -1063,10 +970,7 @@ foreign lib {
 	@(objc_type=MapViewDelegate, objc_selector="mapView:didSelectAnnotationView:", objc_name="mapView_didSelectAnnotationView")
 	MapViewDelegate_mapView_didSelectAnnotationView :: proc(self: ^MapViewDelegate, mapView: ^MapView, view: ^AnnotationView) ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapViewDelegate, objc_selector="mapView:annotationView:calloutAccessoryControlTapped:", objc_name="mapView_annotationView_calloutAccessoryControlTapped")
-		MapViewDelegate_mapView_annotationView_calloutAccessoryControlTapped :: proc(self: ^MapViewDelegate, mapView: ^MapView, view: ^AnnotationView, control: ^UI_Control) ---
-	}
+
 
 	@(objc_type=MapViewDelegate, objc_selector="mapView:didDeselectAnnotationView:", objc_name="mapView_didDeselectAnnotationView")
 	MapViewDelegate_mapView_didDeselectAnnotationView :: proc(self: ^MapViewDelegate, mapView: ^MapView, view: ^AnnotationView) ---
@@ -1107,13 +1011,7 @@ foreign lib {
 	@(objc_type=MapViewDelegate, objc_selector="mapView:clusterAnnotationForMemberAnnotations:", objc_name="mapView_clusterAnnotationForMemberAnnotations")
 	MapViewDelegate_mapView_clusterAnnotationForMemberAnnotations :: proc(self: ^MapViewDelegate, mapView: ^MapView, memberAnnotations: ^NS.Array) -> ^ClusterAnnotation ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=MapViewDelegate, objc_selector="mapView:viewForOverlay:", objc_name="mapView_viewForOverlay")
-		MapViewDelegate_mapView_viewForOverlay :: proc(self: ^MapViewDelegate, mapView: ^MapView, overlay: ^Overlay) -> ^OverlayView ---
 
-		@(objc_type=MapViewDelegate, objc_selector="mapView:didAddOverlayViews:", objc_name="mapView_didAddOverlayViews")
-		MapViewDelegate_mapView_didAddOverlayViews :: proc(self: ^MapViewDelegate, mapView: ^MapView, overlayViews: ^NS.Array) ---
-	}
 }
 
 

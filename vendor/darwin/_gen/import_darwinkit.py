@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """
-Imports darwinkit, Harold Brenes' Objective-C framework bindings for macOS and iOS
+Imports Harold Brenes' Objective-C framework bindings for macOS
 (https://github.com/harold-b/darwodin), into `core:sys/darwin` and `vendor:darwin`.
 
-darwinkit is generated from the macOS and iOS SDK headers by csgen and merged into a
-single tree with `#+build darwin:default` / `#+build darwin:ios` tags. Regenerating it
-needs a Mac with Xcode; this script only post-processes the result so it can live in
-the Odin repository:
+Generate a macOS-only darwinkit tree from the macOS SDK headers with csgen and Xcode.
+This script post-processes that tree for the Oden repository:
 
   - each framework is placed in `core:sys/darwin` or `vendor:darwin` (see CORE_FRAMEWORKS)
   - relative imports ("../Foundation") become collection imports
@@ -49,6 +47,7 @@ CORE_FRAMEWORKS = {
 # darwinkit packages which are not imported (hand-maintained in the Odin repository instead)
 SKIPPED_FRAMEWORKS = {
 	"ObjectiveC",
+	"UIKit",
 }
 
 # darwodin `mach` package symbols -> (import alias, name)
@@ -184,18 +183,6 @@ FLAG_ENUMS = {
 	"Security": [
 		"SecKeyUsage", "SecTrustSettingsKeyUsage",
 	],
-	"UIKit": [
-		"AccessibilityDirectTouchOptions", "AccessibilityHearingDeviceEar", "ActivitySectionTypes",
-		"CloudSharingPermissionOptions", "CollectionViewScrollPosition", "CollisionBehaviorMode", "ControlEvents",
-		"DataDetectorTypes", "DirectionalRectEdge", "DocumentState", "FocusHeading", "GuidedAccessAccessibilityFeature",
-		"MenuElementAttributes", "MenuOptions", "NSControlCharacterAction", "NSDirectionalRectEdge",
-		"NSFileProviderItemCapabilities", "NSFileProviderItemFields", "NSGlyphProperty", "NSLineBreakStrategy",
-		"NSStringDrawingOptions", "NSTextContentManagerEnumerationOptions", "NSTextLayoutFragmentEnumerationOptions",
-		"NSTextLayoutManagerSegmentOptions", "NSTextListOptions", "NSTextSelectionNavigationModifier",
-		"NSTextStorageEditActions", "PopoverArrowDirection", "PrinterJobTypes", "RectCorner", "RectEdge",
-		"RemoteNotificationType", "SwipeGestureRecognizerDirection", "TextDragOptions", "TouchProperties",
-		"UserNotificationType", "ViewAutoresizing", "WritingToolsResultOptions",
-	],
 }
 
 # Element enum names which do not follow `flag_element_name`
@@ -205,10 +192,8 @@ FLAG_ELEMENT_NAMES = {
 	"xpc_listener_create_flags_t": "xpc_listener_create_flag_t",
 }
 
-# Flag enums which also hold multi-bit fields, e.g. `UIKit.ViewAnimationOptions` keeps its animation curve
-# in bits 16-17. They are converted like `FLAG_ENUMS`, except that members within the field bits become
-# constants rather than flags. Every bit of a field, or of a mask, gets an element `_Bit<n>`, so that
-# the constants are ordinary sets: `ViewAnimationOptions_CurveEaseIn :: ViewAnimationOptions{._Bit16}`.
+# Flag enums which also hold multi-bit fields become bit sets with each field bit named
+# `_Bit<n>`. Field values are constants so they can be combined with ordinary flags.
 # A field is read back with its mask, `opts & DataWritingOptions_FileProtectionMask == DataWritingOptions_FileProtectionComplete`,
 # and set with `opts &~ Mask | Value`.
 # framework -> {enum: bits of its fields}
@@ -221,12 +206,6 @@ FLAG_ENUM_FIELDS = {
 		"DataWritingOptions":           0xf0000000, # file protection
 		"PointerFunctionsOptions":      0xffff,     # memory, personality
 		"StringEnumerationOptions":     0xff,       # unit
-	},
-	"UIKit": {
-		"FontDescriptorSymbolicTraits": 0xf0000000, # class
-		"NSLayoutFormatOptions":        0xb0000,    # direction, spacing
-		"ViewAnimationOptions":         0xf730000,  # curve, transition, preferred frames per second
-		"ViewKeyframeAnimationOptions": 0x1c00,     # calculation mode
 	},
 }
 
@@ -306,18 +285,6 @@ ENUM_MEMBER_FIXES = {
 			"eResponseNoAnswer":         "InviteeResponseNoAnswer",
 		}),
 	},
-	"UIKit": {
-		"AccessibilityDirectTouchOptions": ("Option", {"ilentOnTouch": "SilentOnTouch"}),
-		"ControlEvents":                   ("Event", {"ystemReserved": "SystemReserved"}),
-		"DataDetectorTypes":               ("Type", {"hipmentTrackingNumber": "ShipmentTrackingNumber"}),
-		"NSTextStorageEditActions":        ("", {"edAttributes": "EditedAttributes", "edCharacters": "EditedCharacters"}),
-		"PrintErrorCode":                  ("", {"ingNotAvailableError": "PrintingNotAvailableError"}),
-		"PrinterJobTypes":                 ("Type", {}),
-		"TextDragOptions":                 ("", {"tripTextColorFromPreviews": "StripTextColorFromPreviews"}),
-		"TouchProperties":                 ("Property", {}),
-		"ViewAnimationOptions":            ("Option", {"howHideTransitionViews": "ShowHideTransitionViews"}),
-		"ViewKeyframeAnimationOptions":    ("Option", {}),
-	},
 }
 
 # A hand-written procedure named `<generated proc>` + one of these suffixes is added to the overload
@@ -351,7 +318,6 @@ GROUP_OVERRIDES = {
 	"MTLStructMember":      "MTLStructType",
 	"MTLTilePipelineColorAttachmentDescriptor": "MTLTileRenderPipelineDescriptor",
 }
-GROUP_PLATFORM_SUFFIXES = {"darwin:default": "_macos", "darwin:ios": "_ios"}
 
 
 RE_IMPORT        = re.compile(r'^import\s+(\w+)\s+"([^"]+)"\s*$')
@@ -1467,15 +1433,13 @@ def group_files(pkg):
 	parents_of = {n: {odin_names[p] for p in ps if p in odin_names} for n, ps in raw_parents.items()}
 	groups = plan_groups(lines_of, super_of, parents_of)
 
-	tags_in_pkg = {p[0] for p in parsed.values()}
 	files = dict(kept)
 	for gname, members in sorted(groups.items()):
 		by_tag = defaultdict(list)
 		for n in members:
 			by_tag[parsed[n][0]].append(n)
 		for tag, ns in sorted(by_tag.items()):
-			suffix = GROUP_PLATFORM_SUFFIXES[tag] if len(tags_in_pkg) > 1 and tag != "darwin" else ""
-			fname = f"{gname}{suffix}.odin"
+			fname = f"{gname}.odin"
 			if fname in files:
 				raise SystemExit(f"{pkg.name}: grouped file {fname} would replace another file")
 			imports, aliases = [], {}
@@ -1597,7 +1561,19 @@ def main():
 	conflicts = []
 	for fw in frameworks:
 		src = os.path.join(src_root, fw)
-		files = {f: read_lines(os.path.join(src, f)) for f in sorted(os.listdir(src)) if f.endswith(".odin")}
+		files = {}
+		for filename in sorted(os.listdir(src)):
+			if not filename.endswith(".odin"):
+				continue
+			lines = read_lines(os.path.join(src, filename))
+			if "#+build darwin:ios" in lines:
+				continue
+			if any("ODIN_PLATFORM_SUBTARGET" in line for line in lines):
+				raise SystemExit(f"{fw}/{filename}: generate a macOS-only darwinkit tree")
+			lines = ["#+build darwin" if line == "#+build darwin:default" else line for line in lines]
+			files[filename] = lines
+		if not files:
+			continue
 		pkg = Package(fw, files)
 
 		rewrite_imports(pkg, framework_of_path)

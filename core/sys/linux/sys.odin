@@ -9,9 +9,6 @@ import "base:intrinsics"
 	Android's seccomp filter kills an app making a system call bionic does not make, and bionic makes only those
 	newer forms on every architecture, so on Android every architecture uses them.
 */
-@(private)
-NO_LEGACY_SYSCALLS :: ODIN_ARCH == .arm64 || ODIN_ARCH == .riscv64 || ODIN_PLATFORM_SUBTARGET == .Android
-
 
 /*
 	Read data from file into the buffer
@@ -48,13 +45,8 @@ write :: proc "contextless" (fd: Fd, buf: []u8) -> (bytes_written: int, err: Err
 	On ARM64 available since Linux 2.6.16.
 */
 open :: proc "contextless" (name: cstring, flags: Open_Flags, mode: Mode = {}) -> (Fd, Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_openat, AT_FDCWD, transmute(uintptr) name, transmute(u32) flags, transmute(u32) mode)
-		return errno_unwrap(ret, Fd)
-	} else {
-		ret := syscall(SYS_open, transmute(uintptr) name, transmute(u32) flags, transmute(u32) mode)
-		return errno_unwrap(ret, Fd)
-	}
+	ret := syscall(SYS_open, transmute(uintptr) name, transmute(u32) flags, transmute(u32) mode)
+	return errno_unwrap(ret, Fd)
 }
 
 /*
@@ -76,9 +68,7 @@ close :: proc "contextless" (fd: Fd) -> (Errno) {
 	Not available on ARM64.
 */
 stat :: proc "contextless" (filename: cstring, stat: ^Stat) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		return fstatat(AT_FDCWD, filename, stat, {})
-	} else when size_of(int) == 8 {
+	when size_of(int) == 8 {
 		ret := syscall(SYS_stat, cast(rawptr) filename, stat)
 		return Errno(-ret)
 	} else {
@@ -116,9 +106,7 @@ fstat :: proc "contextless" (fd: Fd, stat: ^Stat) -> (Errno) {
 	Not available on arm64.
 */
 lstat :: proc "contextless" (filename: cstring, stat: ^Stat) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		return fstatat(AT_FDCWD, filename, stat, {.SYMLINK_NOFOLLOW})
-	} else when size_of(int) == 8 {
+	when size_of(int) == 8 {
 		ret := syscall(SYS_lstat, cast(rawptr) filename, stat)
 		return Errno(-ret)
 	} else {
@@ -132,17 +120,8 @@ lstat :: proc "contextless" (filename: cstring, stat: ^Stat) -> (Errno) {
 	Available since Linux 2.2.
 */
 poll :: proc "contextless" (fds: []Poll_Fd, timeout: i32) -> (i32, Errno) {
-	when NO_LEGACY_SYSCALLS {
-		// A negative timeout waits forever, which `ppoll` takes as no timeout at all.
-		seconds := cast(uint) timeout / 1000
-		nanoseconds := cast(uint) (timeout % 1000) * 1_000_000
-		timeout_spec := Time_Spec{seconds, nanoseconds}
-		ret := syscall(SYS_ppoll, raw_data(fds), len(fds), &timeout_spec if timeout >= 0 else nil, 0, 0)
-		return errno_unwrap(ret, i32)
-	} else {
-		ret := syscall(SYS_poll, raw_data(fds), len(fds), timeout)
-		return errno_unwrap(ret, i32)
-	}
+	ret := syscall(SYS_poll, raw_data(fds), len(fds), timeout)
+	return errno_unwrap(ret, i32)
 }
 
 /*
@@ -219,15 +198,11 @@ rt_sigreturn :: proc "c" () -> ! {
 */
 rt_sigaction :: proc "contextless" (sig: Signal, sigaction: ^Sig_Action, old_sigaction: ^Sig_Action) -> Errno {
 	// NOTE(jason): It appears that the restorer is required for i386 and amd64
-	when ODIN_ARCH == .i386 || ODIN_ARCH == .amd64 {
-		if sigaction != nil {
-			sigaction.flags += {.RESTORER}
-		}
+	if sigaction != nil {
+		sigaction.flags += {.RESTORER}
 	}
-	when ODIN_ARCH != .riscv64 {
-		if sigaction != nil && sigaction.restorer == nil && .RESTORER in sigaction.flags {
-			sigaction.restorer = rt_sigreturn
-		}
+	if sigaction != nil && sigaction.restorer == nil && .RESTORER in sigaction.flags {
+		sigaction.restorer = rt_sigreturn
 	}
 	ret := syscall(SYS_rt_sigaction, sig, sigaction, old_sigaction, size_of(Sig_Set))
 	return Errno(-ret)
@@ -261,11 +236,7 @@ ioctl :: proc "contextless" (fd: Fd, request: u32, arg: uintptr) -> (uintptr) {
 	Available since Linux 2.2.
 */
 pread :: proc "contextless" (fd: Fd, buf: []u8, offset: i64) -> (int, Errno) {
-	when ODIN_ARCH == .arm32 {
-		ret := syscall(SYS_pread64, fd, raw_data(buf), len(buf), 0, compat64_arg_pair(offset))
-	} else {
-		ret := syscall(SYS_pread64, fd, raw_data(buf), len(buf), compat64_arg_pair(offset))
-	}
+	ret := syscall(SYS_pread64, fd, raw_data(buf), len(buf), compat64_arg_pair(offset))
 	return errno_unwrap(ret, int)
 }
 
@@ -275,11 +246,7 @@ pread :: proc "contextless" (fd: Fd, buf: []u8, offset: i64) -> (int, Errno) {
 	Available since Linux 2.2.
 */
 pwrite :: proc "contextless" (fd: Fd, buf: []u8, offset: i64) -> (int, Errno) {
-	when ODIN_ARCH == .arm32 {
-		ret := syscall(SYS_pwrite64, fd, raw_data(buf), len(buf), 0, compat64_arg_pair(offset))
-	} else {
-		ret := syscall(SYS_pwrite64, fd, raw_data(buf), len(buf), compat64_arg_pair(offset))
-	}
+	ret := syscall(SYS_pwrite64, fd, raw_data(buf), len(buf), compat64_arg_pair(offset))
 	return errno_unwrap(ret, int)
 }
 
@@ -309,13 +276,8 @@ writev :: proc "contextless" (fd: Fd, iov: []IO_Vec) -> (int, Errno) {
 	For ARM64 available since Linux 2.6.16.
 */
 access :: proc "contextless" (name: cstring, mode: Mode = F_OK) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_faccessat, AT_FDCWD, cast(rawptr) name, transmute(u32) mode)
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_access, cast(rawptr) name, transmute(u32) mode)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_access, cast(rawptr) name, transmute(u32) mode)
+	return Errno(-ret)
 }
 
 /*
@@ -425,26 +387,8 @@ dup :: proc "contextless" (fd: Fd) -> (Fd, Errno) {
 	On ARM64 available since Linux 2.6.27.
 */
 dup2 :: proc "contextless" (old: Fd, new: Fd) -> (Fd, Errno) {
-	when NO_LEGACY_SYSCALLS {
-		// Differences between dup2 and dup3 are:
-		//   - dup3 takes a flags argument
-		//   - dup2 does not return EINVAL
-		//   - if old == new dup3 returns EINVAL, dup2 returns new if it is a valid file descriptor
-		if old == new {
-			_, err := fcntl(new, F_GETFD)
-			if err == nil {
-				return new, .NONE
-			} else {
-				default_fd: Fd
-				return default_fd, .EBADF
-			}
-		}
-		ret := syscall(SYS_dup3, old, new, 0)
-		return errno_unwrap(ret, Fd)
-	} else {
-		ret := syscall(SYS_dup2, old, new)
-		return errno_unwrap(ret, Fd)
-	}
+	ret := syscall(SYS_dup2, old, new)
+	return errno_unwrap(ret, Fd)
 }
 
 /*
@@ -453,11 +397,7 @@ dup2 :: proc "contextless" (old: Fd, new: Fd) -> (Fd, Errno) {
 	On ARM64 available since Linux 2.6.16.
 */
 pause :: proc "contextless" () {
-	when NO_LEGACY_SYSCALLS {
-		syscall(SYS_ppoll, 0, 0, 0, 0)
-	} else {
-		syscall(SYS_pause)
-	}
+	syscall(SYS_pause)
 }
 
 /*
@@ -483,14 +423,7 @@ getitimer :: proc "contextless" (which: ITimer_Which, cur: ^ITimer_Val) -> (Errn
 	Available since Linux 1.0.
 */
 alarm :: proc "contextless" (seconds: u32) -> u32 {
-	when NO_LEGACY_SYSCALLS {
-		new := ITimer_Val { value = { seconds = cast(int) seconds } }
-		old := ITimer_Val {}
-		syscall(SYS_setitimer, ITimer_Which.REAL, &new, &old)
-		return u32(old.value.seconds) + u32(new.value.microseconds)
-	} else {
-		return cast(u32) syscall(SYS_alarm, seconds)
-	}
+	return cast(u32) syscall(SYS_alarm, seconds)
 }
 
 /*
@@ -796,13 +729,8 @@ getsockopt :: proc {
 	Available since Linux 1.0.
 */
 fork :: proc "contextless" () -> (Pid, Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_clone, uintptr(Signal.SIGCHLD), cast(rawptr) nil, cast(rawptr) nil, cast(rawptr) nil, uintptr(0))
-		return errno_unwrap(ret, Pid)
-	} else {
-		ret := syscall(SYS_fork)
-		return errno_unwrap(ret, Pid)
-	}
+	ret := syscall(SYS_fork)
+	return errno_unwrap(ret, Pid)
 }
 
 /*
@@ -810,11 +738,7 @@ fork :: proc "contextless" () -> (Pid, Errno) {
 	Available since Linux 2.2.
 */
 vfork :: proc "contextless" () -> Pid {
-	when !NO_LEGACY_SYSCALLS {
-		return Pid(syscall(SYS_vfork))
-	} else {
-		return Pid(syscall(SYS_clone, Signal.SIGCHLD))
-	}
+	return Pid(syscall(SYS_vfork))
 }
 
 /*
@@ -823,13 +747,8 @@ vfork :: proc "contextless" () -> Pid {
 	On ARM64 available since Linux 3.19.
 */
 execve :: proc "contextless" (name: cstring, argv: [^]cstring, envp: [^]cstring) -> (Errno) {
-	when !NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_execve, cast(rawptr) name, cast(rawptr) argv, cast(rawptr) envp)
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_execveat, AT_FDCWD, cast(rawptr) name, cast(rawptr) argv, cast(rawptr) envp, i32(0))
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_execve, cast(rawptr) name, cast(rawptr) argv, cast(rawptr) envp)
+	return Errno(-ret)
 }
 
 /*
@@ -887,18 +806,8 @@ semget :: proc "contextless" (key: Key, n: i32, flags: IPC_Flags) -> (Key, Errno
 	Available since Linux 2.0.
 */
 semop :: proc "contextless" (key: Key, ops: []Sem_Buf) -> (Errno) {
-	when ODIN_ARCH != .i386 {
-		ret := syscall(SYS_semop, key, raw_data(ops), len(ops))
-		return Errno(-ret)
-	} else {
-		// Note(flysand): Max time limit, let's not worry about nanoseconds...
-		max_timespec := Time_Spec {
-			time_sec = max(uint),
-			time_nsec = 0,
-		}
-		ret := syscall(SYS_semtimedop_time64, key, raw_data(ops), len(ops), &max_timespec)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_semop, key, raw_data(ops), len(ops))
+	return Errno(-ret)
 }
 
 semctl3 :: proc "contextless" (key: Key, semnum: i32, cmd: IPC_Cmd) -> (int, Errno) {
@@ -1158,10 +1067,7 @@ fdatasync :: proc "contextless" (fd: Fd) -> (Errno) {
 	On 32-bit architectures available since Linux 2.4.
 */
 truncate :: proc "contextless" (name: cstring, length: i64) -> (Errno) {
-	when ODIN_ARCH == .arm32 {
-		ret := syscall(SYS_truncate64, cast(rawptr) name, 0, compat64_arg_pair(length))
-		return Errno(-ret)
-	} else when size_of(int) == 4 {
+	when size_of(int) == 4 {
 		ret := syscall(SYS_truncate64, cast(rawptr) name, compat64_arg_pair(length))
 		return Errno(-ret)
 	} else {
@@ -1175,10 +1081,7 @@ truncate :: proc "contextless" (name: cstring, length: i64) -> (Errno) {
 	On 32-bit architectures available since 2.4.
 */
 ftruncate :: proc "contextless" (fd: Fd, length: i64) -> (Errno) {
-	when ODIN_ARCH == .arm32 {
-		ret := syscall(SYS_ftruncate64, fd, 0, compat64_arg_pair(length))
-		return Errno(-ret)
-	} else when size_of(int) == 4 {
+	when size_of(int) == 4 {
 		ret := syscall(SYS_ftruncate64, fd, compat64_arg_pair(length))
 		return Errno(-ret)
 	} else {
@@ -1231,17 +1134,8 @@ fchdir :: proc "contextless" (fd: Fd) -> (Errno) {
 	On riscv64 uses renameat2 because that arch never got renameat.
 */
 rename :: proc "contextless" (old: cstring, new: cstring) -> (Errno) {
-	when ODIN_ARCH == .riscv64 {
-		// riscv64 never defined __ARCH_WANT_RENAMEAT, so only renameat2 exists.
-		ret := syscall(SYS_renameat2, AT_FDCWD, cast(rawptr) old, AT_FDCWD, cast(rawptr) new, u32(0))
-		return Errno(-ret)
-	} else when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_renameat, AT_FDCWD, cast(rawptr) old, AT_FDCWD, cast(rawptr) new)
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_rename, cast(rawptr) old, cast(rawptr) new)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_rename, cast(rawptr) old, cast(rawptr) new)
+	return Errno(-ret)
 }
 
 /*
@@ -1250,13 +1144,8 @@ rename :: proc "contextless" (old: cstring, new: cstring) -> (Errno) {
 	On ARM64 available since Linux 2.6.16.
 */
 mkdir :: proc "contextless" (name: cstring, mode: Mode) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_mkdirat, AT_FDCWD, cast(rawptr) name, transmute(u32) mode)
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_mkdir, cast(rawptr) name, transmute(u32) mode)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_mkdir, cast(rawptr) name, transmute(u32) mode)
+	return Errno(-ret)
 }
 
 /*
@@ -1265,13 +1154,8 @@ mkdir :: proc "contextless" (name: cstring, mode: Mode) -> (Errno) {
 	On ARM64 available since Linux 2.6.16.
 */
 rmdir :: proc "contextless" (name: cstring) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_unlinkat, AT_FDCWD, cast(rawptr) name, transmute(i32) FD_Flags{.REMOVEDIR})
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_rmdir, cast(rawptr) name)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_rmdir, cast(rawptr) name)
+	return Errno(-ret)
 }
 
 /*
@@ -1280,12 +1164,8 @@ rmdir :: proc "contextless" (name: cstring) -> (Errno) {
 	On ARM64 available since Linux 2.6.16.
 */
 creat :: proc "contextless" (name: cstring, mode: Mode) -> (Fd, Errno) {
-	when NO_LEGACY_SYSCALLS {
-		return openat(AT_FDCWD, name, {.CREAT, .WRONLY,.TRUNC}, mode)
-	} else {
-		ret := syscall(SYS_creat, cast(rawptr) name, transmute(u32) mode)
-		return errno_unwrap(ret, Fd)
-	}
+	ret := syscall(SYS_creat, cast(rawptr) name, transmute(u32) mode)
+	return errno_unwrap(ret, Fd)
 }
 
 /*
@@ -1294,13 +1174,8 @@ creat :: proc "contextless" (name: cstring, mode: Mode) -> (Fd, Errno) {
 	On ARM64 available since Linux 2.6.16.
 */
 link :: proc "contextless" (target: cstring, linkpath: cstring) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_linkat, AT_FDCWD, cast(rawptr) target, AT_FDCWD, cast(rawptr) linkpath, 0)
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_link, cast(rawptr) target, cast(rawptr) linkpath)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_link, cast(rawptr) target, cast(rawptr) linkpath)
+	return Errno(-ret)
 }
 
 /*
@@ -1309,13 +1184,8 @@ link :: proc "contextless" (target: cstring, linkpath: cstring) -> (Errno) {
 	On ARM64 available since Linux 2.6.16.
 */
 unlink :: proc "contextless" (name: cstring) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_unlinkat, AT_FDCWD, cast(rawptr) name, 0)
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_unlink, cast(rawptr) name)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_unlink, cast(rawptr) name)
+	return Errno(-ret)
 }
 
 /*
@@ -1324,13 +1194,8 @@ unlink :: proc "contextless" (name: cstring) -> (Errno) {
 	On arm64 available since Linux 2.6.16.
 */
 symlink :: proc "contextless" (target: cstring, linkpath: cstring) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_symlinkat, cast(rawptr) target, AT_FDCWD, cast(rawptr) linkpath)
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_symlink, cast(rawptr) target, cast(rawptr) linkpath)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_symlink, cast(rawptr) target, cast(rawptr) linkpath)
+	return Errno(-ret)
 }
 
 /*
@@ -1339,13 +1204,8 @@ symlink :: proc "contextless" (target: cstring, linkpath: cstring) -> (Errno) {
 	On arm64 available since Linux 2.6.16.
 */
 readlink :: proc "contextless" (name: cstring, buf: []u8) -> (int, Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_readlinkat, AT_FDCWD, cast(rawptr) name, raw_data(buf), len(buf))
-		return errno_unwrap(ret, int)
-	} else {
-		ret := syscall(SYS_readlink, cast(rawptr) name, raw_data(buf), len(buf))
-		return errno_unwrap(ret, int)
-	}
+	ret := syscall(SYS_readlink, cast(rawptr) name, raw_data(buf), len(buf))
+	return errno_unwrap(ret, int)
 }
 
 /*
@@ -1354,13 +1214,8 @@ readlink :: proc "contextless" (name: cstring, buf: []u8) -> (int, Errno) {
 	On ARM64 available since Linux 2.6.16.
 */
 chmod :: proc "contextless" (name: cstring, mode: Mode) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_fchmodat, AT_FDCWD, cast(rawptr) name, transmute(u32) mode)
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_chmod, cast(rawptr) name, transmute(u32) mode)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_chmod, cast(rawptr) name, transmute(u32) mode)
+	return Errno(-ret)
 }
 
 /*
@@ -1379,10 +1234,7 @@ fchmod :: proc "contextless" (fd: Fd, mode: Mode) -> (Errno) {
 	On ARM64 available since Linux 2.6.16.
 */
 chown :: proc "contextless" (name: cstring, uid: Uid, gid: Gid) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_fchownat, AT_FDCWD, cast(rawptr) name, uid, gid, 0)
-		return Errno(-ret)
-	} else when size_of(int) == 4 {
+	when size_of(int) == 4 {
 		ret := syscall(SYS_chown32, cast(rawptr) name, uid, gid)
 		return Errno(-ret)
 	} else {
@@ -1413,10 +1265,7 @@ fchown :: proc "contextless" (fd: Fd, uid: Uid, gid: Gid) -> (Errno) {
 	On ARM64 available since Linux 2.6.16.
 */
 lchown :: proc "contextless" (name: cstring, uid: Uid, gid: Gid) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_fchownat, AT_FDCWD, cast(rawptr) name, uid, gid, transmute(i32) FD_Flags{.SYMLINK_NOFOLLOW})
-		return Errno(-ret)
-	} else when size_of(int) == 4 {
+	when size_of(int) == 4 {
 		ret := syscall(SYS_lchown32, cast(rawptr) name, uid, gid)
 		return Errno(-ret)
 	} else {
@@ -1449,13 +1298,8 @@ gettimeofday :: proc "contextless" (tv: ^Time_Val) -> (Errno) {
 */
 getrlimit :: proc "contextless" (kind: RLimit_Kind, resource: ^RLimit) -> (Errno) {
 	// Android's filter allows only `ugetrlimit` on 32-bit architectures, which bionic makes.
-	when ODIN_PLATFORM_SUBTARGET == .Android && size_of(int) == 4 {
-		ret := syscall(SYS_ugetrlimit, kind, resource)
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_getrlimit, kind, resource)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_getrlimit, kind, resource)
+	return Errno(-ret)
 }
 
 /*
@@ -1776,13 +1620,8 @@ getppid :: proc "contextless" () -> Pid {
 	Available since Linux 1.0.
 */
 getpgrp :: proc "contextless" () -> (Pid, Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_getpgid, 0)
-		return errno_unwrap(ret, Pid)
-	} else {
-		ret := syscall(SYS_getpgrp)
-		return errno_unwrap(ret, Pid)
-	}
+	ret := syscall(SYS_getpgrp)
+	return errno_unwrap(ret, Pid)
 }
 
 /*
@@ -1999,13 +1838,8 @@ sigaltstack :: proc "contextless" (stack: ^Sig_Stack, old_stack: ^Sig_Stack) -> 
 	On ARM64 available since Linux 2.6.16.
 */
 mknod :: proc "contextless" (name: cstring, mode: Mode, dev: Dev) -> (Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_mknodat, AT_FDCWD, cast(rawptr) name, transmute(u32) mode, cast(uint) dev)
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_mknod, cast(rawptr) name, transmute(u32) mode, cast(uint) dev)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_mknod, cast(rawptr) name, transmute(u32) mode, cast(uint) dev)
+	return Errno(-ret)
 }
 
 /*
@@ -2190,15 +2024,13 @@ vhangup :: proc "contextless" () -> (Errno) {
 	return Errno(-ret)
 }
 
-when ODIN_ARCH == .amd64 || ODIN_ARCH == .i386 {
-	/*
-		Get or set local descriptor table
-		Available since Linux 2.1
-	*/
-	modify_ldt :: proc "contextless" (func: i32, ptr: rawptr, bytecount: uint) -> (int, Errno) {
-		ret := syscall(SYS_modify_ldt, func, ptr, bytecount)
-		return errno_unwrap(ret, int)
-	}
+/*
+	Get or set local descriptor table
+	Available since Linux 2.1
+*/
+modify_ldt :: proc "contextless" (func: i32, ptr: rawptr, bytecount: uint) -> (int, Errno) {
+	ret := syscall(SYS_modify_ldt, func, ptr, bytecount)
+	return errno_unwrap(ret, int)
 }
 
 /*
@@ -2223,15 +2055,13 @@ prctl :: proc "contextless" (op: i32, args: ..uint) -> (Errno) {
 	return Errno(-ret)
 }
 
-when ODIN_ARCH == .amd64 || ODIN_ARCH == .i386 {
-	/* 
-		Set architecture-specific thread state
-		Available since Linux 2.6.19
-	*/
-	arch_prctl :: proc "contextless" (op: i32, addr: uint) -> (Errno) {
-		ret := syscall(SYS_arch_prctl, op, addr)
-		return Errno(-ret)
-	}
+/*
+	Set architecture-specific thread state
+	Available since Linux 2.6.19
+*/
+arch_prctl :: proc "contextless" (op: i32, addr: uint) -> (Errno) {
+	ret := syscall(SYS_arch_prctl, op, addr)
+	return Errno(-ret)
 }
 
 /* 
@@ -2356,15 +2186,13 @@ setdomainname :: proc "contextless" (name: string) -> (Errno) {
 // TODO(flysand): iopl
 // deprecated
 
-when ODIN_ARCH == .amd64 || ODIN_ARCH == .i386 {
-	/*
-		Set port input/output permissions
-		Available since Linux 1.0
-	*/
-	ioperm :: proc "contextless" (form: u32, num: u32, turn_on: i32) -> (Errno) {
-		ret := syscall(SYS_ioperm, form, num, turn_on)
-		return Errno(-ret)
-	}
+/*
+	Set port input/output permissions
+	Available since Linux 1.0
+*/
+ioperm :: proc "contextless" (form: u32, num: u32, turn_on: i32) -> (Errno) {
+	ret := syscall(SYS_ioperm, form, num, turn_on)
+	return Errno(-ret)
 }
 
 /* 
@@ -2541,17 +2369,8 @@ fremovexattr :: proc "contextless" (fd: Fd, name: cstring) -> (Errno) {
 	Available since Linux 1.0.
 */
 time :: proc "contextless" (tloc: ^uint) -> (Errno) {
-	when !NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_time, tloc)
-		return Errno(-ret)
-	} else {
-		ts: Time_Spec
-		ret := syscall(SYS_clock_gettime, Clock_Id.REALTIME, &ts)
-		if tloc != nil {
-			tloc^ = ts.time_sec
-		}
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_time, tloc)
+	return Errno(-ret)
 }
 
 /*
@@ -2695,13 +2514,8 @@ sched_getaffinity :: proc "contextless" (pid: Pid, cpusetsize: uint, mask: rawpt
 	Available since Linux 2.6.
 */
 epoll_create :: proc(size: i32 = 1) -> (Fd, Errno) {
-	when !NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_epoll_create, i32(1))
-		return errno_unwrap(ret, Fd)
-	} else {
-		ret := syscall(SYS_epoll_create1, i32(0))
-		return errno_unwrap(ret, Fd)
-	}
+	ret := syscall(SYS_epoll_create, i32(1))
+	return errno_unwrap(ret, Fd)
 }
 
 // TODO(flysand): remap_file_pages
@@ -2820,14 +2634,8 @@ exit_group :: proc "contextless" (code: i32) -> ! {
 	Available since Linux 2.6.
 */
 epoll_wait :: proc(epfd: Fd, events: [^]EPoll_Event, count: i32, timeout: i32) -> (i32, Errno) {
-	when !NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_epoll_wait, epfd, events, count, timeout)
-		return errno_unwrap(ret, i32)
-	} else {
-		// `epoll_pwait` takes the timeout in milliseconds too. Without a signal mask, it is `epoll_wait`.
-		ret := syscall(SYS_epoll_pwait, epfd, events, count, timeout, rawptr(nil), uint(0))
-		return errno_unwrap(ret, i32)
-	}
+	ret := syscall(SYS_epoll_wait, epfd, events, count, timeout)
+	return errno_unwrap(ret, i32)
 }
 
 /*
@@ -2892,13 +2700,8 @@ waitid :: proc "contextless" (id_type: Id_Type, id: Id, sig_info: ^Sig_Info, opt
 // TODO(flysand): ioprio_get
 
 inotify_init :: proc "contextless" () -> (Fd, Errno) {
-	when NO_LEGACY_SYSCALLS {
-		ret := syscall(SYS_inotify_init1, 0)
-		return errno_unwrap(ret, Fd)
-	} else {
-		ret := syscall(SYS_inotify_init)
-		return errno_unwrap(ret, Fd)
-	}
+	ret := syscall(SYS_inotify_init)
+	return errno_unwrap(ret, Fd)
 }
 
 inotify_init1 :: proc "contextless" (flags: Inotify_Init_Flags) -> (Fd, Errno) {
@@ -2962,11 +2765,8 @@ fstatat :: proc "contextless" (dirfd: Fd, name: cstring, stat: ^Stat, flags: FD_
 	when size_of(int) == 4 {
 		ret := syscall(SYS_fstatat64, dirfd, cast(rawptr) name, stat, transmute(i32) flags)
 		return Errno(-ret)
-	} else when ODIN_ARCH == .amd64 {
-		ret := syscall(SYS_newfstatat, dirfd, cast(rawptr) name, stat, transmute(i32) flags)
-		return Errno(-ret)
 	} else {
-		ret := syscall(SYS_fstatat, dirfd, cast(rawptr) name, stat, transmute(i32) flags)
+		ret := syscall(SYS_newfstatat, dirfd, cast(rawptr) name, stat, transmute(i32) flags)
 		return Errno(-ret)
 	}
 }
@@ -2985,14 +2785,8 @@ unlinkat :: proc "contextless" (dirfd: Fd, name: cstring, flags: FD_Flags) -> (E
 	Available since Linux 2.6.16.
 */
 renameat :: proc "contextless" (oldfd: Fd, old: cstring, newfd: Fd, new: cstring) -> (Errno) {
-	when ODIN_ARCH == .riscv64 {
-		// Same as rename: riscv64 only has renameat2.
-		ret := syscall(SYS_renameat2, oldfd, cast(rawptr) old, newfd, cast(rawptr) new, u32(0))
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_renameat, oldfd, cast(rawptr) old, newfd, cast(rawptr) new)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_renameat, oldfd, cast(rawptr) old, newfd, cast(rawptr) new)
+	return Errno(-ret)
 }
 
 /*
@@ -3315,43 +3109,8 @@ execveat :: proc "contextless" (dirfd: Fd, name: cstring, argv: [^]cstring, envp
 */
 statx :: proc "contextless" (dir: Fd, pathname: cstring, flags: FD_Flags, mask: Statx_Mask, statx: ^Statx) -> (Errno) {
 	// Android's filter allows `statx` from API level 30. Below it, `fstatat` fills in all but the birth time.
-	when ODIN_PLATFORM_SUBTARGET == .Android && ODIN_MINIMUM_OS_VERSION < 30_00_00 {
-		s: Stat
-		if errno := fstatat(dir, pathname, &s, flags & {.SYMLINK_NOFOLLOW, .NO_AUTOMOUNT, .EMPTY_PATH}); errno != .NONE {
-			return errno
-		}
-		timestamp :: proc "contextless" (t: Time_Spec) -> Statx_Timestamp {
-			return {sec = i64(t.time_sec), nsec = u32(t.time_nsec)}
-		}
-		major :: proc "contextless" (dev: Dev) -> u32 {
-			return u32((u64(dev) >> 8) & 0xfff | (u64(dev) >> 32) & ~u64(0xfff))
-		}
-		minor :: proc "contextless" (dev: Dev) -> u32 {
-			return u32(u64(dev) & 0xff | (u64(dev) >> 12) & ~u64(0xff))
-		}
-		statx^ = {
-			mask       = {.TYPE, .MODE, .NLINK, .UID, .GID, .ATIME, .MTIME, .CTIME, .INO, .SIZE, .BLOCKS},
-			blksize    = u32(s.blksize),
-			nlink      = u32(s.nlink),
-			uid        = s.uid,
-			gid        = s.gid,
-			mode       = s.mode,
-			ino        = s.ino,
-			size       = u64(s.size),
-			blocks     = u64(s.blocks),
-			atime      = timestamp(s.atime),
-			ctime      = timestamp(s.ctime),
-			mtime      = timestamp(s.mtime),
-			rdev_major = major(s.rdev),
-			rdev_minor = minor(s.rdev),
-			dev_major  = major(s.dev),
-			dev_minor  = minor(s.dev),
-		}
-		return .NONE
-	} else {
-		ret := syscall(SYS_statx, dir, transmute(uintptr) pathname, transmute(i32) flags, transmute(u32) mask, statx)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_statx, dir, transmute(uintptr) pathname, transmute(i32) flags, transmute(u32) mask, statx)
+	return Errno(-ret)
 }
 
 // TODO(flysand): io_pgetevents
@@ -3367,12 +3126,8 @@ statx :: proc "contextless" (dir: Fd, pathname: cstring, flags: FD_Flags, mask: 
 */
 io_uring_setup :: proc "contextless" (entries: u32, params: ^IO_Uring_Params) -> (Fd, Errno) {
 	// Android's filter kills an app using io_uring, so it is unavailable there.
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		return Fd(-1), .ENOSYS
-	} else {
-		ret := syscall(SYS_io_uring_setup, entries, params)
-		return errno_unwrap(ret, Fd)
-	}
+	ret := syscall(SYS_io_uring_setup, entries, params)
+	return errno_unwrap(ret, Fd)
 }
 
 /*
@@ -3381,12 +3136,8 @@ io_uring_setup :: proc "contextless" (entries: u32, params: ^IO_Uring_Params) ->
 	Available since Linux 5.1
 */
 io_uring_enter :: proc "contextless" (fd: Fd, to_submit: u32, min_complete: u32, flags: IO_Uring_Enter_Flags, sig: ^Sig_Set) -> (int, Errno) {
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		return 0, .ENOSYS
-	} else {
-		ret := syscall(SYS_io_uring_enter, fd, to_submit, min_complete, transmute(u32)flags, sig, size_of(Sig_Set) if sig != nil else 0)
-		return errno_unwrap(ret, int)
-	}
+	ret := syscall(SYS_io_uring_enter, fd, to_submit, min_complete, transmute(u32)flags, sig, size_of(Sig_Set) if sig != nil else 0)
+	return errno_unwrap(ret, int)
 }
 
 /*
@@ -3396,12 +3147,8 @@ io_uring_enter :: proc "contextless" (fd: Fd, to_submit: u32, min_complete: u32,
 */
 io_uring_enter2 :: proc "contextless" (fd: Fd, to_submit: u32, min_complete: u32, flags: IO_Uring_Enter_Flags, arg: ^IO_Uring_Getevents_Arg) -> (int, Errno) {
 	assert_contextless(.EXT_ARG in flags)
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		return 0, .ENOSYS
-	} else {
-		ret := syscall(SYS_io_uring_enter, fd, to_submit, min_complete, transmute(u32)flags, arg, size_of(IO_Uring_Getevents_Arg))
-		return errno_unwrap(ret, int)
-	}
+	ret := syscall(SYS_io_uring_enter, fd, to_submit, min_complete, transmute(u32)flags, arg, size_of(IO_Uring_Getevents_Arg))
+	return errno_unwrap(ret, int)
 }
 
 /*
@@ -3410,12 +3157,8 @@ io_uring_enter2 :: proc "contextless" (fd: Fd, to_submit: u32, min_complete: u32
 	Available since Linux 5.1
 */
 io_uring_register :: proc "contextless" (fd: Fd, opcode: IO_Uring_Register_Opcode, arg: rawptr, nr_args: u32) -> Errno {
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		return .ENOSYS
-	} else {
-		ret := syscall(SYS_io_uring_register, fd, opcode, arg, nr_args)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_io_uring_register, fd, opcode, arg, nr_args)
+	return Errno(-ret)
 }
 
 // TODO(flysand): open_tree
@@ -3438,12 +3181,8 @@ io_uring_register :: proc "contextless" (fd: Fd, opcode: IO_Uring_Register_Opcod
 */
 pidfd_open :: proc "contextless" (pid: Pid, flags: Pid_FD_Flags) -> (Pid_FD, Errno) {
 	// Android's filter allows `pidfd_open` from API level 30, and kills an app calling it before.
-	when ODIN_PLATFORM_SUBTARGET == .Android && ODIN_MINIMUM_OS_VERSION < 30_00_00 {
-		return Pid_FD(-1), .ENOSYS
-	} else {
-		ret := syscall(SYS_pidfd_open, pid, transmute(i32) flags)
-		return errno_unwrap(ret, Pid_FD)
-	}
+	ret := syscall(SYS_pidfd_open, pid, transmute(i32) flags)
+	return errno_unwrap(ret, Pid_FD)
 }
 
 // TODO(flysand): clone3 (probably not this PR)
@@ -3478,16 +3217,8 @@ pidfd_getfd :: proc "contextless" (pidfd: Pid_FD, fd: Fd, flags: i32 = 0) -> (Fd
 faccessat2 :: proc "contextless" (dirfd: Fd, name: cstring, mode: Mode = F_OK, flags: FD_Flags = FD_Flags{}) -> (Errno) {
 	// Android's filter kills an app calling `faccessat2`. Without flags it is `faccessat`; with them it is
 	// unavailable, as on kernels before 5.8.
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		if flags != {} {
-			return .ENOSYS
-		}
-		ret := syscall(SYS_faccessat, dirfd, cast(rawptr) name, transmute(u32) mode)
-		return Errno(-ret)
-	} else {
-		ret := syscall(SYS_faccessat2, dirfd, cast(rawptr) name, transmute(u32) mode, transmute(i32) flags)
-		return Errno(-ret)
-	}
+	ret := syscall(SYS_faccessat2, dirfd, cast(rawptr) name, transmute(u32) mode, transmute(i32) flags)
+	return Errno(-ret)
 }
 
 // TODO(flysand): process_madvise
@@ -3524,18 +3255,3 @@ epoll_pwait2 :: proc(epfd: Fd, events: [^]EPoll_Event, count: i32, timeout: ^Tim
 // TODO(flysand): fchmodat2
 
 // TODO(flysand): map_shadow_stack
-
-when ODIN_ARCH == .riscv64 {
-	/*
-		Probe for RISC-V Hardware Support.
-		Available since Linux 6.4.
-
-		TODO: cpu_set_t
-
-		See: https://docs.kernel.org/arch/riscv/hwprobe.html
-	*/
-	riscv_hwprobe :: proc "contextless" (pairs: [^]RISCV_HWProbe, pair_count: uint, cpu_count: uint, cpus: rawptr /* cpu_set_t */, flags: RISCV_HWProbe_Flags) -> Errno {
-		ret := syscall(SYS_riscv_hwprobe, pairs, pair_count, cpu_count, cpus, transmute(u32)flags)
-		return Errno(-ret)
-	}
-}

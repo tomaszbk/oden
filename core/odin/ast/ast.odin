@@ -471,11 +471,6 @@ Branch_Stmt :: struct {
 	label: ^Ident, // possibly nil
 }
 
-Using_Stmt :: struct {
-	using node: Stmt,
-	list: []^Expr,
-}
-
 
 // Declarations
 
@@ -1038,7 +1033,6 @@ Any_Node :: union {
 	^Switch_Stmt,
 	^Type_Switch_Stmt,
 	^Branch_Stmt,
-	^Using_Stmt,
 
 	^Bad_Decl,
 	^Value_Decl,
@@ -1144,7 +1138,6 @@ Any_Stmt :: union {
 	^Switch_Stmt,
 	^Type_Switch_Stmt,
 	^Branch_Stmt,
-	^Using_Stmt,
 
 	^Bad_Decl,
 	^Value_Decl,

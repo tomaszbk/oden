@@ -1559,11 +1559,9 @@ parse_stmt :: proc(p: ^Parser) -> ^ast.Stmt {
 		}
 
 		if p.curr_tok.kind != .Colon {
-			end := list[len(list)-1]
-			expect_semicolon(p, end)
-			us := ast.new(ast.Using_Stmt, tok.pos, end)
-			us.list = list
-			return us
+			error(p, tok.pos, "'using' statements have been removed; qualify the member explicitly")
+			expect_semicolon(p, nil)
+			return ast.new(ast.Bad_Stmt, tok.pos, end_pos(p.prev_tok))
 		}
 		expect_token_after(p, .Colon, "identifier list")
 		decl := parse_value_decl(p, list, docs)
@@ -2897,12 +2895,6 @@ parse_operand :: proc(p: ^Parser, lhs: bool) -> ^ast.Expr {
 					error(p, tag.pos, "duplicate struct tag '#%s'", tag.text)
 				}
 				align = parse_expr(p, true)
-			case "field_align":
-				if min_field_align != nil {
-					error(p, tag.pos, "duplicate struct tag '#%s'", tag.text)
-				}
-				warn(p, tag.pos, "#field_align has been deprecated in favour of #min_field_align")
-				min_field_align = parse_expr(p, true)
 			case "min_field_align":
 				if min_field_align != nil {
 					error(p, tag.pos, "duplicate struct tag '#%s'", tag.text)

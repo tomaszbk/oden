@@ -1,5 +1,4 @@
 #+private
-#+build linux, darwin, freebsd, openbsd, netbsd
 package testing
 
 /*

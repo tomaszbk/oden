@@ -1290,55 +1290,22 @@ gb_internal void init_universal(void) {
 	add_global_bool_constant("ODIN_BEDROCK", bc->bedrock);
 
 	{
-		GlobalEnumValue values[Windows_Subsystem_COUNT] = {
-			{"Unknown",                 Windows_Subsystem_UNKNOWN},
-		 	{"Boot_Application",        Windows_Subsystem_BOOT_APPLICATION},
-			{"Console",                 Windows_Subsystem_CONSOLE},
-			{"EFI_Application",         Windows_Subsystem_EFI_APPLICATION},
-			{"EFI_Boot_Service_Driver", Windows_Subsystem_EFI_BOOT_SERVICE_DRIVER},
-			{"EFI_Rom",                 Windows_Subsystem_EFI_ROM},
-			{"EFI_Runtime_Driver",      Windows_Subsystem_EFI_RUNTIME_DRIVER},
-			{"Native",                  Windows_Subsystem_NATIVE},
-			{"Posix",                   Windows_Subsystem_POSIX},
-			{"Windows",                 Windows_Subsystem_WINDOWS},
-			{"Windows_CE",              Windows_Subsystem_WINDOWSCE},
-		};
-
-		auto fields = add_global_enum_type(str_lit("Odin_Windows_Subsystem_Type"), values, gb_count_of(values));
-		add_global_enum_constant(fields, "ODIN_WINDOWS_SUBSYSTEM",  bc->ODIN_WINDOWS_SUBSYSTEM);
-		add_global_string_constant("ODIN_WINDOWS_SUBSYSTEM_STRING", windows_subsystem_names[bc->ODIN_WINDOWS_SUBSYSTEM]);
-	}
-
-	{
-		GlobalEnumValue values[TargetOs_COUNT] = {
-			{"Unknown",      TargetOs_Invalid},
-			{"Windows",      TargetOs_windows},
-			{"Darwin",       TargetOs_darwin},
-			{"Linux",        TargetOs_linux},
-			{"FreeBSD",      TargetOs_freebsd},
-			{"OpenBSD",      TargetOs_openbsd},
-			{"NetBSD",       TargetOs_netbsd},
-			{"WASI",         TargetOs_wasi},
-			{"JS",           TargetOs_js},
-			{"Orca",         TargetOs_orca},
-			{"Freestanding", TargetOs_freestanding},
+		GlobalEnumValue values[] = {
+			{"Unknown", TargetOs_Invalid},
+			{"Darwin",  TargetOs_darwin},
+			{"Linux",   TargetOs_linux},
 		};
 
 		auto fields = add_global_enum_type(str_lit("Odin_OS_Type"), values, gb_count_of(values));
-		add_global_enum_constant(fields, "ODIN_OS",  bc->metrics.os);
+		add_global_enum_constant(fields, "ODIN_OS", bc->metrics.os);
 		add_global_string_constant("ODIN_OS_STRING", target_os_names[bc->metrics.os]);
 	}
 
 	{
-		GlobalEnumValue values[TargetArch_COUNT] = {
-			{"Unknown",   TargetArch_Invalid},
-			{"amd64",     TargetArch_amd64},
-			{"i386",      TargetArch_i386},
-			{"arm32",     TargetArch_arm32},
-			{"arm64",     TargetArch_arm64},
-			{"wasm32",    TargetArch_wasm32},
-			{"wasm64p32", TargetArch_wasm64p32},
-			{"riscv64",   TargetArch_riscv64},
+		GlobalEnumValue values[] = {
+			{"Unknown", TargetArch_Invalid},
+			{"amd64",   TargetArch_amd64},
+			{"arm64",   TargetArch_arm64},
 		};
 
 		auto fields = add_global_enum_type(str_lit("Odin_Arch_Type"), values, gb_count_of(values));
@@ -1371,19 +1338,6 @@ gb_internal void init_universal(void) {
 		auto fields = add_global_enum_type(str_lit("Odin_Endian_Type"), values, gb_count_of(values));
 		add_global_enum_constant(fields, "ODIN_ENDIAN", target_endians[bc->metrics.arch]);
 		add_global_string_constant("ODIN_ENDIAN_STRING", target_endian_names[target_endians[bc->metrics.arch]]);
-	}
-
-	{
-		GlobalEnumValue values[Subtarget_COUNT] = {
-			{"Default",         Subtarget_Default},
-			{"iPhone",          Subtarget_iPhone},
-			{"iPhoneSimulator", Subtarget_iPhoneSimulator},
-			{"Android",         Subtarget_Android},
-			{"Playdate",        Subtarget_Playdate},
-		};
-
-		auto fields = add_global_enum_type(str_lit("Odin_Platform_Subtarget_Type"), values, gb_count_of(values));
-		add_global_enum_constant(fields, "ODIN_PLATFORM_SUBTARGET", selected_subtarget);
 	}
 
 	{
@@ -1463,44 +1417,25 @@ gb_internal void init_universal(void) {
 			{"Odin",          ProcCC_Odin},
 			{"Contextless",   ProcCC_Contextless},
 			{"CDecl",         ProcCC_CDecl},
-			{"Std_Call",      ProcCC_StdCall},
-			{"Fast_Call",     ProcCC_FastCall},
 
 			{"None",          ProcCC_None},
 			{"Naked",         ProcCC_Naked},
 
 			{"_",             ProcCC_InlineAsm},
 
-			{"Win64",         ProcCC_Win64},
 			{"SysV",          ProcCC_SysV},
 
 			{"PreserveNone",  ProcCC_PreserveNone},
 			{"PreserveMost",  ProcCC_PreserveMost},
 			{"PreserveAll",   ProcCC_PreserveAll},
 
-			{"Vector_Call",   ProcCC_VectorCall},
 		};
 
 		auto fields = add_global_enum_type(str_lit("Odin_Calling_Convention"), values, gb_count_of(values), &t_odin_calling_convention, t_u8);
 		add_global_enum_constant(fields, "ODIN_DEFAULT_CALLING_CONVENTION", default_calling_convention());
 	}
 
-	{
-		int minimum_os_version = 0;
-		if (build_context.minimum_os_version_string != "") {
-			int major    = 0;
-			int minor    = 0;
-			int revision = 0;
-
-		#if defined(GB_SYSTEM_WINDOWS)
-			sscanf_s(cast(const char *)(build_context.minimum_os_version_string.text), "%d.%d.%d", &major, &minor, &revision);
-		#else
-			sscanf(cast(const char *)(build_context.minimum_os_version_string.text), "%d.%d.%d", &major, &minor, &revision);
-		#endif
-			minimum_os_version = (major*10000)+(minor*100)+revision;
-		}
-		add_global_constant("ODIN_MINIMUM_OS_VERSION", t_untyped_integer, exact_value_i64(minimum_os_version));
-	}
+	add_global_constant("ODIN_MINIMUM_OS_VERSION", t_untyped_integer, exact_value_i64(bc->minimum_os_version));
 
 	add_global_bool_constant("ODIN_DEBUG",                      bc->ODIN_DEBUG);
 	add_global_bool_constant("ODIN_DISABLE_ASSERT",             bc->ODIN_DISABLE_ASSERT);
@@ -1530,17 +1465,7 @@ gb_internal void init_universal(void) {
 		add_global_string_constant("ODIN_VERSION_HASH", version);
 	}
 
-	{
-		// Available since LLVM 17 / new pass system, which is the minimum now.
-		bool f16_supported = true;
-		if (is_arch_wasm()) {
-			f16_supported = false;
-		} else if (build_context.metrics.os == TargetOs_darwin && build_context.metrics.arch == TargetArch_amd64) {
-			// NOTE(laytan): See #3222 for my ramblings on this.
-			f16_supported = false;
-		}
-		add_global_bool_constant("__ODIN_LLVM_F16_SUPPORTED", f16_supported);
-	}
+	add_global_bool_constant("__ODIN_LLVM_F16_SUPPORTED", true);
 
 	{
 		GlobalEnumValue values[3] = {
@@ -1651,46 +1576,12 @@ gb_internal void init_universal(void) {
 
 		auto fields = array_make<Entity *>(permanent_allocator(), 0, 8);
 
-		switch (build_context.metrics.arch) {
-		case TargetArch_amd64:
-			switch (build_context.metrics.os) {
-			case TargetOs_freestanding:
-				/*check*/
-			case TargetOs_linux:
-			case TargetOs_freebsd:
-			case TargetOs_netbsd:
-			case TargetOs_openbsd:
-				array_add(&fields, dummy_field(scope, t_u32,    0, "gp_offset"));
-				array_add(&fields, dummy_field(scope, t_u32,    1, "fp_offset"));
-				array_add(&fields, dummy_field(scope, t_rawptr, 2, "overflow_arg_area"));
-				array_add(&fields, dummy_field(scope, t_rawptr, 3, "reg_save_area"));
-				break;
-			}
-			break;
-
-		case TargetArch_arm64:
-			switch (build_context.metrics.os) {
-			case TargetOs_darwin:
-				// AARCH64 architecture is different to other arm64 platforms
-				array_add(&fields, dummy_field(scope, t_rawptr, 0));
-				break;
-
-			case TargetOs_freestanding:
-			case TargetOs_linux:
-			case TargetOs_freebsd:
-			case TargetOs_netbsd:
-			case TargetOs_openbsd: // Not sure if this is correct
-				array_add(&fields, dummy_field(scope, t_rawptr, 0, "__stack"));
-				array_add(&fields, dummy_field(scope, t_rawptr, 1, "__gr_top"));
-				array_add(&fields, dummy_field(scope, t_rawptr, 2, "__vr_top"));
-				array_add(&fields, dummy_field(scope, t_i32,    3, "__gr_offs"));
-				array_add(&fields, dummy_field(scope, t_i32,    4, "__vr_offs"));
-				break;
-			}
-			break;
-		}
-
-		if (fields.count == 0) {
+		if (build_context.metrics.arch == TargetArch_amd64) {
+			array_add(&fields, dummy_field(scope, t_u32,    0, "gp_offset"));
+			array_add(&fields, dummy_field(scope, t_u32,    1, "fp_offset"));
+			array_add(&fields, dummy_field(scope, t_rawptr, 2, "overflow_arg_area"));
+			array_add(&fields, dummy_field(scope, t_rawptr, 3, "reg_save_area"));
+		} else {
 			array_add(&fields, dummy_field(scope, t_rawptr, 0));
 		}
 
@@ -1751,11 +1642,8 @@ gb_internal void init_checker_info(CheckerInfo *i) {
 	mpsc_init(&i->required_global_variable_queue, a); // 1<<10);
 	mpsc_init(&i->required_foreign_imports_through_force_queue, a); // 1<<10);
 	mpsc_init(&i->foreign_imports_to_check_fullpaths, a); // 1<<10);
-	mpsc_init(&i->foreign_decls_to_check, a); // 1<<10);
 	mpsc_init(&i->intrinsics_entry_point_usage, a); // 1<<10); // just waste some memory here, even if it probably never used
 
-	mpsc_init(&i->raddbg_type_views_queue, a);
-	array_init(&i->raddbg_type_views, a);
 
 	string_map_init(&i->load_directory_cache);
 	map_init(&i->load_directory_map);
@@ -1792,10 +1680,7 @@ gb_internal void destroy_checker_info(CheckerInfo *i) {
 	mpsc_destroy(&i->required_global_variable_queue);
 	mpsc_destroy(&i->required_foreign_imports_through_force_queue);
 	mpsc_destroy(&i->foreign_imports_to_check_fullpaths);
-	mpsc_destroy(&i->foreign_decls_to_check);
 
-	mpsc_destroy(&i->raddbg_type_views_queue);
-	array_free(&i->raddbg_type_views);
 
 	map_destroy(&i->objc_msgSend_types);
 	string_set_destroy(&i->obcj_class_name_set);
@@ -3490,35 +3375,6 @@ gb_internal void generate_minimum_dependency_set(Checker *c, Entity *start) {
 		str_lit("memmove"),
 	);
 
-	FORCE_ADD_RUNTIME_ENTITIES(build_context.metrics.arch == TargetArch_arm32,
-		str_lit("aeabi_d2h")
-	);
-
-	FORCE_ADD_RUNTIME_ENTITIES(is_arch_wasm(),
-	// 	// Extended data type internal procedures
-	// 	str_lit("umodti3"),
-	// 	str_lit("udivti3"),
-	// 	str_lit("modti3"),
-	// 	str_lit("divti3"),
-	// 	str_lit("fixdfti"),
-	// 	str_lit("fixunsdfti"),
-	// 	str_lit("fixunsdfdi"),
-	// 	str_lit("floattidf"),
-	// 	str_lit("floattidf_unsigned"),
-	// 	str_lit("truncsfhf2"),
-	// 	str_lit("truncdfhf2"),
-	// 	str_lit("gnu_h2f_ieee"),
-	// 	str_lit("gnu_f2h_ieee"),
-	// 	str_lit("extendhfsf2"),
-
-		// WASM Specific
-		str_lit("__ashlti3"),
-		str_lit("__multi3"),
-		str_lit("__lshrti3"),
-		str_lit("__ashrti3"),
-		str_lit("__muloti4"),
-	);
-
 	FORCE_ADD_RUNTIME_ENTITIES(!build_context.no_rtti,
 		// Odin types
 		str_lit("Type_Info"),
@@ -3531,16 +3387,6 @@ gb_internal void generate_minimum_dependency_set(Checker *c, Entity *start) {
 	FORCE_ADD_RUNTIME_ENTITIES(!build_context.no_entry_point,
 		// Global variables
 		str_lit("args__"),
-	);
-
-	FORCE_ADD_RUNTIME_ENTITIES(build_context.command_kind == Command_test && build_context.metrics.os == TargetOs_wasi,
-		str_lit("_wasi_setup_args"),
-	);
-
-	FORCE_ADD_RUNTIME_ENTITIES((build_context.no_crt && !is_arch_wasm()),
-		// NOTE(bill): Only if these exist
-		str_lit("_tls_index"),
-		str_lit("_fltused"),
 	);
 
 	FORCE_ADD_RUNTIME_ENTITIES(!build_context.no_bounds_check,
@@ -5094,21 +4940,6 @@ gb_internal DECL_ATTRIBUTE_PROC(type_decl_attribute) {
 
 			return true;
 		}
-	} else if (name == "raddbg_type_view") {
-		ExactValue ev = check_decl_attribute_value(c, value);
-		if (ev.kind == ExactValue_Invalid) {
-			ac->raddbg_type_view = true;
-		} else if (ev.kind == ExactValue_String) {
-			ac->raddbg_type_view = true;
-			ac->raddbg_type_view_string = ev.value_string;
-
-			if (ev.value_string.len == 0) {
-				error(elem, "Expected a non-empty string for '%.*s'", LIT(name));
-			}
-		} else {
-			error(elem, "Expected a string or no value for '%.*s'", LIT(name));
-		}
-		return true;
 	} else if (name == "deprecated") {
 		ExactValue ev = check_decl_attribute_value(c, value);
 
@@ -5628,12 +5459,7 @@ gb_internal void check_collect_value_decl(CheckerContext *c, Ast *decl) {
 						cc = ProcCC_CDecl;
 						if (c->foreign_context.default_cc > 0) {
 							cc = c->foreign_context.default_cc;
-						} else if (is_arch_wasm()) {
-							ERROR_BLOCK();
-							error(init, "For wasm related targets, it is required that you either define the"
-							            " @(default_calling_convention=<string>) on the foreign block or"
-							            " explicitly assign it on the procedure signature");
-							error_line("\tSuggestion: when dealing with normal Odin code (e.g. js_wasm32), use \"contextless\"; when dealing with Emscripten like code, use \"c\"\n");
+
 						}
 					}
 					e->Procedure.link_prefix = c->foreign_context.link_prefix;
@@ -6389,12 +6215,10 @@ gb_internal void check_foreign_import_fullpaths(Checker *c) {
 				}
 
 				String fullpath = file_str;
-				if (!is_arch_wasm() || string_ends_with(file_str, str_lit(".o"))) {
-					String foreign_path = {};
-					bool ok = determine_path_from_string(true, decl, base_dir, file_str, &foreign_path, /*use error not syntax_error*/true);
-					if (ok) {
-						fullpath = foreign_path;
-					}
+				String foreign_path = {};
+				bool ok = determine_path_from_string(true, decl, base_dir, file_str, &foreign_path, /*use error not syntax_error*/true);
+				if (ok) {
+					fullpath = foreign_path;
 				}
 				array_add(&fullpaths, fullpath);
 			}
@@ -6421,37 +6245,6 @@ gb_internal void check_foreign_import_fullpaths(Checker *c) {
 		e->LibraryName.paths = fl->fullpaths;
 	}
 
-	for (Entity *e = nullptr; mpsc_dequeue(&c->info.foreign_decls_to_check, &e); /**/) {
-		GB_ASSERT(e != nullptr);
-		if (e->kind != Entity_Procedure) {
-			continue;
-		}
-		if (!is_arch_wasm()) {
-			continue;
-		}
-		Entity *foreign_library = e->Procedure.foreign_library;
-		GB_ASSERT(foreign_library != nullptr);
-
-		String name = e->Procedure.link_name;
-
-		String module_name = str_lit("env");
-		GB_ASSERT (foreign_library->kind == Entity_LibraryName);
-		if (foreign_library->LibraryName.paths.count != 1) {
-			error(foreign_library->token, "'foreign import' for '%.*s' architecture may only have one path, got %td",
-			      LIT(target_arch_names[build_context.metrics.arch]), foreign_library->LibraryName.paths.count);
-		}
-
-		if (foreign_library->LibraryName.paths.count >= 1) {
-			module_name = foreign_library->LibraryName.paths[0];
-		}
-
-		if (!string_ends_with(module_name, str_lit(".o"))) {
-			name = concatenate3_strings(permanent_allocator(), module_name, WASM_MODULE_NAME_SEPARATOR, name);
-		}
-		e->Procedure.link_name = name;
-
-		check_foreign_procedure(&ctx, e, e->decl_info);
-	}
 }
 
 gb_internal void check_add_foreign_import_decl(CheckerContext *ctx, Ast *decl) {
@@ -7647,287 +7440,6 @@ gb_internal void check_deferred_procedures(Checker *c) {
 
 }
 
-gb_internal void handle_raddbg_type_view(Checker *c, RaddbgTypeView const &type_view) {
-	auto const struct_tag_lookup = [](String tag, char const *key_c, String *value_) -> bool {
-		String t = tag;
-		String key = make_string_c(key_c);
-		while (t.len != 0) {
-			isize i = 0;
-			while (i < t.len && t[i] == ' ') { // Skip whitespace
-				i += 1;
-			}
-			t.text += i;
-			t.len  -= i;
-			if (t.len == 0) {
-				break;
-			}
-
-			i = 0;
-
-			while (i < t.len) {
-				u8 c = t[i];
-				if (c == ':' || c == '"') {
-					break;
-				} else if ((0 <= c && c < ' ') || (0x7f <= c && c <= 0x9f)) {
-					// break if control character is found
-					break;
-				}
-				i += 1;
-			}
-
-			if (i == 0) {
-				break;
-			}
-			if (i+1 >= t.len) {
-				break;
-			}
-			if (t[i] != ':' || t[i+1] != '"') {
-				break;
-			}
-			String name = {t.text, i};
-			t = {t.text+i+1, t.len-(i+1)};
-
-			i = 1;
-			while (i < t.len && t[i] != '"') { // find closing quote
-				if (t[i] == '\\') {
-					i += 1; // Skip escaped characters
-				}
-				i += 1;
-			}
-			if (i >= t.len) {
-				break;
-			}
-
-			String value = {t.text, i+1};
-			t = {t.text+i+1, t.len-(i+1)};
-
-			if (key == name) {
-				value = {value.text+1, i-1};
-				value = string_trim_whitespace(value);
-				if (value_) *value_ = value;
-				return true;
-			}
-		}
-		return false;
-	};
-
-	auto const parse_int = [](String s, isize *offset_, u64 *result_) -> bool {
-		isize offset = *offset_;
-		isize new_offset = *offset_;
-
-		u64 result = 0;
-
-		while (new_offset < s.len) {
-			u8 c = s[new_offset];
-			if (!('0' <= c && c <= '9')) {
-				break;
-			}
-
-			new_offset += 1;
-			result *= 10;
-			result += u64(c)-'0';
-		}
-
-		*offset_ = new_offset;
-		*result_ = result;
-		return new_offset > offset;
-	};
-
-	Type *type = type_view.type;
-	if (type == nullptr || type == t_invalid) {
-		return;
-	}
-	String view = type_view.view;
-	if (view.len != 0) {
-		array_add(&c->info.raddbg_type_views, RaddbgTypeView{type, view});
-		return;
-	}
-
-	// NOTE(bill): Generate one automatically from the struct field tags if they exist
-	//             If it cannot be generated, it'll be ignored/err
-
-	Type *bt = base_type(type);
-	if (is_type_struct(type)) {
-		GB_ASSERT(bt->kind == Type_Struct);
-		if (bt->Struct.tags != nullptr) {
-			bool found_any = false;
-
-			for (isize i = 0; i < bt->Struct.fields.count; i++) {
-				String tag = bt->Struct.tags[i];
-				String value = {};
-				if (struct_tag_lookup(tag, "raddbg", &value)) {
-					found_any = true;
-				} else if (struct_tag_lookup(tag, "fmt", &value)) {
-					found_any = true;
-				}
-			}
-
-			if (!found_any) {
-				return;
-			}
-
-			gbString s = gb_string_make(heap_allocator(), "");
-
-			s = gb_string_appendc(s, "rows($");
-
-			for (isize i = 0; i < bt->Struct.fields.count; i++) {
-				Entity *field = bt->Struct.fields[i];
-				GB_ASSERT(field != nullptr);
-				String name = field->token.string;
-				String tag = bt->Struct.tags[i];
-				String value = {};
-				bool custom_rule = false;
-
-				bool raddbg_seen = false;
-				if (struct_tag_lookup(tag, "raddbg", &value)) {
-					raddbg_seen = true;
-					if (value == "-") {
-						// Ignore this field entirely;
-						continue;
-					}
-				}
-
-				s = gb_string_appendc(s, ", ");
-
-				if (raddbg_seen) {
-					if (value == "") {
-						// ignore
-					} else {
-						s = gb_string_append_length(s, value.text, value.len);
-						custom_rule = true;
-					}
-				} else if (struct_tag_lookup(tag, "fmt", &value)) {
-					if (value == "" || value == "-")  {
-						// ignore
-					} else {
-						auto p = string_partition(value, make_string_c(","));
-						String head = p.head;
-						String tail = p.tail;
-
-						isize i = 0;
-
-						for (bool ok = true; ok && i < head.len; i += 1) {
-							switch (head[i]) {
-							case '+':
-							case '-':
-							case ' ':
-							case '#':
-							case '0':
-								break;
-							default:
-								i -= 1;
-								ok = false;
-								break;
-							}
-						}
-
-						u64 prec = 0;
-						u64 width = 0;
-						bool width_ok = parse_int(head, &i, &width);
-						bool prec_ok = false;
-						if (i < head.len && head[i] == '.') {
-							i += 1;
-							prec_ok = parse_int(head, &i, &prec);
-						}
-
-
-						Rune verb = 0;
-						if (i >= head.len || head[i] == ' ') {
-							verb = 'v';
-						} else {
-							utf8_decode(head.text+i, head.len-i, &verb);
-						}
-
-						isize paren_count = 0;
-
-
-						if (width_ok) {
-							s = gb_string_appendc(s, "digits(");
-							custom_rule = true;
-						}
-
-						switch (verb) {
-						case 'b':
-							s = gb_string_appendc(s, "bin(");
-							paren_count += 1;
-							break;
-						case 'd':
-							s = gb_string_appendc(s, "dec(");
-							paren_count += 1;
-							break;
-						case 'x':
-						case 'X':
-							s = gb_string_appendc(s, "hex(");
-							paren_count += 1;
-							break;
-						case 'o':
-							s = gb_string_appendc(s, "oct(");
-							paren_count += 1;
-							break;
-						}
-
-
-						if (tail.len != 0 && tail != "0") {
-							s = gb_string_appendc(s, "array(");
-							s = gb_string_append_length(s, name.text, name.len);
-							if (is_type_slice(field->type) || is_type_dynamic_array(field->type)) {
-								s = gb_string_appendc(s, ".data");
-							}
-							s = gb_string_appendc(s, ", ");
-							s = gb_string_append_length(s, tail.text, tail.len);
-							s = gb_string_appendc(s, ")");
-							custom_rule = true;
-						} else {
-							s = gb_string_append_length(s, name.text, name.len);
-							custom_rule = true;
-						}
-
-
-						for (isize j = 0; j < paren_count; j++) {
-							s = gb_string_appendc(s, ")");
-							custom_rule = true;
-						}
-						if (width_ok) {
-							s = gb_string_append_fmt(s, ", %llu)", cast(unsigned long long)width);
-						}
-					}
-				}
-
-				if (!custom_rule) {
-					s = gb_string_append_length(s, name.text, name.len);
-				}
-			}
-
-			s = gb_string_appendc(s, ")");
-
-			view = make_string((u8 const *)s, gb_string_length(s));
-		}
-	}
-
-	if (view.len == 0) {
-		// Ignore the type, it didn't anything custom
-		return;
-	}
-
-	array_add(&c->info.raddbg_type_views, RaddbgTypeView{type, view});
-}
-
-gb_internal GB_COMPARE_PROC(raddbg_type_view_cmp) {
-	RaddbgTypeView const *x = cast(RaddbgTypeView const *)a;
-	RaddbgTypeView const *y = cast(RaddbgTypeView const *)b;
-	Entity *xe = (x->type && x->type->kind == Type_Named) ? x->type->Named.type_name : nullptr;
-	Entity *ye = (y->type && y->type->kind == Type_Named) ? y->type->Named.type_name : nullptr;
-	if (xe != nullptr && ye != nullptr && xe != ye) {
-		return entity_source_order_cmp(xe, ye);
-	}
-	u64 xh = type_hash_canonical_type(x->type);
-	u64 yh = type_hash_canonical_type(y->type);
-	if (xh != yh) {
-		return xh < yh ? -1 : +1;
-	}
-	return string_compare(x->view, y->view);
-}
-
 gb_internal void check_objc_context_provider_procedures(Checker *c) {
 	for (Entity *e = nullptr; mpsc_dequeue(&c->procs_with_objc_context_provider_to_check, &e); /**/) {
 		GB_ASSERT(e->kind == Entity_TypeName);
@@ -8011,15 +7523,6 @@ gb_internal bool check_unique_package_names(Checker *c) {
 
 		// NOTE(Jeroen): Check if the conflicting imports are the same case-folded directory
 		//               See https://github.com/odin-lang/Odin/issues/5080
-		#if defined(GB_SYSTEM_WINDOWS)
-		String dir_a = pkg->files[0]->directory;
-		String dir_b = (*found)->files[0]->directory;
-
-		if (str_eq_ignore_case(dir_a, dir_b)) {
-			error_line("\tRemember that Windows case-folds paths, and so %.*s and %.*s are the same directory.\n", LIT(dir_a), LIT(dir_b));
-			// Could also perform a FS lookup to check which of the two is the actual directory and suggest it, but this should be enough.
-		}
-		#endif
 
 		end_error_block();
 	}
@@ -8495,39 +7998,17 @@ gb_internal void check_parsed_files(Checker *c) {
 	TIME_SECTION("sort init and fini procedures");
 	check_sort_init_and_fini_procedures(c);
 
-	bool entry_point_called_outside_runtime = false;
 	if (c->info.intrinsics_entry_point_usage.count > 0) {
 		TIME_SECTION("check intrinsics.__entry_point usage");
 		Ast *node = nullptr;
 		while (mpsc_dequeue(&c->info.intrinsics_entry_point_usage, &node)) {
 			if (node != nullptr && node->file()->pkg->kind != Package_Runtime) {
-				entry_point_called_outside_runtime = true;
 				if (c->info.entry_point == nullptr && !build_context.no_entry_point) {
 					error(node, "usage of intrinsics.__entry_point will be a no-op: the program does not define 'main'");
 				}
 			}
 		}
 	}
-
-	// NOTE(bill): The runtime does not call `main` when an Android library is loaded. Only a package calling
-	// `intrinsics.__entry_point` does, such as `core:sys/android/native_app_glue` once its activity is created.
-	if (selected_subtarget == Subtarget_Android && c->info.entry_point != nullptr && !entry_point_called_outside_runtime) {
-		error(c->info.entry_point->token, "Nothing calls 'main' on Android: import \"core:sys/android/native_app_glue\" to run it, or remove it");
-	}
-
-	TIME_SECTION("collate type info stuff");
-	{
-		auto views = array_make<RaddbgTypeView>(heap_allocator());
-		defer (array_free(&views));
-		for (RaddbgTypeView type_view; mpsc_dequeue(&c->info.raddbg_type_views_queue, &type_view); /**/) {
-			array_add(&views, type_view);
-		}
-		array_sort(views, raddbg_type_view_cmp);
-		for (RaddbgTypeView const &type_view : views) {
-			handle_raddbg_type_view(c, type_view);
-		}
-	}
-
 
 	TIME_SECTION("type check finish");
 }

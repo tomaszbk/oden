@@ -2,28 +2,12 @@
 package cgltf
 
 @(private)
-LIB :: (
-	     "lib/cgltf.lib"      when ODIN_OS == .Windows
-	else "lib/cgltf.a"        when ODIN_OS == .Linux
-	else "lib/darwin/cgltf.a" when ODIN_OS == .Darwin
-	else "lib/cgltf_wasm.o"   when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32
-	else ""
-)
+LIB :: "lib/darwin/cgltf.a" when ODIN_OS == .Darwin else "lib/cgltf.a"
 
-when LIB != "" {
-	when !#exists(LIB) {
-		// Windows library is shipped with the compiler, so a Windows specific message should not be needed.
-		#panic("Could not find the compiled cgltf library, it can be compiled by running `\"" + ODIN_ROOT + "vendor/cgltf/src/build_cgltf.sh\"`")
-	}
+when !#exists(LIB) {
+	#panic("Could not find the compiled cgltf library, it can be compiled by running vendor/cgltf/src/build_cgltf.sh")
 }
-
-when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
-	foreign import lib "lib/cgltf_wasm.o"
-} else when LIB != "" {
-	foreign import lib { LIB }
-} else {
-	foreign import lib "system:cgltf"
-}
+foreign import lib { LIB }
 
 import "core:c"
 

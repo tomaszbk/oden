@@ -7,14 +7,6 @@
 #include <intrin.h>
 #endif
 
-#if defined(GB_SYSTEM_WINDOWS)
-
-#define NOMINMAX 1
-#define WINDOWS_LEAN_AND_MEAN 1
-#define VC_EXTRALEAN 1
-#include <windows.h>
-#undef NOMINMAX
-#endif
 
 #include <string.h>
 
@@ -43,9 +35,6 @@ gb_internal i64 next_pow2(i64 n);
 gb_internal isize next_pow2_isize(isize n);
 gb_internal void debugf(char const *fmt, ...);
 
-#if defined(GB_SYSTEM_WINDOWS) && defined(GB_ARCH_32_BIT)
-#error Odin on Windows requires a 64-bit build-system. The 'Developer Command Prompt' for VS still defaults to 32-bit shell. The 64-bit shell can be found under the name 'x64 Native Tools Command Prompt' for VS. For more information, please see https://odin-lang.org/docs/install/#for-windows
-#endif
 
 template <typename T>
 struct TypeIsPointer {
@@ -65,21 +54,6 @@ template <typename T> struct TypeIs64BitInteger { enum {value = false}; };
 template <> struct TypeIs64BitInteger<u64> { enum {value = true}; };
 template <> struct TypeIs64BitInteger<i64> { enum {value = true}; };
 
-#if defined(GB_SYSTEM_WINDOWS)
-uint32_t old_console_codepage = 0;
-void set_utf8_codepage() {
-	old_console_codepage = GetConsoleOutputCP();
-	SetConsoleOutputCP(65001);
-}
-
-void restore_old_codepage() {
-	// Nothing we can do if this fails, so we're not asserting or anything.
-	SetConsoleOutputCP(old_console_codepage);
-}
-#else
-void set_utf8_codepage() {}
-void restore_old_codepage() {}
-#endif
 
 
 #include "unicode.cpp"
@@ -90,10 +64,6 @@ void restore_old_codepage() {}
 #include "string.cpp"
 #include "range_cache.cpp"
 
-#if defined(GB_SYSTEM_WINDOWS)
-	#pragma warning(push)
-	#pragma warning(disable: 4505)
-#endif
 
 gb_internal gb_inline bool is_power_of_two(i64 x) {
 	if (x <= 0) {
@@ -757,103 +727,7 @@ gb_internal gb_inline f64 gb_sqrt(f64 x) {
 
 
 
-#if defined(GB_SYSTEM_WINDOWS)
-
-gb_internal wchar_t **command_line_to_wargv(wchar_t *cmd_line, int *_argc, isize *_double_dash_pos, wchar_t **_after_double_dash_raw) {
-	u32 i, j;
-
-	u32 len = cast(u32)string16_len(cast(u16 *)cmd_line);
-	i = ((len+2)/2)*gb_size_of(void *) + gb_size_of(void *);
-
-	wchar_t **argv = cast(wchar_t **)GlobalAlloc(GMEM_FIXED, i + (len+2)*gb_size_of(wchar_t));
-	wchar_t *_argv = cast(wchar_t *)((cast(u8 *)argv)+i);
-
-	wchar_t *after_double_dash_raw = nullptr;
-	isize double_dash_pos = -1;
-
-	u32 argc = 0;
-	argv[argc] = _argv;
-	bool in_quote = false;
-	bool in_text = false;
-	bool in_space = true;
-	i = 0;
-	j = 0;
-
-	auto const check_double_dash = [&]() {
-		if (double_dash_pos == -1 &&
-			argc >= 1 &&
-			argv[argc - 1][0] == '-' &&
-			argv[argc - 1][1] == '-' &&
-			argv[argc - 1][2] == '\0') {
-
-			double_dash_pos = argc - 1;
-			after_double_dash_raw = cmd_line + i;
-		}
-	};
-
-	for (;;) {
-		wchar_t a = cmd_line[i];
-		if (a == 0) {
-			break;
-		}
-		if (!in_quote && (a == ' ' || a == '\t' || a == '\n' || a == '\r')) {
-			if (in_text) _argv[j++] = '\0';
-			in_text = false;
-			in_space = true;
-			i++;
-			continue;
-		}
-		if (in_space) {
-			check_double_dash();
-			argv[argc++] = _argv + j;
-			in_space = false;
-		}
-		in_text = true;
-		if (a == '\\') {
-			u32 backslashes = 0;
-			while (cmd_line[i] == '\\') {
-				backslashes++;
-				i++;
-			}
-			if (cmd_line[i] == '\"') {
-				for (u32 k = 0; k < backslashes/2; k++) {
-					_argv[j++] = '\\';
-				}
-				if (backslashes & 1) {
-					_argv[j++] = '\"';
-					i++;
-				}
-			} else {
-				for (u32 k = 0; k < backslashes; k++) {
-					_argv[j++] = '\\';
-				}
-			}
-			continue;
-		}
-		if (a == '\"') {
-			if (in_quote && cmd_line[i+1] == '\"') {
-				_argv[j++] = '\"';
-				i += 2;
-				continue;
-			}
-			in_quote = !in_quote;
-			i++;
-			continue;
-		}
-		_argv[j++] = a;
-		i++;
-	}
-	_argv[j] = '\0';
-	argv[argc] = nullptr;
-	check_double_dash();
-
-	if (_argc) *_argc = argc;
-	if (_double_dash_pos) *_double_dash_pos = double_dash_pos;
-	if (_after_double_dash_raw) *_after_double_dash_raw = after_double_dash_raw;
-	return argv;
-}
-
-#elif defined(GB_SYSTEM_OSX) || defined(GB_SYSTEM_UNIX)
+#if   defined(GB_SYSTEM_OSX) || defined(GB_SYSTEM_UNIX)
 
 gb_internal char **command_line_to_spawn_argv(const char *cmd_line, int *_argc) {
 	u32 i, j;
@@ -983,26 +857,7 @@ gb_internal LoadedFileError load_file_32(String fullpath, bool confined, LoadedF
 		return LoadedFile_Empty;
 	}
 
-#if defined(GB_SYSTEM_WINDOWS)
-	if (!copy_file_contents) {
-		HANDLE file_mapping = CreateFileMappingW(h, nullptr, PAGE_READONLY, 0, 0, nullptr);
-		confine_close(h);
-		if (file_mapping == nullptr) {
-			return LoadedFile_Invalid;
-		}
-		void *file_data = MapViewOfFileEx(file_mapping, FILE_MAP_READ, 0, 0, 0/*file_size*/, nullptr/*base address*/);
-		if (file_data == nullptr) {
-			CloseHandle(file_mapping);
-			return LoadedFile_Invalid;
-		}
-		memory_mapped_file->handle = cast(void *)file_mapping;
-		memory_mapped_file->data   = file_data;
-		memory_mapped_file->size   = cast(i32)file_size;
-		return LoadedFile_None;
-	}
-#else
 	gb_unused(copy_file_contents);
-#endif
 
 	u8 *data = cast(u8 *)gb_alloc(permanent_allocator(), (file_size+1+15)&~15);
 	isize bytes_read = 0;
@@ -1120,8 +975,3 @@ gb_internal Slice<DistanceAndTarget> did_you_mean_results(DidYouMeanAnswers *d) 
 	}
 	return slice_array(d->distances, 0, count);
 }
-
-
-#if defined(GB_SYSTEM_WINDOWS)
-	#pragma warning(pop)
-#endif

@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "base:intrinsics"
@@ -362,12 +361,6 @@ foreign lib {
 	setkey :: proc(key: [^]byte) ---
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LINITSTATE :: "__initstate60"
-	@(private) LSRANDOM   :: "__srandom60"
-	@(private) LUNSETENV  :: "__unsetenv13"
-} else {
-	@(private) LINITSTATE :: "initstate"
-	@(private) LSRANDOM   :: "srandom"
-	@(private) LUNSETENV  :: "unsetenv"
-}
+@(private) LINITSTATE :: "initstate"
+@(private) LSRANDOM   :: "srandom"
+@(private) LUNSETENV  :: "unsetenv"

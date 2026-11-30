@@ -48,13 +48,11 @@ foreign lib {
 	@(objc_type=Calendar, objc_selector="setCGColor:", objc_name="setCGColor")
 	Calendar_setCGColor :: proc(self: ^Calendar, CGColor: CG.ColorRef) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Calendar, objc_selector="color", objc_name="color")
-		Calendar_color :: proc(self: ^Calendar) -> ^UI_Color ---
+	@(objc_type=Calendar, objc_selector="color", objc_name="color")
+	Calendar_color :: proc(self: ^Calendar) -> ^UI_Color ---
 
-		@(objc_type=Calendar, objc_selector="setColor:", objc_name="setColor")
-		Calendar_setColor :: proc(self: ^Calendar, color: ^UI_Color) ---
-	}
+	@(objc_type=Calendar, objc_selector="setColor:", objc_name="setColor")
+	Calendar_setColor :: proc(self: ^Calendar, color: ^UI_Color) ---
 
 	@(objc_type=Calendar, objc_selector="supportedEventAvailabilities", objc_name="supportedEventAvailabilities")
 	Calendar_supportedEventAvailabilities :: proc(self: ^Calendar) -> CalendarEventAvailabilityMasks ---

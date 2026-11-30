@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -353,8 +352,7 @@ when ODIN_OS == .Darwin {
 	TCOOFF :: 1
 	TCOON  :: 2
 
-} else when ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD {
-
+} else {
 	cc_t      :: distinct c.uchar
 	_speed_t  :: distinct c.uint
 	tcflag_t  :: distinct c.uint
@@ -364,151 +362,13 @@ when ODIN_OS == .Darwin {
 		c_oflag:  COutput_Flags,              /* [XBD] output flags */
 		c_cflag:  CControl_Flags,             /* [XBD] control flags */
 		c_lflag:  CLocal_Flags,               /* [XBD] local flag */
+		c_line:   cc_t,                       /* control characters */
 		c_cc:     #sparse [Control_Char]cc_t, /* [XBD] control chars */
 		c_ispeed: speed_t,                    /* input speed */
 		c_ospeed: speed_t,                    /* output speed */
 	}
 
-	NCCS :: 20
-
-	VEOF   :: 0
-	VEOL   :: 1
-	VERASE :: 3
-	VINTR  :: 8
-	VKILL  :: 5
-	VMIN   :: 16
-	VQUIT  :: 9
-	VSTART :: 12
-	VSTOP  :: 13
-	VSUSP  :: 10
-	VTIME  :: 17
-
-	IGNBRK :: 0x00000001
-	BRKINT :: 0x00000002
-	IGNPAR :: 0x00000004
-	PARMRK :: 0x00000008
-	INPCK  :: 0x00000010
-	ISTRIP :: 0x00000020
-	INLCR  :: 0x00000040
-	IGNCR  :: 0x00000080
-	ICRNL  :: 0x00000100
-	IXON   :: 0x00000200
-	IXOFF  :: 0x00000400
-	IXANY  :: 0x00000800
-
-	OPOST    :: 0x00000001
-	ONLCR    :: 0x00000002
-	OCRNL    :: 0x00000010
-	when ODIN_OS == .OpenBSD {
-		ONOCR  :: 0x00000040
-		ONLRET :: 0x00000080
-	} else {
-		ONOCR  :: 0x00000020
-		ONLRET :: 0x00000040
-	}
-	OFDEL   :: 0x00020000 // NOTE: not in headers
-	OFILL   :: 0x00000080 // NOTE: not in headers
-	_NLDLY  :: 0x00000300 // NOTE: not in headers
-	NL0     :: 0x00000000 // NOTE: not in headers
-	NL1     :: 0x00000100 // NOTE: not in headers
-	_CRDLY  :: 0x00003000 // NOTE: not in headers
-	CR0     :: 0x00000000 // NOTE: not in headers
-	CR1     :: 0x00001000 // NOTE: not in headers
-	CR2     :: 0x00002000 // NOTE: not in headers
-	CR3     :: 0x00003000 // NOTE: not in headers
-	_TABDLY :: 0x00000004 // NOTE: not in headers (netbsd)
-	TAB0    :: 0x00000000 // NOTE: not in headers (netbsd)
-	TAB1    :: 0x00000004 // NOTE: not in headers
-	TAB3    :: 0x00000004 // NOTE: not in headers (netbsd)
-	_BSDLY  :: 0x00008000 // NOTE: not in headers
-	BS0     :: 0x00000000 // NOTE: not in headers
-	BS1     :: 0x00008000 // NOTE: not in headers
-	_VTDLY  :: 0x00010000 // NOTE: not in headers
-	VT0     :: 0x00000000 // NOTE: not in headers
-	VT1     :: 0x00010000 // NOTE: not in headers
-	_FFDLY  :: 0x00004000 // NOTE: not in headers
-	FF0     :: 0x00000000 // NOTE: not in headers
-	FF1     :: 0x00004000 // NOTE: not in headers
-
-	B0     :: 0
-	B50    :: 50
-	B75    :: 75
-	B110   :: 110
-	B134   :: 134
-	B150   :: 150
-	B200   :: 200
-	B300   :: 300
-	B600   :: 600
-	B1200  :: 1200
-	B1800  :: 1800
-	B2400  :: 2400
-	B4800  :: 4800
-	B9600  :: 9600
-	B19200 :: 19200
-	B38400 :: 38400
-
-	_CSIZE :: 0x00000300
-	CS5    :: 0x00000000
-	CS6    :: 0x00000100
-	CS7    :: 0x00000200
-	CS8    :: 0x00000300
-	CSTOPB :: 0x00000400
-	CREAD  :: 0x00000800
-	PARENB :: 0x00001000
-	PARODD :: 0x00002000
-	HUPCL  :: 0x00004000
-	CLOCAL :: 0x00008000
-
-	ECHO   :: 0x00000008
-	ECHOE  :: 0x00000002
-	ECHOK  :: 0x00000004
-	ECHONL :: 0x00000010
-	ICANON :: 0x00000100
-	IEXTEN :: 0x00000400
-	ISIG   :: 0x00000080
-	NOFLSH :: 0x80000000
-	TOSTOP :: 0x00400000
-
-	TCIFLUSH  :: 1
-	TCOFLUSH  :: 2
-	TCIOFLUSH :: 3
-
-	TCIOFF :: 3
-	TCION  :: 4
-	TCOOFF :: 1
-	TCOON  :: 2
-
-} else when ODIN_OS == .Linux {
-	cc_t      :: distinct c.uchar
-	_speed_t  :: distinct c.uint
-	tcflag_t  :: distinct c.uint
-
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		// Bionic uses the kernel's `struct termios`, which has no speed fields.
-		termios :: struct {
-			c_iflag: CInput_Flags,               /* [XBD] input flags */
-			c_oflag: COutput_Flags,              /* [XBD] output flags */
-			c_cflag: CControl_Flags,             /* [XBD] control flags */
-			c_lflag: CLocal_Flags,               /* [XBD] local flag */
-			c_line:  cc_t,                       /* control characters */
-			c_cc:    #sparse [Control_Char]cc_t, /* [XBD] control chars */
-		}
-
-		NCCS :: 19
-	} else {
-		termios :: struct {
-			c_iflag:  CInput_Flags,               /* [XBD] input flags */
-			c_oflag:  COutput_Flags,              /* [XBD] output flags */
-			c_cflag:  CControl_Flags,             /* [XBD] control flags */
-			c_lflag:  CLocal_Flags,               /* [XBD] local flag */
-			c_line:   cc_t,                       /* control characters */
-			c_cc:     #sparse [Control_Char]cc_t, /* [XBD] control chars */
-			c_ispeed: speed_t,                    /* input speed */
-			c_ospeed: speed_t,                    /* output speed */
-		}
-
-		NCCS :: 32
-	}
+	NCCS :: 32
 
 	VINTR  :: 0
 	VQUIT  :: 1

@@ -2,13 +2,8 @@ package sdl2
 
 import "core:c"
 
-when ODIN_OS == .Windows {
-	@(ignore_duplicates)
-	foreign import lib "SDL2.lib"
-} else {
-	@(ignore_duplicates)
-	foreign import lib "system:SDL2"
-}
+@(ignore_duplicates)
+foreign import lib "system:SDL2"
 
 /* This is a guess for the cacheline size used for padding.
  * Most x86 processors have a 64 byte cache line.

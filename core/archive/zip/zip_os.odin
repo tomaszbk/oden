@@ -1,4 +1,3 @@
-#+build !js
 package archive_zip
 
 import "core:archive"

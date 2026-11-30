@@ -4,11 +4,7 @@ package sdl2_image
 import "core:c"
 import SDL ".."
 
-when ODIN_OS == .Windows {
-	foreign import lib "SDL2_image.lib"
-} else {
-	foreign import lib "system:SDL2_image"
-}
+foreign import lib "system:SDL2_image"
 
 bool :: SDL.bool
 

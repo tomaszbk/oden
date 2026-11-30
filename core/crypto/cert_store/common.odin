@@ -24,15 +24,7 @@ Store :: struct {
 	seen:  map[string]struct{},
 }
 
-when ODIN_OS == .Linux && ODIN_PLATFORM_SUBTARGET == .Android {
-	@(private, rodata)
-	SYSTEM_ROOT_FILES := []string{}
-	@(private, rodata)
-	SYSTEM_ROOT_DIRS := []string{
-		"/apex/com.android.conscrypt/cacerts",
-		"/system/etc/security/cacerts",
-	}
-} else when ODIN_OS == .Linux {
+when ODIN_OS == .Linux {
 	@(private, rodata)
 	SYSTEM_ROOT_FILES := []string{
 		"/etc/ssl/certs/ca-certificates.crt",
@@ -47,34 +39,6 @@ when ODIN_OS == .Linux && ODIN_PLATFORM_SUBTARGET == .Android {
 		"/etc/ssl/certs",
 		"/etc/pki/tls/certs",
 	}
-} else when ODIN_OS == .FreeBSD {
-	@(private, rodata)
-	SYSTEM_ROOT_FILES := []string{
-		"/etc/ssl/cert.pem",
-		"/usr/local/etc/ssl/cert.pem",
-		"/usr/local/share/certs/ca-root-nss.crt",
-	}
-	@(private, rodata)
-	SYSTEM_ROOT_DIRS := []string{
-		"/etc/ssl/certs",
-		"/usr/local/share/certs",
-	}
-} else when ODIN_OS == .NetBSD {
-	@(private, rodata)
-	SYSTEM_ROOT_FILES := []string{
-		"/etc/openssl/certs/ca-certificates.crt",
-	}
-	@(private, rodata)
-	SYSTEM_ROOT_DIRS := []string{
-		"/etc/openssl/certs",
-	}
-} else when ODIN_OS == .OpenBSD {
-	@(private, rodata)
-	SYSTEM_ROOT_FILES := []string{
-		"/etc/ssl/cert.pem",
-	}
-	@(private, rodata)
-	SYSTEM_ROOT_DIRS := []string{}
 }
 
 @(private, require_results)

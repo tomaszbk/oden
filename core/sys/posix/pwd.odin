@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -119,52 +118,28 @@ foreign lib {
 	getpwuid_r :: proc(uid: uid_t, pwd: ^passwd, buffer: [^]byte, bufsize: c.size_t, result: ^^passwd) -> Errno ---
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LGETPWENT  :: "__getpwent50"
-	@(private) LGETPWNAM  :: "__getpwnam50"
-	@(private) LGETPWNAMR :: "__getpwnam_r50"
-	@(private) LGETPWUID  :: "__getpwuid50"
-	@(private) LGETPWUIDR :: "__getpwuid_r50"
+@(private) LGETPWENT  :: "getpwent"
+@(private) LGETPWNAM  :: "getpwnam"
+@(private) LGETPWNAMR :: "getpwnam_r"
+@(private) LGETPWUID  :: "getpwuid"
+@(private) LGETPWUIDR :: "getpwuid_r"
+
+when ODIN_OS == .Darwin {
+
+	passwd :: struct {
+		pw_name:   cstring, /* [PSX] user name */
+		pw_passwd: cstring, /* encrypted password */
+		pw_uid:    uid_t,   /* [PSX] user uid */
+		pw_gid:    gid_t,   /* [PSX] user gid */
+		pw_change: time_t,  /* password change time */
+		pw_class:  cstring, /* user access class */
+		pw_gecos:  cstring, /* Honeywell login info */
+		pw_dir:    cstring, /* [PSX] home directory */
+		pw_shell:  cstring, /* [PSX] default shell */
+		pw_expire: time_t,  /* account expiration */
+	}
+
 } else {
-	@(private) LGETPWENT  :: "getpwent"
-	@(private) LGETPWNAM  :: "getpwnam"
-	@(private) LGETPWNAMR :: "getpwnam_r"
-	@(private) LGETPWUID  :: "getpwuid"
-	@(private) LGETPWUIDR :: "getpwuid_r"
-}
-
-when ODIN_OS == .Darwin || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD {
-
-	passwd :: struct {
-		pw_name:   cstring, /* [PSX] user name */
-		pw_passwd: cstring, /* encrypted password */
-		pw_uid:    uid_t,   /* [PSX] user uid */
-		pw_gid:    gid_t,   /* [PSX] user gid */
-		pw_change: time_t,  /* password change time */
-		pw_class:  cstring, /* user access class */
-		pw_gecos:  cstring, /* Honeywell login info */
-		pw_dir:    cstring, /* [PSX] home directory */
-		pw_shell:  cstring, /* [PSX] default shell */
-		pw_expire: time_t,  /* account expiration */
-	}
-
-} else when ODIN_OS == .FreeBSD {
-
-	passwd :: struct {
-		pw_name:   cstring, /* [PSX] user name */
-		pw_passwd: cstring, /* encrypted password */
-		pw_uid:    uid_t,   /* [PSX] user uid */
-		pw_gid:    gid_t,   /* [PSX] user gid */
-		pw_change: time_t,  /* password change time */
-		pw_class:  cstring, /* user access class */
-		pw_gecos:  cstring, /* Honeywell login info */
-		pw_dir:    cstring, /* [PSX] home directory */
-		pw_shell:  cstring, /* [PSX] default shell */
-		pw_expire: time_t,  /* account expiration */
-		pw_fields: c.int,
-	}
-
-} else when ODIN_OS == .Linux {
 
 	passwd :: struct {
 		pw_name:   cstring, /* [PSX] user name */

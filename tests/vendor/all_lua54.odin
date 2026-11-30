@@ -1,4 +1,4 @@
-#+build !darwin
+#+build linux
 package tests_vendor
 
 // Lua 5.4 where the system library is 5.4 (Ubuntu 24.04) or vendored; macOS uses 5.5, see all_lua55.odin.

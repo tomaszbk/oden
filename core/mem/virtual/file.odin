@@ -1,5 +1,3 @@
-#+build !freestanding
-#+build !js
 package mem_virtual
 
 import "core:os"

@@ -10,13 +10,7 @@ when COMMONMARK_SHARED {
 	#panic("Shared linking for vendor:commonmark is not supported yet")
 }
 
-when ODIN_OS == .Windows {
-	foreign import lib {
-		"cmark_static.lib",
-	}
-} else when ODIN_OS == .Linux {
-	foreign import lib "system:cmark"
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Linux {
 	foreign import lib "system:cmark"
 } else {
 	foreign import lib "system:cmark"

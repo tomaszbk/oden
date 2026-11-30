@@ -29,4 +29,4 @@ package all
 @(require) import "vendor:darwin/MetalKit"
 @(require) import "vendor:darwin/ModelIO"
 @(require) import "vendor:darwin/QuartzCore"
-@(require) import "vendor:darwin/UIKit"
+@(require) import "core:sys/kqueue"

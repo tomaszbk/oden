@@ -1,4 +1,3 @@
-#+build !js
 package png
 
 import "base:runtime"

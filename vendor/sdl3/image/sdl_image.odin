@@ -4,11 +4,7 @@ package sdl3_image
 import "core:c"
 import SDL "vendor:sdl3"
 
-when ODIN_OS == .Windows {
-	foreign import lib "SDL3_image.lib"
-} else {
-	foreign import lib "system:SDL3_image"
-}
+foreign import lib "system:SDL3_image"
 
 MAJOR_VERSION :: 3
 MINOR_VERSION :: 4

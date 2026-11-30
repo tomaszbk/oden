@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 #+private
 package testing
 

@@ -1,4 +1,4 @@
-#+build i386, amd64
+#+build linux
 package simd_x86
 
 import "core:simd"
@@ -7275,388 +7275,386 @@ _mm512_castsi512_si256 :: #force_inline proc "c" (a: __m512i) -> __m256i {
 	return simd.shuffle(a, a, 0, 1, 2, 3)
 }
 
-when ODIN_ARCH == .amd64 {
-	// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer,
-	// and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtsd_i64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtsd_i64 :: #force_inline proc "c" (a: __m128d) -> i64 {
-		return llvm_cvtsd2si64(a)
-	}
+// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer,
+// and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtsd_i64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtsd_i64 :: #force_inline proc "c" (a: __m128d) -> i64 {
+	return llvm_cvtsd2si64(a)
+}
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer,
-	// and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtss_i64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtss_i64 :: #force_inline proc "c" (a: __m128) -> i64 {
-		return llvm_cvtss2si64(a)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer,
+// and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtss_i64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtss_i64 :: #force_inline proc "c" (a: __m128) -> i64 {
+	return llvm_cvtss2si64(a)
+}
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to an unsigned 64-bit integer,
-	// and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtss_u64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtss_u64 :: #force_inline proc "c" (a: __m128) -> u64 {
-		return llvm_vcvtss2usi64(a, _MM_FROUND_CUR_DIRECTION)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to an unsigned 64-bit integer,
+// and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtss_u64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtss_u64 :: #force_inline proc "c" (a: __m128) -> u64 {
+	return llvm_vcvtss2usi64(a, _MM_FROUND_CUR_DIRECTION)
+}
 
-	// Convert the lower double-precision (64-bit) floating-point element in `a` to an unsigned 64-bit integer,
-	// and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtsd_u64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtsd_u64 :: #force_inline proc "c" (a: __m128d) -> u64 {
-		return llvm_vcvtsd2usi64(a, _MM_FROUND_CUR_DIRECTION)
-	}
+// Convert the lower double-precision (64-bit) floating-point element in `a` to an unsigned 64-bit integer,
+// and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtsd_u64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtsd_u64 :: #force_inline proc "c" (a: __m128d) -> u64 {
+	return llvm_vcvtsd2usi64(a, _MM_FROUND_CUR_DIRECTION)
+}
 
-	// Convert the signed 64-bit integer `b` to a single-precision (32-bit) floating-point element,
-	// store the result in the lower element of `dst`, and copy the upper 3 packed elements
-	// from `a` to the upper elements of `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvti64_ss)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvti64_ss :: #force_inline proc "c" (a: __m128, b: i64) -> __m128 {
-		return simd.replace(a, 0, cast(f32)b)
-	}
+// Convert the signed 64-bit integer `b` to a single-precision (32-bit) floating-point element,
+// store the result in the lower element of `dst`, and copy the upper 3 packed elements
+// from `a` to the upper elements of `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvti64_ss)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvti64_ss :: #force_inline proc "c" (a: __m128, b: i64) -> __m128 {
+	return simd.replace(a, 0, cast(f32)b)
+}
 
-	// Convert the signed 64-bit integer `b` to a double-precision (64-bit) floating-point element,
-	// store the result in the lower element of `dst`, and copy the upper element
-	// from `a` to the upper element of `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvti64_sd)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvti64_sd :: #force_inline proc "c" (a: __m128d, b: i64) -> __m128d {
-		return simd.replace(a, 0, cast(f64)b)
-	}
+// Convert the signed 64-bit integer `b` to a double-precision (64-bit) floating-point element,
+// store the result in the lower element of `dst`, and copy the upper element
+// from `a` to the upper element of `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvti64_sd)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvti64_sd :: #force_inline proc "c" (a: __m128d, b: i64) -> __m128d {
+	return simd.replace(a, 0, cast(f64)b)
+}
 
-	// Convert the unsigned 64-bit integer `b` to a single-precision (32-bit) floating-point element,
-	// store the result in the lower element of `dst`, and copy the upper 3 packed elements
-	// from `a` to the upper elements of `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtu64_ss)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtu64_ss :: #force_inline proc "c" (a: __m128, b: u64) -> __m128 {
-		return simd.replace(a, 0, cast(f32)b)
-	}
+// Convert the unsigned 64-bit integer `b` to a single-precision (32-bit) floating-point element,
+// store the result in the lower element of `dst`, and copy the upper 3 packed elements
+// from `a` to the upper elements of `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtu64_ss)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtu64_ss :: #force_inline proc "c" (a: __m128, b: u64) -> __m128 {
+	return simd.replace(a, 0, cast(f32)b)
+}
 
-	// Convert the unsigned 64-bit integer `b` to a double-precision (64-bit) floating-point element,
-	// store the result in the lower element of `dst`, and copy the upper element
-	// from `a` to the upper element of `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtu64_sd)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtu64_sd :: #force_inline proc "c" (a: __m128d, b: u64) -> __m128d {
-		return simd.replace(a, 0, cast(f64)b)
-	}
+// Convert the unsigned 64-bit integer `b` to a double-precision (64-bit) floating-point element,
+// store the result in the lower element of `dst`, and copy the upper element
+// from `a` to the upper element of `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtu64_sd)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtu64_sd :: #force_inline proc "c" (a: __m128d, b: u64) -> __m128d {
+	return simd.replace(a, 0, cast(f64)b)
+}
 
-	// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer with truncation,
-	// and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvttsd_i64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvttsd_i64 :: #force_inline proc "c" (a: __m128d) -> i64 {
-		return llvm_vcvttsd2si64(a, _MM_FROUND_CUR_DIRECTION)
-	}
+// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer with truncation,
+// and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvttsd_i64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvttsd_i64 :: #force_inline proc "c" (a: __m128d) -> i64 {
+	return llvm_vcvttsd2si64(a, _MM_FROUND_CUR_DIRECTION)
+}
 
-	// Convert the lower double-precision (64-bit) floating-point element in `a` to an unsigned 64-bit integer with truncation,
-	// and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvttsd_u64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvttsd_u64 :: #force_inline proc "c" (a: __m128d) -> u64 {
-		return llvm_vcvttsd2usi64(a, _MM_FROUND_CUR_DIRECTION)
-	}
+// Convert the lower double-precision (64-bit) floating-point element in `a` to an unsigned 64-bit integer with truncation,
+// and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvttsd_u64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvttsd_u64 :: #force_inline proc "c" (a: __m128d) -> u64 {
+	return llvm_vcvttsd2usi64(a, _MM_FROUND_CUR_DIRECTION)
+}
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer with truncation,
-	// and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvttss_i64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvttss_i64 :: #force_inline proc "c" (a: __m128) -> i64 {
-		return llvm_vcvttss2si64(a, _MM_FROUND_CUR_DIRECTION)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer with truncation,
+// and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvttss_i64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvttss_i64 :: #force_inline proc "c" (a: __m128) -> i64 {
+	return llvm_vcvttss2si64(a, _MM_FROUND_CUR_DIRECTION)
+}
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to an unsigned 64-bit integer with truncation,
-	// and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvttss_u64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvttss_u64 :: #force_inline proc "c" (a: __m128) -> u64 {
-		return llvm_vcvttss2usi64(a, _MM_FROUND_CUR_DIRECTION)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to an unsigned 64-bit integer with truncation,
+// and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvttss_u64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvttss_u64 :: #force_inline proc "c" (a: __m128) -> u64 {
+	return llvm_vcvttss2usi64(a, _MM_FROUND_CUR_DIRECTION)
+}
 
-	// Convert the signed 64-bit integer `b` to a double-precision (64-bit) floating-point element,
-	// store the result in the lower element of `dst`, and copy the upper element
-	// from `a` to the upper element of `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundi64_sd)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundi64_sd :: #force_inline proc "c" (a: __m128d, b: i64, $ROUNDING: i32) -> __m128d {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtsi2sd64(a, b, ROUNDING)
-	}
+// Convert the signed 64-bit integer `b` to a double-precision (64-bit) floating-point element,
+// store the result in the lower element of `dst`, and copy the upper element
+// from `a` to the upper element of `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundi64_sd)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundi64_sd :: #force_inline proc "c" (a: __m128d, b: i64, $ROUNDING: i32) -> __m128d {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtsi2sd64(a, b, ROUNDING)
+}
 
-	// Convert the signed 64-bit integer `b` to a double-precision (64-bit) floating-point element,
-	// store the result in the lower element of `dst`, and copy the upper element
-	// from `a` to the upper element of `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundsi64_sd)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundsi64_sd :: #force_inline proc "c" (a: __m128d, b: i64, $ROUNDING: i32) -> __m128d {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtsi2sd64(a, b, ROUNDING)
-	}
+// Convert the signed 64-bit integer `b` to a double-precision (64-bit) floating-point element,
+// store the result in the lower element of `dst`, and copy the upper element
+// from `a` to the upper element of `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundsi64_sd)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundsi64_sd :: #force_inline proc "c" (a: __m128d, b: i64, $ROUNDING: i32) -> __m128d {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtsi2sd64(a, b, ROUNDING)
+}
 
-	// Convert the signed 64-bit integer `b` to a single-precision (32-bit) floating-point element,
-	// store the result in the lower element of `dst`, and copy the upper 3 packed elements
-	// from `a` to the upper elements of `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundi64_ss)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundi64_ss :: #force_inline proc "c" (a: __m128, b: i64, $ROUNDING: i32) -> __m128 {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtsi2ss64(a, b, ROUNDING)
-	}
+// Convert the signed 64-bit integer `b` to a single-precision (32-bit) floating-point element,
+// store the result in the lower element of `dst`, and copy the upper 3 packed elements
+// from `a` to the upper elements of `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundi64_ss)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundi64_ss :: #force_inline proc "c" (a: __m128, b: i64, $ROUNDING: i32) -> __m128 {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtsi2ss64(a, b, ROUNDING)
+}
 
-	// Convert the signed 64-bit integer `b` to a single-precision (32-bit) floating-point element,
-	// store the result in the lower element of `dst`, and copy the upper 3 packed elements
-	// from `a` to the upper elements of `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundsi64_ss)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundsi64_ss :: #force_inline proc "c" (a: __m128, b: i64, $ROUNDING: i32) -> __m128 {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtsi2ss64(a, b, ROUNDING)
-	}
+// Convert the signed 64-bit integer `b` to a single-precision (32-bit) floating-point element,
+// store the result in the lower element of `dst`, and copy the upper 3 packed elements
+// from `a` to the upper elements of `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundsi64_ss)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundsi64_ss :: #force_inline proc "c" (a: __m128, b: i64, $ROUNDING: i32) -> __m128 {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtsi2ss64(a, b, ROUNDING)
+}
 
-	// Convert the unsigned 64-bit integer `b` to a double-precision (64-bit) floating-point element,
-	// store the result in the lower element of `dst`, and copy the upper element
-	// from `a` to the upper element of `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundu64_sd)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundu64_sd :: #force_inline proc "c" (a: __m128d, b: u64, $ROUNDING: i32) -> __m128d {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtusi2sd64(a, b, ROUNDING)
-	}
+// Convert the unsigned 64-bit integer `b` to a double-precision (64-bit) floating-point element,
+// store the result in the lower element of `dst`, and copy the upper element
+// from `a` to the upper element of `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundu64_sd)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundu64_sd :: #force_inline proc "c" (a: __m128d, b: u64, $ROUNDING: i32) -> __m128d {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtusi2sd64(a, b, ROUNDING)
+}
 
-	// Convert the unsigned 64-bit integer `b` to a single-precision (32-bit) floating-point element,
-	// store the result in the lower element of `dst`, and copy the upper 3 packed elements
-	// from `a` to the upper elements of `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundu64_ss)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundu64_ss :: #force_inline proc "c" (a: __m128, b: u64, $ROUNDING: i32) -> __m128 {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtusi2ss64(a, b, ROUNDING)
-	}
+// Convert the unsigned 64-bit integer `b` to a single-precision (32-bit) floating-point element,
+// store the result in the lower element of `dst`, and copy the upper 3 packed elements
+// from `a` to the upper elements of `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundu64_ss)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundu64_ss :: #force_inline proc "c" (a: __m128, b: u64, $ROUNDING: i32) -> __m128 {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtusi2ss64(a, b, ROUNDING)
+}
 
-	// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer,
-	// and store the result in `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundsd_si64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundsd_si64 :: #force_inline proc "c" (a: __m128d, $ROUNDING: i32) -> i64 {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtsd2si64(a, ROUNDING)
-	}
+// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer,
+// and store the result in `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundsd_si64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundsd_si64 :: #force_inline proc "c" (a: __m128d, $ROUNDING: i32) -> i64 {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtsd2si64(a, ROUNDING)
+}
 
-	// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer,
-	// and store the result in `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundsd_i64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundsd_i64 :: #force_inline proc "c" (a: __m128d, $ROUNDING: i32) -> i64 {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtsd2si64(a, ROUNDING)
-	}
+// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer,
+// and store the result in `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundsd_i64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundsd_i64 :: #force_inline proc "c" (a: __m128d, $ROUNDING: i32) -> i64 {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtsd2si64(a, ROUNDING)
+}
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer,
-	// and store the result in `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundss_si64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundss_si64 :: #force_inline proc "c" (a: __m128, $ROUNDING: i32) -> i64 {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtss2si64(a, ROUNDING)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer,
+// and store the result in `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundss_si64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundss_si64 :: #force_inline proc "c" (a: __m128, $ROUNDING: i32) -> i64 {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtss2si64(a, ROUNDING)
+}
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer,
-	// and store the result in `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundss_i64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundss_i64 :: #force_inline proc "c" (a: __m128, $ROUNDING: i32) -> i64 {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtss2si64(a, ROUNDING)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer,
+// and store the result in `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundss_i64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundss_i64 :: #force_inline proc "c" (a: __m128, $ROUNDING: i32) -> i64 {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtss2si64(a, ROUNDING)
+}
 
-	// Convert the lower double-precision (64-bit) floating-point element in `a` to an unsigned 64-bit integer,
-	// and store the result in `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundsd_u64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundsd_u64 :: #force_inline proc "c" (a: __m128d, $ROUNDING: i32) -> u64 {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtsd2usi64(a, ROUNDING)
-	}
+// Convert the lower double-precision (64-bit) floating-point element in `a` to an unsigned 64-bit integer,
+// and store the result in `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundsd_u64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundsd_u64 :: #force_inline proc "c" (a: __m128d, $ROUNDING: i32) -> u64 {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtsd2usi64(a, ROUNDING)
+}
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to an unsigned 64-bit integer,
-	// and store the result in `dst`.
-	// Rounding is done according to the `rounding` parameter, which can be one of:
-	//
-	// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
-	// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
-	// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
-	// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
-	// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundss_u64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvt_roundss_u64 :: #force_inline proc "c" (a: __m128, $ROUNDING: i32) -> u64 {
-		#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
-		return llvm_vcvtss2usi64(a, ROUNDING)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to an unsigned 64-bit integer,
+// and store the result in `dst`.
+// Rounding is done according to the `rounding` parameter, which can be one of:
+//
+// * `_MM_FROUND_TO_NEAREST_INT` | `_MM_FROUND_NO_EXC` : round to nearest and suppress exceptions
+// * `_MM_FROUND_TO_NEG_INF`     | `_MM_FROUND_NO_EXC` : round down and suppress exceptions
+// * `_MM_FROUND_TO_POS_INF`     | `_MM_FROUND_NO_EXC` : round up and suppress exceptions
+// * `_MM_FROUND_TO_ZERO`        | `_MM_FROUND_NO_EXC` : truncate and suppress exceptions
+// * `_MM_FROUND_CUR_DIRECTION` : use `MXCSR.RC` - see `_MM_SET_ROUNDING_MODE`
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvt_roundss_u64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvt_roundss_u64 :: #force_inline proc "c" (a: __m128, $ROUNDING: i32) -> u64 {
+	#assert(ROUNDING == 4 || (8 <= ROUNDING && ROUNDING <= 11), "simd/x86: invalid ROUNDING value")
+	return llvm_vcvtss2usi64(a, ROUNDING)
+}
 
-	// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer with truncation,
-	// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundsd_si64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtt_roundsd_si64 :: #force_inline proc "c" (a: __m128d, $SAE: i32) -> i64 {
-		#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
-		return llvm_vcvttsd2si64(a, SAE)
-	}
+// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer with truncation,
+// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundsd_si64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtt_roundsd_si64 :: #force_inline proc "c" (a: __m128d, $SAE: i32) -> i64 {
+	#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
+	return llvm_vcvttsd2si64(a, SAE)
+}
 
-	// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer with truncation,
-	// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundsd_i64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtt_roundsd_i64 :: #force_inline proc "c" (a: __m128d, $SAE: i32) -> i64 {
-		#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
-		return llvm_vcvttsd2si64(a, SAE)
-	}
+// Convert the lower double-precision (64-bit) floating-point element in `a` to a 64-bit integer with truncation,
+// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundsd_i64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtt_roundsd_i64 :: #force_inline proc "c" (a: __m128d, $SAE: i32) -> i64 {
+	#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
+	return llvm_vcvttsd2si64(a, SAE)
+}
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer with truncation,
-	// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundss_i64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtt_roundss_i64 :: #force_inline proc "c" (a: __m128, $SAE: i32) -> i64 {
-		#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
-		return llvm_vcvttss2si64(a, SAE)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer with truncation,
+// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundss_i64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtt_roundss_i64 :: #force_inline proc "c" (a: __m128, $SAE: i32) -> i64 {
+	#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
+	return llvm_vcvttss2si64(a, SAE)
+}
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer with truncation,
-	// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundss_si64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtt_roundss_si64 :: #force_inline proc "c" (a: __m128, $SAE: i32) -> i64 {
-		#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
-		return llvm_vcvttss2si64(a, SAE)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to a 64-bit integer with truncation,
+// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundss_si64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtt_roundss_si64 :: #force_inline proc "c" (a: __m128, $SAE: i32) -> i64 {
+	#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
+	return llvm_vcvttss2si64(a, SAE)
+}
 
-	// Convert the lower double-precision (64-bit) floating-point element in `a` to an unsigned 64-bit integer with truncation,
-	// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundsd_u64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtt_roundsd_u64 :: #force_inline proc "c" (a: __m128d, $SAE: i32) -> u64 {
-		#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
-		return llvm_vcvttsd2usi64(a, SAE)
-	}
+// Convert the lower double-precision (64-bit) floating-point element in `a` to an unsigned 64-bit integer with truncation,
+// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundsd_u64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtt_roundsd_u64 :: #force_inline proc "c" (a: __m128d, $SAE: i32) -> u64 {
+	#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
+	return llvm_vcvttsd2usi64(a, SAE)
+}
 
-	// Convert the lower single-precision (32-bit) floating-point element in `a` to an unsigned 64-bit integer with truncation,
-	// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundss_u64)
-	@(require_results, enable_target_feature="avx512f")
-	_mm_cvtt_roundss_u64 :: #force_inline proc "c" (a: __m128, $SAE: i32) -> u64 {
-		#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
-		return llvm_vcvttss2usi64(a, SAE)
-	}
+// Convert the lower single-precision (32-bit) floating-point element in `a` to an unsigned 64-bit integer with truncation,
+// and store the result in `dst`. Exceptions can be suppressed by passing `_MM_FROUND_NO_EXC` in the `sae` parameter.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_cvtt_roundss_u64)
+@(require_results, enable_target_feature="avx512f")
+_mm_cvtt_roundss_u64 :: #force_inline proc "c" (a: __m128, $SAE: i32) -> u64 {
+	#assert(SAE == 4 || SAE == 8, "simd/x86: invalid SAE value")
+	return llvm_vcvttss2usi64(a, SAE)
 }
 
 _MM_CMPINT_EQ    : _MM_CMPINT_ENUM : 0x00
@@ -8274,22 +8272,20 @@ foreign _ {
 	@(link_name="llvm.x86.avx512.mask.expand.load.pd.512")    llvm_expandloadpd_512    :: proc(mem_addr: ^f64, a: simd.f64x8, mask: u8) -> simd.f64x8 ---
 }
 
-when ODIN_ARCH == .amd64 {
-	@(private="file", default_calling_convention="none")
-	foreign _ {
-		@(link_name="llvm.x86.sse.cvtss2si64")      llvm_cvtss2si64    :: proc(a: simd.f32x4) -> i64 ---
-		@(link_name="llvm.x86.sse2.cvtsd2si64")     llvm_cvtsd2si64    :: proc(a: simd.f64x2) -> i64 ---
-		@(link_name="llvm.x86.avx512.vcvtss2si64")  llvm_vcvtss2si64   :: proc(a: simd.f32x4, rounding: i32) -> i64 ---
-		@(link_name="llvm.x86.avx512.vcvtss2usi64") llvm_vcvtss2usi64  :: proc(a: simd.f32x4, rounding: i32) -> u64 ---
-		@(link_name="llvm.x86.avx512.vcvtsd2si64")  llvm_vcvtsd2si64   :: proc(a: simd.f64x2, rounding: i32) -> i64 ---
-		@(link_name="llvm.x86.avx512.vcvtsd2usi64") llvm_vcvtsd2usi64  :: proc(a: simd.f64x2, rounding: i32) -> u64 ---
-		@(link_name="llvm.x86.avx512.cvtsi2ss64")   llvm_vcvtsi2ss64   :: proc(a: simd.f32x4, b: i64, rounding: i32) -> simd.f32x4 ---
-		@(link_name="llvm.x86.avx512.cvtsi2sd64")   llvm_vcvtsi2sd64   :: proc(a: simd.f64x2, b: i64, rounding: i32) -> simd.f64x2 ---
-		@(link_name="llvm.x86.avx512.cvtusi642ss")  llvm_vcvtusi2ss64  :: proc(a: simd.f32x4, b: u64, rounding: i32) -> simd.f32x4 ---
-		@(link_name="llvm.x86.avx512.cvtusi642sd")  llvm_vcvtusi2sd64  :: proc(a: simd.f64x2, b: u64, rounding: i32) -> simd.f64x2 ---
-		@(link_name="llvm.x86.avx512.cvttss2si64")  llvm_vcvttss2si64  :: proc(a: simd.f32x4, sae: i32) -> i64 ---
-		@(link_name="llvm.x86.avx512.cvttss2usi64") llvm_vcvttss2usi64 :: proc(a: simd.f32x4, sae: i32) -> u64 ---
-		@(link_name="llvm.x86.avx512.cvttsd2si64")  llvm_vcvttsd2si64  :: proc(a: simd.f64x2, sae: i32) -> i64 ---
-		@(link_name="llvm.x86.avx512.cvttsd2usi64") llvm_vcvttsd2usi64 :: proc(a: simd.f64x2, sae: i32) -> u64 ---
-	}
+@(private="file", default_calling_convention="none")
+foreign _ {
+	@(link_name="llvm.x86.sse.cvtss2si64")      llvm_cvtss2si64    :: proc(a: simd.f32x4) -> i64 ---
+	@(link_name="llvm.x86.sse2.cvtsd2si64")     llvm_cvtsd2si64    :: proc(a: simd.f64x2) -> i64 ---
+	@(link_name="llvm.x86.avx512.vcvtss2si64")  llvm_vcvtss2si64   :: proc(a: simd.f32x4, rounding: i32) -> i64 ---
+	@(link_name="llvm.x86.avx512.vcvtss2usi64") llvm_vcvtss2usi64  :: proc(a: simd.f32x4, rounding: i32) -> u64 ---
+	@(link_name="llvm.x86.avx512.vcvtsd2si64")  llvm_vcvtsd2si64   :: proc(a: simd.f64x2, rounding: i32) -> i64 ---
+	@(link_name="llvm.x86.avx512.vcvtsd2usi64") llvm_vcvtsd2usi64  :: proc(a: simd.f64x2, rounding: i32) -> u64 ---
+	@(link_name="llvm.x86.avx512.cvtsi2ss64")   llvm_vcvtsi2ss64   :: proc(a: simd.f32x4, b: i64, rounding: i32) -> simd.f32x4 ---
+	@(link_name="llvm.x86.avx512.cvtsi2sd64")   llvm_vcvtsi2sd64   :: proc(a: simd.f64x2, b: i64, rounding: i32) -> simd.f64x2 ---
+	@(link_name="llvm.x86.avx512.cvtusi642ss")  llvm_vcvtusi2ss64  :: proc(a: simd.f32x4, b: u64, rounding: i32) -> simd.f32x4 ---
+	@(link_name="llvm.x86.avx512.cvtusi642sd")  llvm_vcvtusi2sd64  :: proc(a: simd.f64x2, b: u64, rounding: i32) -> simd.f64x2 ---
+	@(link_name="llvm.x86.avx512.cvttss2si64")  llvm_vcvttss2si64  :: proc(a: simd.f32x4, sae: i32) -> i64 ---
+	@(link_name="llvm.x86.avx512.cvttss2usi64") llvm_vcvttss2usi64 :: proc(a: simd.f32x4, sae: i32) -> u64 ---
+	@(link_name="llvm.x86.avx512.cvttsd2si64")  llvm_vcvttsd2si64  :: proc(a: simd.f64x2, sae: i32) -> i64 ---
+	@(link_name="llvm.x86.avx512.cvttsd2usi64") llvm_vcvttsd2usi64 :: proc(a: simd.f64x2, sae: i32) -> u64 ---
 }

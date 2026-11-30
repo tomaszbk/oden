@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -259,17 +258,10 @@ _S_IFSOCK :: 0o140000
 
 _S_IFMT   :: 0o170000
 
-when ODIN_OS == .NetBSD {
-	@(private) LSTAT  :: "__stat50"
-	@(private) LFSTAT :: "__fstat50"
-	@(private) LLSTAT :: "__lstat50"
-	@(private) LMKNOD :: "__mknod50"
-} else {
-	@(private) LSTAT  :: "stat"  + INODE_SUFFIX
-	@(private) LFSTAT :: "fstat" + INODE_SUFFIX
-	@(private) LLSTAT :: "lstat" + INODE_SUFFIX
-	@(private) LMKNOD :: "mknod"
-}
+@(private) LSTAT  :: "stat"  + INODE_SUFFIX
+@(private) LFSTAT :: "fstat" + INODE_SUFFIX
+@(private) LLSTAT :: "lstat" + INODE_SUFFIX
+@(private) LMKNOD :: "mknod"
 
 when ODIN_OS == .Darwin {
 
@@ -304,182 +296,32 @@ when ODIN_OS == .Darwin {
 	UTIME_NOW  :: -1
 	UTIME_OMIT :: -2
 
-} else when ODIN_OS == .FreeBSD {
-
-	dev_t      :: distinct c.uint64_t
-	nlink_t    :: distinct c.uint64_t
-	_mode_t    :: distinct c.uint16_t
-	blkcnt_t   :: distinct c.int64_t
-	blksize_t  :: distinct c.int32_t
-	ino_t      :: distinct c.uint64_t
-
-	when ODIN_ARCH == .i386 {
-		stat_t :: struct {
-			st_dev:           dev_t,        /* [PSX] ID of device containing file */
-			st_ino:           ino_t,        /* [PSX] file serial number */
-			st_nlink:         nlink_t,      /* [PSX] number of hard links */
-			st_mode:          mode_t,       /* [PSX] mode of file */
-			st_padding0:      c.int16_t,
-			st_uid:           uid_t,        /* [PSX] user ID of the file */
-			st_gid:           gid_t,        /* [PSX] group ID of the file */
-			st_padding1:      c.int32_t,
-			st_rdev:          dev_t,        /* [PSX] device ID */
-			st_atim_ext:      c.int32_t,
-			st_atim:          timespec,     /* [PSX] time of last access */
-			st_mtim_ext:      c.int32_t,
-			st_mtim:          timespec,     /* [PSX] time of last data modification */
-			st_ctim_ext:      c.int32_t,
-			st_ctim:          timespec,     /* [PSX] time of last status change */
-			st_birthtimespec: timespec,     /* time of file creation(birth) */
-			st_size:          off_t,        /* [PSX] file size, in bytes */
-			st_blocks:        blkcnt_t,     /* [PSX] blocks allocated for file */
-			st_blksize:       blksize_t,    /* [PSX] optimal blocksize for I/O */
-			st_flags:         c.uint32_t,   /* user defined flags for file */
-			st_gen:           c.uint64_t,
-			st_spare:         [10]c.uint64_t,
-		}
-	} else {
-		stat_t :: struct {
-			st_dev:           dev_t,        /* [PSX] ID of device containing file */
-			st_ino:           ino_t,        /* [PSX] file serial number */
-			st_nlink:         nlink_t,      /* [PSX] number of hard links */
-			st_mode:          mode_t,       /* [PSX] mode of file */
-			st_padding0:      c.int16_t,
-			st_uid:           uid_t,        /* [PSX] user ID of the file */
-			st_gid:           gid_t,        /* [PSX] group ID of the file */
-			st_padding1:      c.int32_t,
-			st_rdev:          dev_t,        /* [PSX] device ID */
-			st_atim:          timespec,     /* [PSX] time of last access */
-			st_mtim:          timespec,     /* [PSX] time of last data modification */
-			st_ctim:          timespec,     /* [PSX] time of last status change */
-			st_birthtimespec: timespec,     /* time of file creation(birth) */
-			st_size:          off_t,        /* [PSX] file size, in bytes */
-			st_blocks:        blkcnt_t,     /* [PSX] blocks allocated for file */
-			st_blksize:       blksize_t,    /* [PSX] optimal blocksize for I/O */
-			st_flags:         c.uint32_t,   /* user defined flags for file */
-			st_gen:           c.uint64_t,
-			st_spare:         [10]c.uint64_t,
-		}
-	}
-
-	UTIME_NOW  :: -1
-	UTIME_OMIT :: -2
-
-} else when ODIN_OS == .NetBSD {
-
-	dev_t      :: distinct c.uint64_t
-	nlink_t    :: distinct c.uint32_t
-	_mode_t    :: distinct c.uint32_t
-	blkcnt_t   :: distinct c.int64_t
-	blksize_t  :: distinct c.int32_t
-	ino_t      :: distinct c.uint64_t
-
-	stat_t :: struct {
-		st_dev:           dev_t,        /* [PSX] ID of device containing file */
-		st_mode:          mode_t,       /* [PSX] mode of file */
-		st_ino:           ino_t,        /* [PSX] file serial number */
-		st_nlink:         nlink_t,      /* [PSX] number of hard links */
-		st_uid:           uid_t,        /* [PSX] user ID of the file */
-		st_gid:           gid_t,        /* [PSX] group ID of the file */
-		st_rdev:          dev_t,        /* [PSX] device ID */
-		st_atim:          timespec,     /* [PSX] time of last access */
-		st_mtim:          timespec,     /* [PSX] time of last data modification */
-		st_ctim:          timespec,     /* [PSX] time of last status change */
-		st_birthtimespec: timespec,     /* time of file creation(birth) */
-		st_size:          off_t,        /* [PSX] file size, in bytes */
-		st_blocks:        blkcnt_t,     /* [PSX] blocks allocated for file */
-		st_blksize:       blksize_t,    /* [PSX] optimal blocksize for I/O */
-		st_flags:         c.uint32_t,   /* user defined flags for file */
-		st_gen:           c.uint64_t,
-		st_spare:         [2]c.uint32_t,
-	}
-
-	UTIME_NOW  :: (1 << 30) - 1
-	UTIME_OMIT :: (1 << 30) - 2
-
-} else when ODIN_OS == .OpenBSD {
-
-	dev_t      :: distinct c.int32_t
-	nlink_t    :: distinct c.uint32_t
-	_mode_t    :: distinct c.uint32_t
-	blkcnt_t   :: distinct c.int64_t
-	blksize_t  :: distinct c.int32_t
-	ino_t      :: distinct c.uint64_t
-
-	stat_t :: struct {
-		st_mode:          mode_t,       /* [PSX] mode of file */
-		st_dev:           dev_t,        /* [PSX] ID of device containing file */
-		st_ino:           ino_t,        /* [PSX] file serial number */
-		st_nlink:         nlink_t,      /* [PSX] number of hard links */
-		st_uid:           uid_t,        /* [PSX] user ID of the file */
-		st_gid:           gid_t,        /* [PSX] group ID of the file */
-		st_rdev:          dev_t,        /* [PSX] device ID */
-		st_atim:          timespec,     /* [PSX] time of last access */
-		st_mtim:          timespec,     /* [PSX] time of last data modification */
-		st_ctim:          timespec,     /* [PSX] time of last status change */
-		st_size:          off_t,        /* [PSX] file size, in bytes */
-		st_blocks:        blkcnt_t,     /* [PSX] blocks allocated for file */
-		st_blksize:       blksize_t,    /* [PSX] optimal blocksize for I/O */
-		st_flags:         c.uint32_t,   /* user defined flags for file */
-		st_gen:           c.int32_t,
-		st_birthtimespec: timespec,
-	}
-
-	UTIME_NOW  :: -2
-	UTIME_OMIT :: -1
-
-} else when ODIN_OS == .Linux {
+} else {
 
 	dev_t     :: distinct u64
-	_mode_t   :: distinct c.uint 
+	_mode_t   :: distinct c.uint
 	blkcnt_t  :: distinct i64
 
-	when ODIN_ARCH == .arm64 || ODIN_ARCH == .riscv64 {
-		nlink_t   :: distinct c.uint
-		blksize_t :: distinct c.int
-	} else {
-		nlink_t   :: distinct c.size_t
-		blksize_t :: distinct c.long
-	}
+	nlink_t   :: distinct c.size_t
+	blksize_t :: distinct c.long
 
 	ino_t :: distinct u64
 
-	when ODIN_ARCH == .amd64 {
-		stat_t :: struct {
-			st_dev:           dev_t,        /* [PSX] ID of device containing file */
-			st_ino:           ino_t,        /* [PSX] file serial number */
-			st_nlink:         nlink_t,      /* [PSX] number of hard links */
-			st_mode:          mode_t,       /* [PSX] mode of file */
-			st_uid:           uid_t,        /* [PSX] user ID of the file */
-			st_gid:           gid_t,        /* [PSX] group ID of the file */
-			_pad0:            c.uint,
-			st_rdev:          dev_t,        /* [PSX] device ID */
-			st_size:          off_t,        /* [PSX] file size, in bytes */
-			st_blksize:       blksize_t,    /* [PSX] optimal blocksize for I/O */
-			st_blocks:        blkcnt_t,     /* [PSX] blocks allocated for file */
-			st_atim:          timespec,     /* [PSX] time of last access */
-			st_mtim:          timespec,     /* [PSX] time of last data modification */
-			st_ctim:          timespec,     /* [PSX] time of last status change */
-			__unused:         [3]c.long,
-		}
-	} else {
-		stat_t :: struct {
-			st_dev:           dev_t,        /* [PSX] ID of device containing file */
-			st_ino:           ino_t,        /* [PSX] file serial number */
-			st_mode:          mode_t,       /* [PSX] mode of file */
-			st_nlink:         nlink_t,      /* [PSX] number of hard links */
-			st_uid:           uid_t,        /* [PSX] user ID of the file */
-			st_gid:           gid_t,        /* [PSX] group ID of the file */
-			st_rdev:          dev_t,        /* [PSX] device ID */
-			__pad:            c.ulonglong,
-			st_size:          off_t,        /* [PSX] file size, in bytes */
-			st_blksize:       blksize_t,    /* [PSX] optimal blocksize for I/O */
-			__pad2:           c.int,
-			st_blocks:        blkcnt_t,     /* [PSX] blocks allocated for file */
-			st_atim:          timespec,     /* [PSX] time of last access */
-			st_mtim:          timespec,     /* [PSX] time of last data modification */
-			st_ctim:          timespec,     /* [PSX] time of last status change */
-			__unused:         [2]c.uint,
-		}
+	stat_t :: struct {
+		st_dev:           dev_t,        /* [PSX] ID of device containing file */
+		st_ino:           ino_t,        /* [PSX] file serial number */
+		st_nlink:         nlink_t,      /* [PSX] number of hard links */
+		st_mode:          mode_t,       /* [PSX] mode of file */
+		st_uid:           uid_t,        /* [PSX] user ID of the file */
+		st_gid:           gid_t,        /* [PSX] group ID of the file */
+		_pad0:            c.uint,
+		st_rdev:          dev_t,        /* [PSX] device ID */
+		st_size:          off_t,        /* [PSX] file size, in bytes */
+		st_blksize:       blksize_t,    /* [PSX] optimal blocksize for I/O */
+		st_blocks:        blkcnt_t,     /* [PSX] blocks allocated for file */
+		st_atim:          timespec,     /* [PSX] time of last access */
+		st_mtim:          timespec,     /* [PSX] time of last data modification */
+		st_ctim:          timespec,     /* [PSX] time of last status change */
+		__unused:         [3]c.long,
 	}
 }

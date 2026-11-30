@@ -13,11 +13,7 @@ test_sdl_net :: proc(t: ^testing.T) {
 	linked := NET.Version()
 	major, minor, micro := SDL.VERSIONNUM_MAJOR(linked), SDL.VERSIONNUM_MINOR(linked), SDL.VERSIONNUM_MICRO(linked)
 	log.infof("VERSION SDL3_net %v.%v.%v", major, minor, micro)
-	when ODIN_OS == .Windows {
-		dll      := [3]int{int(major), int(minor), int(micro)}
-		bindings := [3]int{NET.MAJOR_VERSION, NET.MINOR_VERSION, NET.MICRO_VERSION}
-		testing.expectf(t, dll == bindings, "the SDL3_net DLL is %v but the bindings are for %v", dll, bindings)
-	}
+
 
 	if !testing.expect(t, NET.Init(), "SDL3_net failed to initialize") { return }
 	defer NET.Quit()

@@ -1,4 +1,4 @@
-#+build darwin, freebsd, openbsd, netbsd
+#+build darwin
 #+private file
 package nbio
 
@@ -920,54 +920,49 @@ sendfile_exec :: proc(op: ^Operation) -> (result: Op_Result) {
 		return .Done
 	}
 
-	when ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD {
-		// Doesn't have `sendfile`, emulate it with `mmap` + normal `send`.
-		return sendfile_exec_emulated(op)
-	} else {
-		return sendfile_exec_native(op)
+	return sendfile_exec_native(op)
 
-		@(require_results)
-		sendfile_exec_native :: proc(op: ^Operation) -> Op_Result {
-			nbytes := op.sendfile.nbytes
-			assert(nbytes != 0)
-			if nbytes == SEND_ENTIRE_FILE {
-				nbytes = 0 // special value for entire file.
+	@(require_results)
+	sendfile_exec_native :: proc(op: ^Operation) -> Op_Result {
+		nbytes := op.sendfile.nbytes
+		assert(nbytes != 0)
+		if nbytes == SEND_ENTIRE_FILE {
+			nbytes = 0 // special value for entire file.
 
-				// If we want progress updates we need nbytes to be the actual size, or the user
-				// won't be able to check `sent < nbytes` to know if it's the final callback.
-				if op.sendfile.progress_updates {
-					stat: posix.stat_t
-					if posix.fstat(op.sendfile.file, &stat) != .OK {
-						op.sendfile.err = FS_Error(posix.errno())
-						return .Done
-					}
-					op.sendfile.nbytes = int(stat.st_size - posix.off_t(op.sendfile.offset))
+			// If we want progress updates we need nbytes to be the actual size, or the user
+			// won't be able to check `sent < nbytes` to know if it's the final callback.
+			if op.sendfile.progress_updates {
+				stat: posix.stat_t
+				if posix.fstat(op.sendfile.file, &stat) != .OK {
+					op.sendfile.err = FS_Error(posix.errno())
+					return .Done
 				}
-			} else {
-				nbytes -= op.sendfile.sent
+				op.sendfile.nbytes = int(stat.st_size - posix.off_t(op.sendfile.offset))
+			}
+		} else {
+			nbytes -= op.sendfile.sent
+		}
+
+		n, ok := posix_sendfile(op.sendfile.file, op.sendfile.socket, op.sendfile.offset + op.sendfile.sent, nbytes)
+
+		assert(n >= 0)
+		op.sendfile.sent += n
+
+		if !ok {
+			op.sendfile.err = posix_tcp_send_error()
+			if op.sendfile.err == .Would_Block {
+				op.sendfile.err = nil
+				if op.sendfile.progress_updates { op.cb(op) }
+				add_pending(op, .Write, uintptr(op.sendfile.socket))
+				link_timeout(op, op.sendfile.expires)
+				return .Pending
 			}
 
-			n, ok := posix_sendfile(op.sendfile.file, op.sendfile.socket, op.sendfile.offset + op.sendfile.sent, nbytes)
-
-			assert(n >= 0)
-			op.sendfile.sent += n
-
-			if !ok {
-				op.sendfile.err = posix_tcp_send_error()
-				if op.sendfile.err == .Would_Block {
-					op.sendfile.err = nil
-					if op.sendfile.progress_updates { op.cb(op) }
-					add_pending(op, .Write, uintptr(op.sendfile.socket))
-					link_timeout(op, op.sendfile.expires)
-					return .Pending
-				}
-
-				return .Done
-			}
-
-			assert(op.sendfile.nbytes == SEND_ENTIRE_FILE || op.sendfile.sent == op.sendfile.nbytes)
 			return .Done
 		}
+
+		assert(op.sendfile.nbytes == SEND_ENTIRE_FILE || op.sendfile.sent == op.sendfile.nbytes)
+		return .Done
 	}
 
 	@(require_results)

@@ -91,35 +91,31 @@ foreign lib {
 	@(objc_type=Date, objc_selector="now", objc_name="now", objc_is_class_method=true)
 	Date_now :: proc() -> ^Date ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Date, objc_selector="dateWithNaturalLanguageString:locale:", objc_name="dateWithNaturalLanguageString_locale", objc_is_class_method=true)
-		Date_dateWithNaturalLanguageString_locale :: proc(string: ^String, locale: id) -> id ---
+	@(objc_type=Date, objc_selector="dateWithNaturalLanguageString:locale:", objc_name="dateWithNaturalLanguageString_locale", objc_is_class_method=true)
+	Date_dateWithNaturalLanguageString_locale :: proc(string: ^String, locale: id) -> id ---
 
-		@(objc_type=Date, objc_selector="dateWithNaturalLanguageString:", objc_name="dateWithNaturalLanguageString_", objc_is_class_method=true)
-		Date_dateWithNaturalLanguageString_ :: proc(string: ^String) -> id ---
+	@(objc_type=Date, objc_selector="dateWithNaturalLanguageString:", objc_name="dateWithNaturalLanguageString_", objc_is_class_method=true)
+	Date_dateWithNaturalLanguageString_ :: proc(string: ^String) -> id ---
 
-		@(objc_type=Date, objc_selector="dateWithString:", objc_name="dateWithString", objc_is_class_method=true)
-		Date_dateWithString :: proc(aString: ^String) -> id ---
+	@(objc_type=Date, objc_selector="dateWithString:", objc_name="dateWithString", objc_is_class_method=true)
+	Date_dateWithString :: proc(aString: ^String) -> id ---
 
-		@(objc_type=Date, objc_selector="dateWithCalendarFormat:timeZone:", objc_name="dateWithCalendarFormat")
-		Date_dateWithCalendarFormat :: proc(self: ^Date, format: ^String, aTimeZone: ^TimeZone) -> ^CalendarDate ---
+	@(objc_type=Date, objc_selector="dateWithCalendarFormat:timeZone:", objc_name="dateWithCalendarFormat")
+	Date_dateWithCalendarFormat :: proc(self: ^Date, format: ^String, aTimeZone: ^TimeZone) -> ^CalendarDate ---
 
-		@(objc_type=Date, objc_selector="descriptionWithCalendarFormat:timeZone:locale:", objc_name="descriptionWithCalendarFormat")
-		Date_descriptionWithCalendarFormat :: proc(self: ^Date, format: ^String, aTimeZone: ^TimeZone, locale: id) -> ^String ---
+	@(objc_type=Date, objc_selector="descriptionWithCalendarFormat:timeZone:locale:", objc_name="descriptionWithCalendarFormat")
+	Date_descriptionWithCalendarFormat :: proc(self: ^Date, format: ^String, aTimeZone: ^TimeZone, locale: id) -> ^String ---
 
-		@(objc_type=Date, objc_selector="initWithString:", objc_name="initWithString")
-		Date_initWithString :: proc(self: ^Date, description: ^String) -> id ---
-	}
+	@(objc_type=Date, objc_selector="initWithString:", objc_name="initWithString")
+	Date_initWithString :: proc(self: ^Date, description: ^String) -> id ---
 }
 
 
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	@(objc_type=Date, objc_name="dateWithNaturalLanguageString", objc_is_class_method=true)
-	Date_dateWithNaturalLanguageString :: proc {
-		Date_dateWithNaturalLanguageString_locale,
-		Date_dateWithNaturalLanguageString_,
-	}
+@(objc_type=Date, objc_name="dateWithNaturalLanguageString", objc_is_class_method=true)
+Date_dateWithNaturalLanguageString :: proc {
+	Date_dateWithNaturalLanguageString_locale,
+	Date_dateWithNaturalLanguageString_,
 }
 
 
@@ -590,13 +586,11 @@ foreign lib {
 	@(objc_type=DateFormatter, objc_selector="setDoesRelativeDateFormatting:", objc_name="setDoesRelativeDateFormatting")
 	DateFormatter_setDoesRelativeDateFormatting :: proc(self: ^DateFormatter, doesRelativeDateFormatting: bool) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=DateFormatter, objc_selector="initWithDateFormat:allowNaturalLanguage:", objc_name="initWithDateFormat")
-		DateFormatter_initWithDateFormat :: proc(self: ^DateFormatter, format: ^String, flag: bool) -> id ---
+	@(objc_type=DateFormatter, objc_selector="initWithDateFormat:allowNaturalLanguage:", objc_name="initWithDateFormat")
+	DateFormatter_initWithDateFormat :: proc(self: ^DateFormatter, format: ^String, flag: bool) -> id ---
 
-		@(objc_type=DateFormatter, objc_selector="allowsNaturalLanguage", objc_name="allowsNaturalLanguage")
-		DateFormatter_allowsNaturalLanguage :: proc(self: ^DateFormatter) -> bool ---
-	}
+	@(objc_type=DateFormatter, objc_selector="allowsNaturalLanguage", objc_name="allowsNaturalLanguage")
+	DateFormatter_allowsNaturalLanguage :: proc(self: ^DateFormatter) -> bool ---
 }
 
 

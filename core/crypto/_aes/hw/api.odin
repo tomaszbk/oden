@@ -15,14 +15,12 @@ is_supported :: proc "contextless" () -> bool {
 			.aes,
 		}
 		return info.cpu_features() >= req_features
-	} else when ODIN_ARCH == .arm64 || ODIN_ARCH == .arm32 {
+	} else {
 		req_features :: info.CPU_Features{
 			.asimd,
 			.aes,
 		}
 		return info.cpu_features() >= req_features
-	} else {
-		return false
 	}
 }
 
@@ -38,12 +36,10 @@ is_ghash_supported :: proc "contextless" () -> bool {
 		return info.cpu_features() >= info.CPU_Features{
 			.pclmulqdq,
 		}
-	} else when ODIN_ARCH == .arm64 {
+	} else {
 		return info.cpu_features() >= info.CPU_Features{
 			.pmull,
 		}
-	} else {
-		return false
 	}
 }
 

@@ -14,11 +14,7 @@ test_sdl_mixer :: proc(t: ^testing.T) {
 	linked := MIX.Version()
 	major, minor, micro := SDL.VERSIONNUM_MAJOR(linked), SDL.VERSIONNUM_MINOR(linked), SDL.VERSIONNUM_MICRO(linked)
 	log.infof("VERSION SDL3_mixer %v.%v.%v", major, minor, micro)
-	when ODIN_OS == .Windows {
-		got      := [3]int{int(major), int(minor), int(micro)}
-		bindings := [3]int{MIX.MAJOR_VERSION, MIX.MINOR_VERSION, MIX.MICRO_VERSION}
-		testing.expectf(t, got == bindings, "the SDL3_mixer DLL is %v but the bindings are for %v", got, bindings)
-	}
+
 
 	if !testing.expect(t, bool(MIX.Init()), "SDL3_mixer failed to initialize, its DLLs are missing or the wrong version") { return }
 	defer MIX.Quit()
@@ -34,10 +30,6 @@ test_sdl_mixer :: proc(t: ^testing.T) {
 	for name in ([?]string{"WAV", "STBVORBIS", "DRFLAC", "DRMP3", "OPUS", "WAVPACK", "GME", "XMP"}) {
 		found := false
 		for d in decoders { if d == name { found = true } }
-		when ODIN_OS == .Windows {
-			testing.expectf(t, found, "SDL3_mixer has no %v decoder, its DLLs are missing or the wrong version", name)
-		} else {
-			if !found { log.infof("SDL3_mixer has no %v decoder", name) }
-		}
+		if !found { log.infof("SDL3_mixer has no %v decoder", name) }
 	}
 }

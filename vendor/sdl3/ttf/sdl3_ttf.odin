@@ -6,13 +6,7 @@ import SDL "vendor:sdl3"
 
 SDL3_TTF_WASM_LIB :: #config(SDL3_TTF_WASM_LIB, "env.o")
 
-when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
-	foreign import lib { SDL3_TTF_WASM_LIB }
-} else when ODIN_OS == .Windows {
-	foreign import lib "SDL3_ttf.lib"
-} else {
-	foreign import lib "system:SDL3_ttf"
-}
+foreign import lib "system:SDL3_ttf"
 
 
 PROP_FONT_CREATE_FILENAME_STRING            :: "SDL_ttf.font.create.filename"

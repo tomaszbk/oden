@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -55,19 +54,12 @@ ITimer :: enum c.int {
 	PROF    = ITIMER_PROF,
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LGETITIMER    :: "__getitimer50"
-	@(private) LSETITIMER    :: "__setitimer50"
-	@(private) LGETTIMEOFDAY :: "__gettimeofday50"
-	@(private) LUTIMES       :: "__utimes50"
-} else {
-	@(private) LGETITIMER    :: "getitimer"
-	@(private) LSETITIMER    :: "setitimer"
-	@(private) LGETTIMEOFDAY :: "gettimeofday"
-	@(private) LUTIMES       :: "utimes"
-}
+@(private) LGETITIMER    :: "getitimer"
+@(private) LSETITIMER    :: "setitimer"
+@(private) LGETTIMEOFDAY :: "gettimeofday"
+@(private) LUTIMES       :: "utimes"
 
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD || ODIN_OS == .Linux {
+when ODIN_OS == .Darwin || ODIN_OS == .Linux {
 
 	itimerval :: struct {
 		it_interval: timeval, /* [PSX] timer interval */

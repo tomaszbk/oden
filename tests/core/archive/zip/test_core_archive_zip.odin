@@ -17,7 +17,7 @@ import "core:time/datetime"
 import "core:time/timezone"
 
 TEST_SUITE_PATH_ZIP :: ODIN_ROOT + "tests/core/assets/ZIP/"
-SLIM_TESTS          :: #config(ODIN_TEST_SLIM, ODIN_ARCH == .riscv64)
+SLIM_TESTS          :: #config(ODIN_TEST_SLIM, false)
 
 LICENSE_CRC :: 0xb047bfa7
 SMALL_CRC   :: 0x917123cb

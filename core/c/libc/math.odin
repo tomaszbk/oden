@@ -4,9 +4,7 @@ package libc
 
 import "base:intrinsics"
 
-when ODIN_OS == .Windows {
-	foreign import libc "system:libucrt.lib"
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	foreign import libc "system:System"
 } else {
 	foreign import libc "system:c"
@@ -169,13 +167,8 @@ MATH_ERREXCEPT   :: 2
 
 math_errhandling :: 2 // Windows, Linux, macOS all use this mode.
 
-when ODIN_PLATFORM_SUBTARGET == .Android {
-	FP_ILOGBNAN  :: int((~uint(0)) >> 1)
-	FP_ILOGB0    :: -FP_ILOGBNAN
-} else {
-	FP_ILOGBNAN  :: -1 - int((~uint(0)) >> 1)
-	FP_ILOGB0    :: FP_ILOGBNAN
-}
+FP_ILOGBNAN  :: -1 - int((~uint(0)) >> 1)
+FP_ILOGB0    :: FP_ILOGBNAN
 
 // Number classification constants. These do not have to match libc since we
 // implement our own classification functions as libc requires they be macros,

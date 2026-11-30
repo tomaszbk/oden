@@ -1,5 +1,4 @@
 #+private
-#+build amd64, arm64, arm32
 package archive_sevenz
 
 import "base:intrinsics"

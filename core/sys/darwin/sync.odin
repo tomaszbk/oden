@@ -1,20 +1,5 @@
 package darwin
 
-// #define OS_WAIT_ON_ADDR_AVAILABILITY \
-// 	__API_AVAILABLE(macos(14.4), ios(17.4), tvos(17.4), watchos(10.4))
-when ODIN_OS == .Darwin {
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		WAIT_ON_ADDRESS_AVAILABLE :: ODIN_MINIMUM_OS_VERSION >= 17_04_00
-		ULOCK_WAIT_2_AVAILABLE    :: ODIN_MINIMUM_OS_VERSION >= 14_00_00
-	} else {
-		WAIT_ON_ADDRESS_AVAILABLE :: ODIN_MINIMUM_OS_VERSION >= 14_04_00
-		ULOCK_WAIT_2_AVAILABLE    :: ODIN_MINIMUM_OS_VERSION >= 11_00_00
-	}
-} else {
-	WAIT_ON_ADDRESS_AVAILABLE :: false
-	ULOCK_WAIT_2_AVAILABLE    :: false
-}
-
 os_sync_wait_on_address_flag :: enum u32 {
 	// This flag should be used when synchronizing among multiple processes by
 	// placing the @addr passed to os_sync_wait_on_address and its variants

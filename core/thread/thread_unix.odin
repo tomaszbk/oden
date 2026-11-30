@@ -1,4 +1,3 @@
-#+build linux, darwin, freebsd, openbsd, netbsd
 #+private
 package thread
 
@@ -29,17 +28,15 @@ _create :: proc(procedure: Thread_Proc, priority: Thread_Priority, name: Maybe(s
 		}
 
 		// NOTE: Bionic (Android) has no thread cancellation.
-		when ODIN_PLATFORM_SUBTARGET != .Android {
-			// Enable thread's cancelability.
-			err := posix.pthread_setcancelstate(.ENABLE, nil)
-			assert_contextless(err == nil)
+		// Enable thread's cancelability.
+		err := posix.pthread_setcancelstate(.ENABLE, nil)
+		assert_contextless(err == nil)
 
-			// NOTE(laytan): .ASYNCHRONOUS should make `pthread_cancel` cancel immediately
-			// instead of waiting for a cancellation point.
-			// This does not seem to work on at least Darwin and NetBSD though.
-			err = posix.pthread_setcanceltype(.ASYNCHRONOUS, nil)
-			assert_contextless(err == nil)
-		}
+		// NOTE(laytan): .ASYNCHRONOUS should make `pthread_cancel` cancel immediately
+		// instead of waiting for a cancellation point.
+		// This does not seem to work on at least Darwin and NetBSD though.
+		err = posix.pthread_setcanceltype(.ASYNCHRONOUS, nil)
+		assert_contextless(err == nil)
 
 		{
 			init_context := t.init_context
@@ -88,10 +85,8 @@ _create :: proc(procedure: Thread_Proc, priority: Thread_Priority, name: Maybe(s
 	// NOTE(tetra, 2019-11-01): These only fail if their argument is invalid.
 	res = posix.pthread_attr_setdetachstate(&attrs, .CREATE_JOINABLE)
 	assert(res == nil)
-	when ODIN_OS != .NetBSD {
-		res = posix.pthread_attr_setinheritsched(&attrs, .EXPLICIT_SCHED)
-		assert(res == nil)
-	}
+	res = posix.pthread_attr_setinheritsched(&attrs, .EXPLICIT_SCHED)
+	assert(res == nil)
 
 	thread := new(Thread)
 	if thread == nil {
@@ -101,10 +96,8 @@ _create :: proc(procedure: Thread_Proc, priority: Thread_Priority, name: Maybe(s
 
 	// Set thread priority.
 	policy: posix.Sched_Policy
-	when ODIN_OS != .NetBSD {
-		res = posix.pthread_attr_getschedpolicy(&attrs, &policy)
-		assert(res == nil)
-	}
+	res = posix.pthread_attr_getschedpolicy(&attrs, &policy)
+	assert(res == nil)
 	params: posix.sched_param
 	res = posix.pthread_attr_getschedparam(&attrs, &params)
 	assert(res == nil)
@@ -184,11 +177,7 @@ _terminate :: proc(t: ^Thread, exit_code: int) {
 	//
 	// This is in contrast to behavior I have seen on Linux where the thread is
 	// just terminated.
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		unimplemented("core:thread: `terminate` is not supported on Android (bionic has no `pthread_cancel`)")
-	} else {
-		posix.pthread_cancel(t.unix_thread)
-	}
+	posix.pthread_cancel(t.unix_thread)
 }
 
 _yield :: proc() {
@@ -205,11 +194,7 @@ _get_name :: proc(thread: ^Thread, allocator: runtime.Allocator, loc: runtime.So
 	
 	buf : [_MAX_PTHREAD_NAME_LENGTH]u8
 
-	when ODIN_OS == .OpenBSD {
-		pthread_get_name_np(tid, raw_data(buf[:]), len(buf))
-	} else {
-		pthread_getname_np(tid, raw_data(buf[:]), len(buf))
-	}
+	pthread_getname_np(tid, raw_data(buf[:]), len(buf))
 
 	name, err = strings.clone_from_cstring(cstring(raw_data(buf[:])), allocator, loc)
 	return
@@ -233,10 +218,6 @@ _set_name :: proc(thread: ^Thread) {
 
 	when ODIN_OS == .Darwin {
 		pthread_setname_np(raw_data(buf[:]))
-	} else when ODIN_OS == .OpenBSD {
-		pthread_set_name_np(tid, raw_data(buf[:]))
-	} else when ODIN_OS == .NetBSD {
-		pthread_setname_np(tid, "%s", raw_data(buf[:]))
 	} else {
 		pthread_setname_np(tid, raw_data(buf[:]))
 	}

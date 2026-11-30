@@ -4,13 +4,7 @@ package stb_image
 import "core:c"
 
 @(private)
-LIB :: (
-	     "../lib/stb_image.lib"      when ODIN_OS == .Windows
-	else "../lib/stb_image.a"        when ODIN_OS == .Linux || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD
-	else "../lib/darwin/stb_image.a" when ODIN_OS == .Darwin
-	else "../lib/stb_image_wasm.o"   when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32
-	else ""
-)
+LIB :: "../lib/darwin/stb_image.a" when ODIN_OS == .Darwin else "../lib/stb_image.a"
 
 when LIB != "" {
 	when !#exists(LIB) {
@@ -23,7 +17,6 @@ foreign import stbi {
 	LIB when LIB != "" else "system:stb_image",
 }
 
-NO_STDIO :: ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32
 
 #assert(size_of(c.int) == size_of(b32))
 #assert(size_of(b32) == size_of(c.int))
@@ -58,43 +51,41 @@ Io_Callbacks :: struct {
 	eof:  proc "c" (user: rawptr) -> c.int,                             // returns nonzero if we are at end of file/data
 }
 
-when !NO_STDIO {
-	@(default_calling_convention="c", link_prefix="stbi_")
-	foreign stbi {
-		////////////////////////////////////
-		//
-		// 8-bits-per-channel interface
-		//
-		load           :: proc(filename: cstring, x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]byte ---
-		load_from_file :: proc(f: ^c.FILE,        x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]byte ---
+@(default_calling_convention="c", link_prefix="stbi_")
+foreign stbi {
+	////////////////////////////////////
+	//
+	// 8-bits-per-channel interface
+	//
+	load           :: proc(filename: cstring, x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]byte ---
+	load_from_file :: proc(f: ^c.FILE,        x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]byte ---
 
-		////////////////////////////////////
-		//
-		// 16-bits-per-channel interface
-		//
-		load_16           :: proc(filename: cstring, x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]u16 ---
-		load_16_from_file :: proc(f: ^c.FILE,        x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]u16 ---
+	////////////////////////////////////
+	//
+	// 16-bits-per-channel interface
+	//
+	load_16           :: proc(filename: cstring, x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]u16 ---
+	load_16_from_file :: proc(f: ^c.FILE,        x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]u16 ---
 
-		////////////////////////////////////
-		//
-		// float-per-channel interface
-		//
-		loadf           :: proc(filename: cstring, x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]f32 ---
-		loadf_from_file :: proc(f: ^c.FILE,        x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]f32 ---
+	////////////////////////////////////
+	//
+	// float-per-channel interface
+	//
+	loadf           :: proc(filename: cstring, x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]f32 ---
+	loadf_from_file :: proc(f: ^c.FILE,        x, y, channels_in_file: ^c.int, desired_channels: c.int) -> [^]f32 ---
 
-		is_hdr           :: proc(filename: cstring) -> c.int ---
-		is_hdr_from_file :: proc(f: ^c.FILE)        -> c.int ---
+	is_hdr           :: proc(filename: cstring) -> c.int ---
+	is_hdr_from_file :: proc(f: ^c.FILE)        -> c.int ---
 
-		// get image dimensions & components without fully decoding
-		info           :: proc(filename: cstring, x, y, comp: ^c.int) -> c.int ---
-		info_from_file :: proc(f: ^c.FILE,        x, y, comp: ^c.int) -> c.int ---
+	// get image dimensions & components without fully decoding
+	info           :: proc(filename: cstring, x, y, comp: ^c.int) -> c.int ---
+	info_from_file :: proc(f: ^c.FILE,        x, y, comp: ^c.int) -> c.int ---
 
-		info2           :: proc(filename: cstring) -> Info_Result ---
-		info2_from_file :: proc(f: ^c.FILE)        -> Info_Result ---
+	info2           :: proc(filename: cstring) -> Info_Result ---
+	info2_from_file :: proc(f: ^c.FILE)        -> Info_Result ---
 
-		is_16_bit           :: proc(filename: cstring) -> b32 ---
-		is_16_bit_from_file :: proc(f: ^c.FILE)        -> b32 ---
-	}
+	is_16_bit           :: proc(filename: cstring) -> b32 ---
+	is_16_bit_from_file :: proc(f: ^c.FILE)        -> b32 ---
 }
 
 @(default_calling_convention="c", link_prefix="stbi_")

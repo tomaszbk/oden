@@ -1,4 +1,3 @@
-#+build linux, darwin, openbsd, freebsd, netbsd
 package posix
 
 when ODIN_OS == .Darwin {

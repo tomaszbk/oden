@@ -54,7 +54,6 @@ package tests_core
 @(require) import "sys/posix"
 @(require) import "sys/info"
 @(require) import "sys/kqueue"
-@(require) import "sys/windows"
 @(require) import "terminal/ansi"
 @(require) import "text/edit"
 @(require) import "text/i18n"

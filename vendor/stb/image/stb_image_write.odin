@@ -3,13 +3,7 @@ package stb_image
 import "core:c"
 
 @(private)
-WRITE_LIB :: (
-	     "../lib/stb_image_write.lib"      when ODIN_OS == .Windows
-	else "../lib/stb_image_write.a"        when ODIN_OS == .Linux || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD
-	else "../lib/darwin/stb_image_write.a" when ODIN_OS == .Darwin
-	else "../lib/stb_image_write_wasm.o"   when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32
-	else ""
-)
+WRITE_LIB :: "../lib/darwin/stb_image_write.a" when ODIN_OS == .Darwin else "../lib/stb_image_write.a"
 
 when WRITE_LIB != "" {
 	when !#exists(WRITE_LIB) {
@@ -40,18 +34,16 @@ foreign stbiw {
 	flip_vertically_on_write :: proc(flip_boolean: b32) ---
 }
 
-when !NO_STDIO {
-	@(default_calling_convention="c", link_prefix="stbi_")
-	foreign stbiw {
-		write_png :: proc(filename: cstring, w, h, comp: c.int, data: rawptr, stride_in_bytes: c.ptrdiff_t) -> c.int ---
-		write_bmp :: proc(filename: cstring, w, h, comp: c.int, data: rawptr)                                -> c.int ---
-		write_tga :: proc(filename: cstring, w, h, comp: c.int, data: rawptr)                                -> c.int ---
-		write_hdr :: proc(filename: cstring, w, h, comp: c.int, data: [^]f32)                                -> c.int ---
-		write_jpg :: proc(filename: cstring, w, h, comp: c.int, data: rawptr, quality: c.int /*0..=100*/)    -> c.int ---
+@(default_calling_convention="c", link_prefix="stbi_")
+foreign stbiw {
+	write_png :: proc(filename: cstring, w, h, comp: c.int, data: rawptr, stride_in_bytes: c.ptrdiff_t) -> c.int ---
+	write_bmp :: proc(filename: cstring, w, h, comp: c.int, data: rawptr)                                -> c.int ---
+	write_tga :: proc(filename: cstring, w, h, comp: c.int, data: rawptr)                                -> c.int ---
+	write_hdr :: proc(filename: cstring, w, h, comp: c.int, data: [^]f32)                                -> c.int ---
+	write_jpg :: proc(filename: cstring, w, h, comp: c.int, data: rawptr, quality: c.int /*0..=100*/)    -> c.int ---
 
-		write_bmp_strided :: proc(filename: cstring, w, h, comp: c.int, data: rawptr, stride_in_bytes: c.ptrdiff_t)                      -> c.int ---
-		write_tga_strided :: proc(filename: cstring, w, h, comp: c.int, data: rawptr, stride_in_bytes: c.ptrdiff_t)                      -> c.int ---
-		write_hdr_strided :: proc(filename: cstring, w, h, comp: c.int, data: [^]f32, stride_in_bytes: c.ptrdiff_t)                      -> c.int ---
-		write_jpg_strided :: proc(filename: cstring, w, h, comp: c.int, data: rawptr, stride_in_bytes: c.ptrdiff_t, quality: c.int) -> c.int ---
-	}
+	write_bmp_strided :: proc(filename: cstring, w, h, comp: c.int, data: rawptr, stride_in_bytes: c.ptrdiff_t)                      -> c.int ---
+	write_tga_strided :: proc(filename: cstring, w, h, comp: c.int, data: rawptr, stride_in_bytes: c.ptrdiff_t)                      -> c.int ---
+	write_hdr_strided :: proc(filename: cstring, w, h, comp: c.int, data: [^]f32, stride_in_bytes: c.ptrdiff_t)                      -> c.int ---
+	write_jpg_strided :: proc(filename: cstring, w, h, comp: c.int, data: rawptr, stride_in_bytes: c.ptrdiff_t, quality: c.int) -> c.int ---
 }

@@ -1,4 +1,4 @@
-#+build arm64,arm32
+#+build darwin
 package simd_arm
 
 import "core:simd"
@@ -684,11 +684,7 @@ vcombine_u64 :: #force_inline proc "c" (low, high: uint64x1_t) -> uint64x2_t {
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbl1_s8)
 @(require_results, enable_target_feature = "neon")
 vtbl1_s8 :: #force_inline proc "c" (t: int8x8_t, idx: int8x8_t) -> int8x8_t {
-	when ODIN_ARCH == .arm64 {
-		return vqtbl1_s8(vcombine_s8(t, int8x8_t{}), transmute(uint8x8_t)idx)
-	} else {
-		return _vtbl1(t, idx)
-	}
+	return vqtbl1_s8(vcombine_s8(t, int8x8_t{}), transmute(uint8x8_t)idx)
 }
 
 // Table Lookup.
@@ -696,11 +692,7 @@ vtbl1_s8 :: #force_inline proc "c" (t: int8x8_t, idx: int8x8_t) -> int8x8_t {
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbl1_u8)
 @(require_results, enable_target_feature = "neon")
 vtbl1_u8 :: #force_inline proc "c" (t: uint8x8_t, idx: uint8x8_t) -> uint8x8_t {
-	when ODIN_ARCH == .arm64 {
-		return vqtbl1_u8(vcombine_u8(t, uint8x8_t{}), idx)
-	} else {
-		return transmute(uint8x8_t)_vtbl1(transmute(int8x8_t)t, transmute(int8x8_t)idx)
-	}
+	return vqtbl1_u8(vcombine_u8(t, uint8x8_t{}), idx)
 }
 
 // Table Lookup.
@@ -708,11 +700,7 @@ vtbl1_u8 :: #force_inline proc "c" (t: uint8x8_t, idx: uint8x8_t) -> uint8x8_t {
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbl2_s8)
 @(require_results, enable_target_feature = "neon")
 vtbl2_s8 :: #force_inline proc "c" (t: int8x8x2_t, idx: int8x8_t) -> int8x8_t {
-	when ODIN_ARCH == .arm64 {
-		return vqtbl1_s8(vcombine_s8(t.x, t.y), transmute(uint8x8_t)idx)
-	} else {
-		return _vtbl2(t.x, t.y, idx)
-	}
+	return vqtbl1_s8(vcombine_s8(t.x, t.y), transmute(uint8x8_t)idx)
 }
 
 // Table Lookup.
@@ -720,15 +708,7 @@ vtbl2_s8 :: #force_inline proc "c" (t: int8x8x2_t, idx: int8x8_t) -> int8x8_t {
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbl2_u8)
 @(require_results, enable_target_feature = "neon")
 vtbl2_u8 :: #force_inline proc "c" (t: uint8x8x2_t, idx: uint8x8_t) -> uint8x8_t {
-	when ODIN_ARCH == .arm64 {
-		return vqtbl1_u8(vcombine_u8(t.x, t.y), idx)
-	} else {
-		return transmute(uint8x8_t)_vtbl2(
-			transmute(int8x8_t)t.x,
-			transmute(int8x8_t)t.y,
-			transmute(int8x8_t)idx,
-		)
-	}
+	return vqtbl1_u8(vcombine_u8(t.x, t.y), idx)
 }
 
 // Table Lookup.
@@ -736,15 +716,11 @@ vtbl2_u8 :: #force_inline proc "c" (t: uint8x8x2_t, idx: uint8x8_t) -> uint8x8_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbl3_s8)
 @(require_results, enable_target_feature = "neon")
 vtbl3_s8 :: #force_inline proc "c" (t: int8x8x3_t, idx: int8x8_t) -> int8x8_t {
-	when ODIN_ARCH == .arm64 {
-		v := int8x16x2_t {
-			vcombine_s8(t.x, t.y),
-			vcombine_s8(t.z, int8x8_t{}),
-		}
-		return vqtbl2_s8(v, transmute(uint8x8_t)idx)
-	} else {
-		return _vtbl3(t.x, t.y, t.z, idx)
+	v := int8x16x2_t {
+		vcombine_s8(t.x, t.y),
+		vcombine_s8(t.z, int8x8_t{}),
 	}
+	return vqtbl2_s8(v, transmute(uint8x8_t)idx)
 }
 
 // Table Lookup.
@@ -752,20 +728,11 @@ vtbl3_s8 :: #force_inline proc "c" (t: int8x8x3_t, idx: int8x8_t) -> int8x8_t {
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbl3_u8)
 @(require_results, enable_target_feature = "neon")
 vtbl3_u8 :: #force_inline proc "c" (t: uint8x8x3_t, idx: uint8x8_t) -> uint8x8_t {
-	when ODIN_ARCH == .arm64 {
-		v := uint8x16x2_t {
-			vcombine_u8(t.x, t.y),
-			vcombine_u8(t.z, uint8x8_t{}),
-		}
-		return vqtbl2_u8(v, idx)
-	} else {
-		return transmute(uint8x8_t)_vtbl3(
-			transmute(int8x8_t)t.x,
-			transmute(int8x8_t)t.y,
-			transmute(int8x8_t)t.z,
-			transmute(int8x8_t)idx,
-		)
+	v := uint8x16x2_t {
+		vcombine_u8(t.x, t.y),
+		vcombine_u8(t.z, uint8x8_t{}),
 	}
+	return vqtbl2_u8(v, idx)
 }
 
 // Table Lookup.
@@ -773,15 +740,11 @@ vtbl3_u8 :: #force_inline proc "c" (t: uint8x8x3_t, idx: uint8x8_t) -> uint8x8_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbl4_s8)
 @(require_results, enable_target_feature = "neon")
 vtbl4_s8 :: #force_inline proc "c" (t: int8x8x4_t, idx: int8x8_t) -> int8x8_t {
-	when ODIN_ARCH == .arm64 {
-		v := int8x16x2_t {
-			vcombine_s8(t.x, t.y),
-			vcombine_s8(t.z, t.w),
-		}
-		return vqtbl2_s8(v, transmute(uint8x8_t)idx)
-	} else {
-		return _vtbl4(t.x, t.y, t.z, t.w, idx)
+	v := int8x16x2_t {
+		vcombine_s8(t.x, t.y),
+		vcombine_s8(t.z, t.w),
 	}
+	return vqtbl2_s8(v, transmute(uint8x8_t)idx)
 }
 
 // Table Lookup.
@@ -789,21 +752,11 @@ vtbl4_s8 :: #force_inline proc "c" (t: int8x8x4_t, idx: int8x8_t) -> int8x8_t {
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbl4_u8)
 @(require_results, enable_target_feature = "neon")
 vtbl4_u8 :: #force_inline proc "c" (t: uint8x8x4_t, idx: uint8x8_t) -> uint8x8_t {
-	when ODIN_ARCH == .arm64 {
-		v := uint8x16x2_t {
-			vcombine_u8(t.x, t.y),
-			vcombine_u8(t.z, t.w),
-		}
-		return vqtbl2_u8(v, idx)
-	} else {
-		return transmute(uint8x8_t)_vtbl4(
-			transmute(int8x8_t)t.x,
-			transmute(int8x8_t)t.y,
-			transmute(int8x8_t)t.z,
-			transmute(int8x8_t)t.w,
-			transmute(int8x8_t)idx,
-		)
+	v := uint8x16x2_t {
+		vcombine_u8(t.x, t.y),
+		vcombine_u8(t.z, t.w),
 	}
+	return vqtbl2_u8(v, idx)
 }
 
 // Extended Table Lookup.
@@ -811,15 +764,11 @@ vtbl4_u8 :: #force_inline proc "c" (t: uint8x8x4_t, idx: uint8x8_t) -> uint8x8_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbx1_s8)
 @(require_results, enable_target_feature = "neon")
 vtbx1_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x8_t, idx: int8x8_t) -> int8x8_t {
-	when ODIN_ARCH == .arm64 {
-		return simd.select(
-			simd.lanes_lt(idx, int8x8_t(8)),
-			vqtbx1_s8(v, vcombine_s8(t, int8x8_t{}), transmute(uint8x8_t)idx),
-			v,
-		)
-	} else {
-		return _vtbx1(v, t, idx)
-	}
+	return simd.select(
+		simd.lanes_lt(idx, int8x8_t(8)),
+		vqtbx1_s8(v, vcombine_s8(t, int8x8_t{}), transmute(uint8x8_t)idx),
+		v,
+	)
 }
 
 // Extended Table Lookup.
@@ -827,19 +776,11 @@ vtbx1_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x8_t, idx: int8x8_t) -> 
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbx1_u8)
 @(require_results, enable_target_feature = "neon")
 vtbx1_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x8_t, idx: uint8x8_t) -> uint8x8_t {
-	when ODIN_ARCH == .arm64 {
-		return simd.select(
-			simd.lanes_lt(idx, uint8x8_t(8)),
-			vqtbx1_u8(v, vcombine_u8(t, uint8x8_t{}), idx),
-			v,
-		)
-	} else {
-		return transmute(uint8x8_t)_vtbx1(
-			transmute(int8x8_t)v,
-			transmute(int8x8_t)t,
-			transmute(int8x8_t)idx,
-		)
-	}
+	return simd.select(
+		simd.lanes_lt(idx, uint8x8_t(8)),
+		vqtbx1_u8(v, vcombine_u8(t, uint8x8_t{}), idx),
+		v,
+	)
 }
 
 // Extended Table Lookup.
@@ -847,15 +788,11 @@ vtbx1_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x8_t, idx: uint8x8_t) 
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbx2_s8)
 @(require_results, enable_target_feature = "neon")
 vtbx2_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x8x2_t, idx: int8x8_t) -> int8x8_t {
-	when ODIN_ARCH == .arm64 {
-		return simd.select(
-			simd.lanes_lt(idx, int8x8_t(16)),
-			vqtbx1_s8(v, vcombine_s8(t.x, t.y), transmute(uint8x8_t)idx),
-			v,
-		)
-	} else {
-		return _vtbx2(v, t.x, t.y, idx)
-	}
+	return simd.select(
+		simd.lanes_lt(idx, int8x8_t(16)),
+		vqtbx1_s8(v, vcombine_s8(t.x, t.y), transmute(uint8x8_t)idx),
+		v,
+	)
 }
 
 // Extended Table Lookup.
@@ -863,20 +800,11 @@ vtbx2_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x8x2_t, idx: int8x8_t) -
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbx2_u8)
 @(require_results, enable_target_feature = "neon")
 vtbx2_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x8x2_t, idx: uint8x8_t) -> uint8x8_t {
-	when ODIN_ARCH == .arm64 {
-		return simd.select(
-			simd.lanes_lt(idx, uint8x8_t(16)),
-			vqtbx1_u8(v, vcombine_u8(t.x, t.y), idx),
-			v,
-		)
-	} else {
-		return transmute(uint8x8_t)_vtbx2(
-			transmute(int8x8_t)v,
-			transmute(int8x8_t)t.x,
-			transmute(int8x8_t)t.y,
-			transmute(int8x8_t)idx,
-		)
-	}
+	return simd.select(
+		simd.lanes_lt(idx, uint8x8_t(16)),
+		vqtbx1_u8(v, vcombine_u8(t.x, t.y), idx),
+		v,
+	)
 }
 
 // Extended Table Lookup.
@@ -884,19 +812,15 @@ vtbx2_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x8x2_t, idx: uint8x8_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbx3_s8)
 @(require_results, enable_target_feature = "neon")
 vtbx3_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x8x3_t, idx: int8x8_t) -> int8x8_t {
-	when ODIN_ARCH == .arm64 {
-		x := int8x16x2_t {
-			vcombine_s8(t.x, t.y),
-			vcombine_s8(t.z, int8x8_t{}),
-		}
-		return simd.select(
-			simd.lanes_lt(idx, int8x8_t(24)),
-			vqtbx2_s8(v, x, transmute(uint8x8_t)idx),
-			v,
-		)
-	} else {
-		return _vtbx3(v, t.x, t.y, t.z, idx)
+	x := int8x16x2_t {
+		vcombine_s8(t.x, t.y),
+		vcombine_s8(t.z, int8x8_t{}),
 	}
+	return simd.select(
+		simd.lanes_lt(idx, int8x8_t(24)),
+		vqtbx2_s8(v, x, transmute(uint8x8_t)idx),
+		v,
+	)
 }
 
 // Extended Table Lookup.
@@ -904,25 +828,15 @@ vtbx3_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x8x3_t, idx: int8x8_t) -
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbx3_u8)
 @(require_results, enable_target_feature = "neon")
 vtbx3_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x8x3_t, idx: uint8x8_t) -> uint8x8_t {
-	when ODIN_ARCH == .arm64 {
-		x := uint8x16x2_t {
-			vcombine_u8(t.x, t.y),
-			vcombine_u8(t.z, uint8x8_t{}),
-		}
-		return simd.select(
-			simd.lanes_lt(idx, uint8x8_t(24)),
-			vqtbx2_u8(v, x, idx),
-			v,
-		)
-	} else {
-		return transmute(uint8x8_t)_vtbx3(
-			transmute(int8x8_t)v,
-			transmute(int8x8_t)t.x,
-			transmute(int8x8_t)t.y,
-			transmute(int8x8_t)t.z,
-			transmute(int8x8_t)idx,
-		)
+	x := uint8x16x2_t {
+		vcombine_u8(t.x, t.y),
+		vcombine_u8(t.z, uint8x8_t{}),
 	}
+	return simd.select(
+		simd.lanes_lt(idx, uint8x8_t(24)),
+		vqtbx2_u8(v, x, idx),
+		v,
+	)
 }
 
 // Extended Table Lookup.
@@ -930,19 +844,15 @@ vtbx3_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x8x3_t, idx: uint8x8_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbx4_s8)
 @(require_results, enable_target_feature = "neon")
 vtbx4_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x8x4_t, idx: int8x8_t) -> int8x8_t {
-	when ODIN_ARCH == .arm64 {
-		x := int8x16x2_t {
-			vcombine_s8(t.x, t.y),
-			vcombine_s8(t.z, t.w),
-		}
-		return simd.select(
-			simd.lanes_lt(idx, int8x8_t(32)),
-			vqtbx2_s8(v, x, transmute(uint8x8_t)idx),
-			v,
-		)
-	} else {
-		return _vtbx4(v, t.x, t.y, t.z, t.w, idx)
+	x := int8x16x2_t {
+		vcombine_s8(t.x, t.y),
+		vcombine_s8(t.z, t.w),
 	}
+	return simd.select(
+		simd.lanes_lt(idx, int8x8_t(32)),
+		vqtbx2_s8(v, x, transmute(uint8x8_t)idx),
+		v,
+	)
 }
 
 // Extended Table Lookup.
@@ -950,26 +860,15 @@ vtbx4_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x8x4_t, idx: int8x8_t) -
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtbx4_u8)
 @(require_results, enable_target_feature = "neon")
 vtbx4_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x8x4_t, idx: uint8x8_t) -> uint8x8_t {
-	when ODIN_ARCH == .arm64 {
-		x := uint8x16x2_t {
-			vcombine_u8(t.x, t.y),
-			vcombine_u8(t.z, t.w),
-		}
-		return simd.select(
-			simd.lanes_lt(idx, uint8x8_t(32)),
-			vqtbx2_u8(v, x, idx),
-			v,
-		)
-	} else {
-		return transmute(uint8x8_t)_vtbx4(
-			transmute(int8x8_t)v,
-			transmute(int8x8_t)t.x,
-			transmute(int8x8_t)t.y,
-			transmute(int8x8_t)t.z,
-			transmute(int8x8_t)t.w,
-			transmute(int8x8_t)idx,
-		)
+	x := uint8x16x2_t {
+		vcombine_u8(t.x, t.y),
+		vcombine_u8(t.z, t.w),
 	}
+	return simd.select(
+		simd.lanes_lt(idx, uint8x8_t(32)),
+		vqtbx2_u8(v, x, idx),
+		v,
+	)
 }
 
 // Duplicate vector element to vector or scalar
@@ -2825,11 +2724,7 @@ vget_high_u64 :: #force_inline proc "c" (a: uint64x2_t) -> uint64x1_t {
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsli_n_s8)
 @(require_results, enable_target_feature = "neon")
 vsli_n_s8 :: #force_inline proc "c" (a, b: int8x8_t, $N: int32_t) -> int8x8_t where 0 <= N, N < 8 {
-	when ODIN_ARCH == .arm64 {
-		return _vsli_n_s8(a, b, N)
-	} else {
-		return _vshiftlins_v8i8(a, b, int8x8_t(N))
-	}
+	return _vsli_n_s8(a, b, N)
 }
 
 // Shift Left and Insert.
@@ -2837,19 +2732,11 @@ vsli_n_s8 :: #force_inline proc "c" (a, b: int8x8_t, $N: int32_t) -> int8x8_t wh
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsli_n_u8)
 @(require_results, enable_target_feature = "neon")
 vsli_n_u8 :: #force_inline proc "c" (a, b: uint8x8_t, $N: int32_t) -> uint8x8_t where 0 <= N, N < 8 {
-	when ODIN_ARCH == .arm64 {
-		return transmute(uint8x8_t)_vsli_n_s8(
-			transmute(int8x8_t)a,
-			transmute(int8x8_t)b,
-			N,
-		)
-	} else {
-		return transmute(uint8x8_t)_vshiftlins_v8i8(
-			transmute(int8x8_t)a,
-			transmute(int8x8_t)b,
-			int8x8_t(N),
-		)
-	}
+	return transmute(uint8x8_t)_vsli_n_s8(
+		transmute(int8x8_t)a,
+		transmute(int8x8_t)b,
+		N,
+	)
 }
 
 // Shift Left and Insert.
@@ -2857,11 +2744,7 @@ vsli_n_u8 :: #force_inline proc "c" (a, b: uint8x8_t, $N: int32_t) -> uint8x8_t 
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsli_n_s16)
 @(require_results, enable_target_feature = "neon")
 vsli_n_s16 :: #force_inline proc "c" (a, b: int16x4_t, $N: int32_t) -> int16x4_t where 0 <= N, N < 16 {
-	when ODIN_ARCH == .arm64 {
-		return _vsli_n_s16(a, b, N)
-	} else {
-		return _vshiftlins_v4i16(a, b, int16x4_t(N))
-	}
+	return _vsli_n_s16(a, b, N)
 }
 
 // Shift Left and Insert.
@@ -2869,19 +2752,11 @@ vsli_n_s16 :: #force_inline proc "c" (a, b: int16x4_t, $N: int32_t) -> int16x4_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsli_n_u16)
 @(require_results, enable_target_feature = "neon")
 vsli_n_u16 :: #force_inline proc "c" (a, b: uint16x4_t, $N: int32_t) -> uint16x4_t where 0 <= N, N < 16 {
-	when ODIN_ARCH == .arm64 {
-		return transmute(uint16x4_t)_vsli_n_s16(
-			transmute(int16x4_t)a,
-			transmute(int16x4_t)b,
-			N,
-		)
-	} else {
-		return transmute(uint16x4_t)_vshiftlins_v4i16(
-			transmute(int16x4_t)a,
-			transmute(int16x4_t)b,
-			int16x4_t(N),
-		)
-	}
+	return transmute(uint16x4_t)_vsli_n_s16(
+		transmute(int16x4_t)a,
+		transmute(int16x4_t)b,
+		N,
+	)
 }
 
 // Shift Left and Insert.
@@ -2889,11 +2764,7 @@ vsli_n_u16 :: #force_inline proc "c" (a, b: uint16x4_t, $N: int32_t) -> uint16x4
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsli_n_s32)
 @(require_results, enable_target_feature = "neon")
 vsli_n_s32 :: #force_inline proc "c" (a, b: int32x2_t, $N: int32_t) -> int32x2_t where 0 <= N, N < 32 {
-	when ODIN_ARCH == .arm64 {
-		return _vsli_n_s32(a, b, N)
-	} else {
-		return _vshiftlins_v2i32(a, b, int32x2_t(N))
-	}
+	return _vsli_n_s32(a, b, N)
 }
 
 // Shift Left and Insert.
@@ -2901,19 +2772,11 @@ vsli_n_s32 :: #force_inline proc "c" (a, b: int32x2_t, $N: int32_t) -> int32x2_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsli_n_u32)
 @(require_results, enable_target_feature = "neon")
 vsli_n_u32 :: #force_inline proc "c" (a, b: uint32x2_t, $N: int32_t) -> uint32x2_t where 0 <= N, N < 32 {
-	when ODIN_ARCH == .arm64 {
-		return transmute(uint32x2_t)_vsli_n_s32(
-			transmute(int32x2_t)a,
-			transmute(int32x2_t)b,
-			N,
-		)
-	} else {
-		return transmute(uint32x2_t)_vshiftlins_v2i32(
-			transmute(int32x2_t)a,
-			transmute(int32x2_t)b,
-			int32x2_t(N),
-		)
-	}
+	return transmute(uint32x2_t)_vsli_n_s32(
+		transmute(int32x2_t)a,
+		transmute(int32x2_t)b,
+		N,
+	)
 }
 
 // Shift Left and Insert.
@@ -2921,11 +2784,7 @@ vsli_n_u32 :: #force_inline proc "c" (a, b: uint32x2_t, $N: int32_t) -> uint32x2
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsli_n_s64)
 @(require_results, enable_target_feature = "neon")
 vsli_n_s64 :: #force_inline proc "c" (a, b: int64x1_t, $N: int32_t) -> int64x1_t where 0 <= N, N < 64 {
-	when ODIN_ARCH == .arm64 {
-		return _vsli_n_s64(a, b, N)
-	} else {
-		return _vshiftlins_v1i64(a, b, int64x1_t(N))
-	}
+	return _vsli_n_s64(a, b, N)
 }
 
 // Shift Left and Insert.
@@ -2933,19 +2792,11 @@ vsli_n_s64 :: #force_inline proc "c" (a, b: int64x1_t, $N: int32_t) -> int64x1_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsli_n_u64)
 @(require_results, enable_target_feature = "neon")
 vsli_n_u64 :: #force_inline proc "c" (a, b: uint64x1_t, $N: int32_t) -> uint64x1_t where 0 <= N, N < 64 {
-	when ODIN_ARCH == .arm64 {
-		return transmute(uint64x1_t)_vsli_n_s64(
-			transmute(int64x1_t)a,
-			transmute(int64x1_t)b,
-			N,
-		)
-	} else {
-		return transmute(uint64x1_t)_vshiftlins_v1i64(
-			transmute(int64x1_t)a,
-			transmute(int64x1_t)b,
-			int64x1_t(N),
-		)
-	}
+	return transmute(uint64x1_t)_vsli_n_s64(
+		transmute(int64x1_t)a,
+		transmute(int64x1_t)b,
+		N,
+	)
 }
 
 // Shift Left and Insert.
@@ -2953,11 +2804,7 @@ vsli_n_u64 :: #force_inline proc "c" (a, b: uint64x1_t, $N: int32_t) -> uint64x1
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsliq_n_s8)
 @(require_results, enable_target_feature = "neon")
 vsliq_n_s8 :: #force_inline proc "c" (a, b: int8x16_t, $N: int32_t) -> int8x16_t where 0 <= N, N < 8 {
-	when ODIN_ARCH == .arm64 {
-		return _vsliq_n_s8(a, b, N)
-	} else {
-		return _vshiftlins_v16i8(a, b, int8x16_t(N))
-	}
+	return _vsliq_n_s8(a, b, N)
 }
 
 // Shift Left and Insert.
@@ -2965,19 +2812,11 @@ vsliq_n_s8 :: #force_inline proc "c" (a, b: int8x16_t, $N: int32_t) -> int8x16_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsliq_n_u8)
 @(require_results, enable_target_feature = "neon")
 vsliq_n_u8 :: #force_inline proc "c" (a, b: uint8x16_t, $N: int32_t) -> uint8x16_t where 0 <= N, N < 8 {
-	when ODIN_ARCH == .arm64 {
-		return transmute(uint8x16_t)_vsliq_n_s8(
-			transmute(int8x16_t)a,
-			transmute(int8x16_t)b,
-			N,
-		)
-	} else {
-		return transmute(uint8x16_t)_vshiftlins_v16i8(
-			transmute(int8x16_t)a,
-			transmute(int8x16_t)b,
-			int8x16_t(N),
-		)
-	}
+	return transmute(uint8x16_t)_vsliq_n_s8(
+		transmute(int8x16_t)a,
+		transmute(int8x16_t)b,
+		N,
+	)
 }
 
 // Shift Left and Insert.
@@ -2985,11 +2824,7 @@ vsliq_n_u8 :: #force_inline proc "c" (a, b: uint8x16_t, $N: int32_t) -> uint8x16
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsliq_n_s16)
 @(require_results, enable_target_feature = "neon")
 vsliq_n_s16 :: #force_inline proc "c" (a, b: int16x8_t, $N: int32_t) -> int16x8_t where 0 <= N, N < 16 {
-	when ODIN_ARCH == .arm64 {
-		return _vsliq_n_s16(a, b, N)
-	} else {
-		return _vshiftlins_v8i16(a, b, int16x8_t(N))
-	}
+	return _vsliq_n_s16(a, b, N)
 }
 
 // Shift Left and Insert.
@@ -2997,19 +2832,11 @@ vsliq_n_s16 :: #force_inline proc "c" (a, b: int16x8_t, $N: int32_t) -> int16x8_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsliq_n_u16)
 @(require_results, enable_target_feature = "neon")
 vsliq_n_u16 :: #force_inline proc "c" (a, b: uint16x8_t, $N: int32_t) -> uint16x8_t where 0 <= N, N < 16 {
-	when ODIN_ARCH == .arm64 {
-		return transmute(uint16x8_t)_vsliq_n_s16(
-			transmute(int16x8_t)a,
-			transmute(int16x8_t)b,
-			N,
-		)
-	} else {
-		return transmute(uint16x8_t)_vshiftlins_v8i16(
-			transmute(int16x8_t)a,
-			transmute(int16x8_t)b,
-			int16x8_t(N),
-		)
-	}
+	return transmute(uint16x8_t)_vsliq_n_s16(
+		transmute(int16x8_t)a,
+		transmute(int16x8_t)b,
+		N,
+	)
 }
 
 // Shift Left and Insert.
@@ -3017,11 +2844,7 @@ vsliq_n_u16 :: #force_inline proc "c" (a, b: uint16x8_t, $N: int32_t) -> uint16x
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsliq_n_s32)
 @(require_results, enable_target_feature = "neon")
 vsliq_n_s32 :: #force_inline proc "c" (a, b: int32x4_t, $N: int32_t) -> int32x4_t where 0 <= N, N < 32 {
-	when ODIN_ARCH == .arm64 {
-		return _vsliq_n_s32(a, b, N)
-	} else {
-		return _vshiftlins_v4i32(a, b, int32x4_t(N))
-	}
+	return _vsliq_n_s32(a, b, N)
 }
 
 // Shift Left and Insert.
@@ -3029,19 +2852,11 @@ vsliq_n_s32 :: #force_inline proc "c" (a, b: int32x4_t, $N: int32_t) -> int32x4_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsliq_n_u32)
 @(require_results, enable_target_feature = "neon")
 vsliq_n_u32 :: #force_inline proc "c" (a, b: uint32x4_t, $N: int32_t) -> uint32x4_t where 0 <= N, N < 32 {
-	when ODIN_ARCH == .arm64 {
-		return transmute(uint32x4_t)_vsliq_n_s32(
-			transmute(int32x4_t)a,
-			transmute(int32x4_t)b,
-			N,
-		)
-	} else {
-		return transmute(uint32x4_t)_vshiftlins_v4i32(
-			transmute(int32x4_t)a,
-			transmute(int32x4_t)b,
-			int32x4_t(N),
-		)
-	}
+	return transmute(uint32x4_t)_vsliq_n_s32(
+		transmute(int32x4_t)a,
+		transmute(int32x4_t)b,
+		N,
+	)
 }
 
 // Shift Left and Insert.
@@ -3049,11 +2864,7 @@ vsliq_n_u32 :: #force_inline proc "c" (a, b: uint32x4_t, $N: int32_t) -> uint32x
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsliq_n_s64)
 @(require_results, enable_target_feature = "neon")
 vsliq_n_s64 :: #force_inline proc "c" (a, b: int64x2_t, $N: int32_t) -> int64x2_t where 0 <= N, N < 64 {
-	when ODIN_ARCH == .arm64 {
-		return _vsliq_n_s64(a, b, N)
-	} else {
-		return _vshiftlins_v2i64(a, b, int64x2_t(N))
-	}
+	return _vsliq_n_s64(a, b, N)
 }
 
 // Shift Left and Insert.
@@ -3061,19 +2872,11 @@ vsliq_n_s64 :: #force_inline proc "c" (a, b: int64x2_t, $N: int32_t) -> int64x2_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsliq_n_u64)
 @(require_results, enable_target_feature = "neon")
 vsliq_n_u64 :: #force_inline proc "c" (a, b: uint64x2_t, $N: int32_t) -> uint64x2_t where 0 <= N, N < 64 {
-	when ODIN_ARCH == .arm64 {
-		return transmute(uint64x2_t)_vsliq_n_s64(
-			transmute(int64x2_t)a,
-			transmute(int64x2_t)b,
-			N,
-		)
-	} else {
-		return transmute(uint64x2_t)_vshiftlins_v2i64(
-			transmute(int64x2_t)a,
-			transmute(int64x2_t)b,
-			int64x2_t(N),
-		)
-	}
+	return transmute(uint64x2_t)_vsliq_n_s64(
+		transmute(int64x2_t)a,
+		transmute(int64x2_t)b,
+		N,
+	)
 }
 
 // Signed Shift Right.
@@ -3681,11 +3484,7 @@ vshrn_n_u64 :: #force_inline proc "c" (v: uint64x2_t, $N: int32_t) -> uint32x2_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_n_s16)
 @(require_results, enable_target_feature = "neon")
 vqshrn_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> int8x8_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		return _vqshrn_n_s16(v, N)
-	} else {
-		return _vqshrn_n_s16(v, int16x8_t(-N))
-	}
+	return _vqshrn_n_s16(v, N)
 }
 
 // Unsigned Saturating Shift Right Narrow.
@@ -3693,11 +3492,7 @@ vqshrn_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> int8x8_t w
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_n_u16)
 @(require_results, enable_target_feature = "neon")
 vqshrn_n_u16 :: #force_inline proc "c" (v: uint16x8_t, $N: int32_t) -> uint8x8_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		return _vqshrn_n_u16(v, N)
-	} else {
-		return _vqshrn_n_u16(v, uint16x8_t(uint16_t(N - 1) ~ max(uint16_t)))
-	}
+	return _vqshrn_n_u16(v, N)
 }
 
 // Signed Saturating Shift Right Narrow.
@@ -3705,11 +3500,7 @@ vqshrn_n_u16 :: #force_inline proc "c" (v: uint16x8_t, $N: int32_t) -> uint8x8_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_n_s32)
 @(require_results, enable_target_feature = "neon")
 vqshrn_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> int16x4_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		return _vqshrn_n_s32(v, N)
-	} else {
-		return _vqshrn_n_s32(v, int32x4_t(-N))
-	}
+	return _vqshrn_n_s32(v, N)
 }
 
 // Unsigned Saturating Shift Right Narrow.
@@ -3717,11 +3508,7 @@ vqshrn_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> int16x4_t 
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_n_u32)
 @(require_results, enable_target_feature = "neon")
 vqshrn_n_u32 :: #force_inline proc "c" (v: uint32x4_t, $N: int32_t) -> uint16x4_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		return _vqshrn_n_u32(v, N)
-	} else {
-		return _vqshrn_n_u32(v, uint32x4_t(uint32_t(N - 1) ~ max(uint32_t)))
-	}
+	return _vqshrn_n_u32(v, N)
 }
 
 // Signed Saturating Shift Right Narrow.
@@ -3729,11 +3516,7 @@ vqshrn_n_u32 :: #force_inline proc "c" (v: uint32x4_t, $N: int32_t) -> uint16x4_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_n_s64)
 @(require_results, enable_target_feature = "neon")
 vqshrn_n_s64 :: #force_inline proc "c" (v: int64x2_t, $N: int32_t) -> int32x2_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		return _vqshrn_n_s64(v, N)
-	} else {
-		return _vqshrn_n_s64(v, int64x2_t(-N))
-	}
+	return _vqshrn_n_s64(v, N)
 }
 
 // Unsigned Saturating Shift Right Narrow.
@@ -3741,11 +3524,7 @@ vqshrn_n_s64 :: #force_inline proc "c" (v: int64x2_t, $N: int32_t) -> int32x2_t 
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_n_u64)
 @(require_results, enable_target_feature = "neon")
 vqshrn_n_u64 :: #force_inline proc "c" (v: uint64x2_t, $N: int32_t) -> uint32x2_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		return _vqshrn_n_u64(v, N)
-	} else {
-		return _vqshrn_n_u64(v, uint64x2_t(uint64_t(N - 1) ~ max(uint64_t)))
-	}
+	return _vqshrn_n_u64(v, N)
 }
 
 // Signed Saturating Shift Right Unsigned Narrow.
@@ -3753,11 +3532,7 @@ vqshrn_n_u64 :: #force_inline proc "c" (v: uint64x2_t, $N: int32_t) -> uint32x2_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrun_n_s16)
 @(require_results, enable_target_feature = "neon")
 vqshrun_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> uint8x8_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		return _vqshrun_n_s16(v, N)
-	} else {
-		return _vqshrun_n_s16(v, int16x8_t(-N))
-	}
+	return _vqshrun_n_s16(v, N)
 }
 
 // Signed Saturating Shift Right Unsigned Narrow.
@@ -3765,11 +3540,7 @@ vqshrun_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> uint8x8_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrun_n_s32)
 @(require_results, enable_target_feature = "neon")
 vqshrun_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> uint16x4_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		return _vqshrun_n_s32(v, N)
-	} else {
-		return _vqshrun_n_s32(v, int32x4_t(-N))
-	}
+	return _vqshrun_n_s32(v, N)
 }
 
 // Signed Saturating Shift Right Unsigned Narrow.
@@ -3777,11 +3548,7 @@ vqshrun_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> uint16x4_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrun_n_s64)
 @(require_results, enable_target_feature = "neon")
 vqshrun_n_s64 :: #force_inline proc "c" (v: int64x2_t, $N: int32_t) -> uint32x2_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		return _vqshrun_n_s64(v, N)
-	} else {
-		return _vqshrun_n_s64(v, int64x2_t(-N))
-	}
+	return _vqshrun_n_s64(v, N)
 }
 
 // Signed Rounding Shift Right Narrow.
@@ -3789,11 +3556,7 @@ vqshrun_n_s64 :: #force_inline proc "c" (v: int64x2_t, $N: int32_t) -> uint32x2_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_n_s16)
 @(require_results, enable_target_feature = "neon")
 vrshrn_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> int8x8_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		return _vrshrn_n_s16(v, N)
-	} else {
-		return _vrshrn_n_s16(v, int16x8_t(-N))
-	}
+	return _vrshrn_n_s16(v, N)
 }
 
 // Unsigned Rounding Shift Right Narrow.
@@ -3801,11 +3564,7 @@ vrshrn_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> int8x8_t w
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_n_u16)
 @(require_results, enable_target_feature = "neon")
 vrshrn_n_u16 :: #force_inline proc "c" (v: uint16x8_t, $N: int32_t) -> uint8x8_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		return transmute(uint8x8_t)_vrshrn_n_s16(transmute(int16x8_t)v, N)
-	} else {
-		return transmute(uint8x8_t)_vrshrn_n_s16(transmute(int16x8_t)v, int16x8_t(-N))
-	}
+	return transmute(uint8x8_t)_vrshrn_n_s16(transmute(int16x8_t)v, N)
 }
 
 // Signed Rounding Shift Right Narrow.
@@ -3813,11 +3572,7 @@ vrshrn_n_u16 :: #force_inline proc "c" (v: uint16x8_t, $N: int32_t) -> uint8x8_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_n_s32)
 @(require_results, enable_target_feature = "neon")
 vrshrn_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> int16x4_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		return _vrshrn_n_s32(v, N)
-	} else {
-		return _vrshrn_n_s32(v, int32x4_t(-N))
-	}
+	return _vrshrn_n_s32(v, N)
 }
 
 // Unsigned Rounding Shift Right Narrow.
@@ -3825,11 +3580,7 @@ vrshrn_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> int16x4_t 
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_n_u32)
 @(require_results, enable_target_feature = "neon")
 vrshrn_n_u32 :: #force_inline proc "c" (v: uint32x4_t, $N: int32_t) -> uint16x4_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		return transmute(uint16x4_t)_vrshrn_n_s32(transmute(int32x4_t)v, N)
-	} else {
-		return transmute(uint16x4_t)_vrshrn_n_s32(transmute(int32x4_t)v, int32x4_t(-N))
-	}
+	return transmute(uint16x4_t)_vrshrn_n_s32(transmute(int32x4_t)v, N)
 }
 
 // Signed Rounding Shift Right Narrow.
@@ -3837,11 +3588,7 @@ vrshrn_n_u32 :: #force_inline proc "c" (v: uint32x4_t, $N: int32_t) -> uint16x4_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_n_s64)
 @(require_results, enable_target_feature = "neon")
 vrshrn_n_s64 :: #force_inline proc "c" (v: int64x2_t, $N: int32_t) -> int32x2_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		return _vrshrn_n_s64(v, N)
-	} else {
-		return _vrshrn_n_s64(v, int64x2_t(-N))
-	}
+	return _vrshrn_n_s64(v, N)
 }
 
 // Unsigned Rounding Shift Right Narrow.
@@ -3849,11 +3596,7 @@ vrshrn_n_s64 :: #force_inline proc "c" (v: int64x2_t, $N: int32_t) -> int32x2_t 
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_n_u64)
 @(require_results, enable_target_feature = "neon")
 vrshrn_n_u64 :: #force_inline proc "c" (v: uint64x2_t, $N: int32_t) -> uint32x2_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		return transmute(uint32x2_t)_vrshrn_n_s64(transmute(int64x2_t)v, N)
-	} else {
-		return transmute(uint32x2_t)_vrshrn_n_s64(transmute(int64x2_t)v, int64x2_t(-N))
-	}
+	return transmute(uint32x2_t)_vrshrn_n_s64(transmute(int64x2_t)v, N)
 }
 
 // Signed Saturating Rounded Shift Right Narrow.
@@ -3861,11 +3604,7 @@ vrshrn_n_u64 :: #force_inline proc "c" (v: uint64x2_t, $N: int32_t) -> uint32x2_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_n_s16)
 @(require_results, enable_target_feature = "neon")
 vqrshrn_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> int8x8_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		return _vqrshrn_n_s16(v, N)
-	} else {
-		return _vqrshrn_n_s16(v, int16x8_t(-N))
-	}
+	return _vqrshrn_n_s16(v, N)
 }
 
 // Unsigned Saturating Rounded Shift Right Narrow.
@@ -3873,11 +3612,7 @@ vqrshrn_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> int8x8_t 
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_n_u16)
 @(require_results, enable_target_feature = "neon")
 vqrshrn_n_u16 :: #force_inline proc "c" (v: uint16x8_t, $N: int32_t) -> uint8x8_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		return _vqrshrn_n_u16(v, N)
-	} else {
-		return _vqrshrn_n_u16(v, uint16x8_t(uint16_t(N - 1) ~ max(uint16_t)))
-	}
+	return _vqrshrn_n_u16(v, N)
 }
 
 // Signed Saturating Rounded Shift Right Narrow.
@@ -3885,11 +3620,7 @@ vqrshrn_n_u16 :: #force_inline proc "c" (v: uint16x8_t, $N: int32_t) -> uint8x8_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_n_s32)
 @(require_results, enable_target_feature = "neon")
 vqrshrn_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> int16x4_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		return _vqrshrn_n_s32(v, N)
-	} else {
-		return _vqrshrn_n_s32(v, int32x4_t(-N))
-	}
+	return _vqrshrn_n_s32(v, N)
 }
 
 // Unsigned Saturating Rounded Shift Right Narrow.
@@ -3897,11 +3628,7 @@ vqrshrn_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> int16x4_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_n_u32)
 @(require_results, enable_target_feature = "neon")
 vqrshrn_n_u32 :: #force_inline proc "c" (v: uint32x4_t, $N: int32_t) -> uint16x4_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		return _vqrshrn_n_u32(v, N)
-	} else {
-		return _vqrshrn_n_u32(v, uint32x4_t(uint32_t(N - 1) ~ max(uint32_t)))
-	}
+	return _vqrshrn_n_u32(v, N)
 }
 
 // Signed Saturating Rounded Shift Right Narrow.
@@ -3909,11 +3636,7 @@ vqrshrn_n_u32 :: #force_inline proc "c" (v: uint32x4_t, $N: int32_t) -> uint16x4
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_n_s64)
 @(require_results, enable_target_feature = "neon")
 vqrshrn_n_s64 :: #force_inline proc "c" (v: int64x2_t, $N: int32_t) -> int32x2_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		return _vqrshrn_n_s64(v, N)
-	} else {
-		return _vqrshrn_n_s64(v, int64x2_t(-N))
-	}
+	return _vqrshrn_n_s64(v, N)
 }
 
 // Unsigned Saturating Rounded Shift Right Narrow.
@@ -3921,11 +3644,7 @@ vqrshrn_n_s64 :: #force_inline proc "c" (v: int64x2_t, $N: int32_t) -> int32x2_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_n_u64)
 @(require_results, enable_target_feature = "neon")
 vqrshrn_n_u64 :: #force_inline proc "c" (v: uint64x2_t, $N: int32_t) -> uint32x2_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		return _vqrshrn_n_u64(v, N)
-	} else {
-		return _vqrshrn_n_u64(v, uint64x2_t(uint64_t(N - 1) ~ max(uint64_t)))
-	}
+	return _vqrshrn_n_u64(v, N)
 }
 
 // Signed Saturating Rounded Shift Right Unsigned Narrow.
@@ -3933,11 +3652,7 @@ vqrshrn_n_u64 :: #force_inline proc "c" (v: uint64x2_t, $N: int32_t) -> uint32x2
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrun_n_s16)
 @(require_results, enable_target_feature = "neon")
 vqrshrun_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> uint8x8_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		return _vqrshrun_n_s16(v, N)
-	} else {
-		return _vqrshrun_n_s16(v, int16x8_t(-N))
-	}
+	return _vqrshrun_n_s16(v, N)
 }
 
 // Signed Saturating Rounded Shift Right Unsigned Narrow.
@@ -3945,11 +3660,7 @@ vqrshrun_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> uint8x8_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrun_n_s32)
 @(require_results, enable_target_feature = "neon")
 vqrshrun_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> uint16x4_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		return _vqrshrun_n_s32(v, N)
-	} else {
-		return _vqrshrun_n_s32(v, int32x4_t(-N))
-	}
+	return _vqrshrun_n_s32(v, N)
 }
 
 // Signed Saturating Rounded Shift Right Unsigned Narrow.
@@ -3957,11 +3668,7 @@ vqrshrun_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> uint16x4
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrun_n_s64)
 @(require_results, enable_target_feature = "neon")
 vqrshrun_n_s64 :: #force_inline proc "c" (v: int64x2_t, $N: int32_t) -> uint32x2_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		return _vqrshrun_n_s64(v, N)
-	} else {
-		return _vqrshrun_n_s64(v, int64x2_t(-N))
-	}
+	return _vqrshrun_n_s64(v, N)
 }
 
 // Shift Right and Insert.
@@ -3969,18 +3676,14 @@ vqrshrun_n_s64 :: #force_inline proc "c" (v: int64x2_t, $N: int32_t) -> uint32x2
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsri_n_s8)
 @(require_results, enable_target_feature = "neon")
 vsri_n_s8 :: #force_inline proc "c" (a, b: int8x8_t, $N: int32_t) -> int8x8_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		when N == 8 {
-			return a
-		} else {
-			M :: max(uint8_t) >> uint8_t(N) ~ max(uint8_t)
-			return transmute(int8x8_t)simd.bit_or(
-				simd.bit_and(transmute(uint8x8_t)a, uint8x8_t(M)),
-				simd.shr(transmute(uint8x8_t)b, uint8x8_t(N)),
-			)
-		}
+	when N == 8 {
+		return a
 	} else {
-		return _vshiftrins_v8i8(a, b, int8x8_t(-N))
+		M :: max(uint8_t) >> uint8_t(N) ~ max(uint8_t)
+		return transmute(int8x8_t)simd.bit_or(
+			simd.bit_and(transmute(uint8x8_t)a, uint8x8_t(M)),
+			simd.shr(transmute(uint8x8_t)b, uint8x8_t(N)),
+		)
 	}
 }
 
@@ -3989,21 +3692,13 @@ vsri_n_s8 :: #force_inline proc "c" (a, b: int8x8_t, $N: int32_t) -> int8x8_t wh
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsri_n_u8)
 @(require_results, enable_target_feature = "neon")
 vsri_n_u8 :: #force_inline proc "c" (a, b: uint8x8_t, $N: int32_t) -> uint8x8_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		when N == 8 {
-			return a
-		} else {
-			M :: max(uint8_t) >> uint8_t(N) ~ max(uint8_t)
-			return simd.bit_or(
-				simd.bit_and(a, uint8x8_t(M)),
-				simd.shr(b, uint8x8_t(N)),
-			)
-		}
+	when N == 8 {
+		return a
 	} else {
-		return transmute(uint8x8_t)_vshiftrins_v8i8(
-			transmute(int8x8_t)a,
-			transmute(int8x8_t)b,
-			int8x8_t(-N),
+		M :: max(uint8_t) >> uint8_t(N) ~ max(uint8_t)
+		return simd.bit_or(
+			simd.bit_and(a, uint8x8_t(M)),
+			simd.shr(b, uint8x8_t(N)),
 		)
 	}
 }
@@ -4013,18 +3708,14 @@ vsri_n_u8 :: #force_inline proc "c" (a, b: uint8x8_t, $N: int32_t) -> uint8x8_t 
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsri_n_s16)
 @(require_results, enable_target_feature = "neon")
 vsri_n_s16 :: #force_inline proc "c" (a, b: int16x4_t, $N: int32_t) -> int16x4_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		when N == 16 {
-			return a
-		} else {
-			M :: max(uint16_t) >> uint16_t(N) ~ max(uint16_t)
-			return transmute(int16x4_t)simd.bit_or(
-				simd.bit_and(transmute(uint16x4_t)a, uint16x4_t(M)),
-				simd.shr(transmute(uint16x4_t)b, uint16x4_t(N)),
-			)
-		}
+	when N == 16 {
+		return a
 	} else {
-		return _vshiftrins_v4i16(a, b, int16x4_t(-N))
+		M :: max(uint16_t) >> uint16_t(N) ~ max(uint16_t)
+		return transmute(int16x4_t)simd.bit_or(
+			simd.bit_and(transmute(uint16x4_t)a, uint16x4_t(M)),
+			simd.shr(transmute(uint16x4_t)b, uint16x4_t(N)),
+		)
 	}
 }
 
@@ -4033,21 +3724,13 @@ vsri_n_s16 :: #force_inline proc "c" (a, b: int16x4_t, $N: int32_t) -> int16x4_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsri_n_u16)
 @(require_results, enable_target_feature = "neon")
 vsri_n_u16 :: #force_inline proc "c" (a, b: uint16x4_t, $N: int32_t) -> uint16x4_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		when N == 16 {
-			return a
-		} else {
-			M :: max(uint16_t) >> uint16_t(N) ~ max(uint16_t)
-			return simd.bit_or(
-				simd.bit_and(a, uint16x4_t(M)),
-				simd.shr(b, uint16x4_t(N)),
-			)
-		}
+	when N == 16 {
+		return a
 	} else {
-		return transmute(uint16x4_t)_vshiftrins_v4i16(
-			transmute(int16x4_t)a,
-			transmute(int16x4_t)b,
-			int16x4_t(-N),
+		M :: max(uint16_t) >> uint16_t(N) ~ max(uint16_t)
+		return simd.bit_or(
+			simd.bit_and(a, uint16x4_t(M)),
+			simd.shr(b, uint16x4_t(N)),
 		)
 	}
 }
@@ -4057,18 +3740,14 @@ vsri_n_u16 :: #force_inline proc "c" (a, b: uint16x4_t, $N: int32_t) -> uint16x4
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsri_n_s32)
 @(require_results, enable_target_feature = "neon")
 vsri_n_s32 :: #force_inline proc "c" (a, b: int32x2_t, $N: int32_t) -> int32x2_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		when N == 32 {
-			return a
-		} else {
-			M :: max(uint32_t) >> uint32_t(N) ~ max(uint32_t)
-			return transmute(int32x2_t)simd.bit_or(
-				simd.bit_and(transmute(uint32x2_t)a, uint32x2_t(M)),
-				simd.shr(transmute(uint32x2_t)b, uint32x2_t(N)),
-			)
-		}
+	when N == 32 {
+		return a
 	} else {
-		return _vshiftrins_v2i32(a, b, int32x2_t(-N))
+		M :: max(uint32_t) >> uint32_t(N) ~ max(uint32_t)
+		return transmute(int32x2_t)simd.bit_or(
+			simd.bit_and(transmute(uint32x2_t)a, uint32x2_t(M)),
+			simd.shr(transmute(uint32x2_t)b, uint32x2_t(N)),
+		)
 	}
 }
 
@@ -4077,21 +3756,13 @@ vsri_n_s32 :: #force_inline proc "c" (a, b: int32x2_t, $N: int32_t) -> int32x2_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsri_n_u32)
 @(require_results, enable_target_feature = "neon")
 vsri_n_u32 :: #force_inline proc "c" (a, b: uint32x2_t, $N: int32_t) -> uint32x2_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		when N == 32 {
-			return a
-		} else {
-			M :: max(uint32_t) >> uint32_t(N) ~ max(uint32_t)
-			return simd.bit_or(
-				simd.bit_and(a, uint32x2_t(M)),
-				simd.shr(b, uint32x2_t(N)),
-			)
-		}
+	when N == 32 {
+		return a
 	} else {
-		return transmute(uint32x2_t)_vshiftrins_v2i32(
-			transmute(int32x2_t)a,
-			transmute(int32x2_t)b,
-			int32x2_t(-N),
+		M :: max(uint32_t) >> uint32_t(N) ~ max(uint32_t)
+		return simd.bit_or(
+			simd.bit_and(a, uint32x2_t(M)),
+			simd.shr(b, uint32x2_t(N)),
 		)
 	}
 }
@@ -4101,18 +3772,14 @@ vsri_n_u32 :: #force_inline proc "c" (a, b: uint32x2_t, $N: int32_t) -> uint32x2
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsri_n_s64)
 @(require_results, enable_target_feature = "neon")
 vsri_n_s64 :: #force_inline proc "c" (a, b: int64x1_t, $N: int32_t) -> int64x1_t where 1 <= N, N <= 64 {
-	when ODIN_ARCH == .arm64 {
-		when N == 64 {
-			return a
-		} else {
-			M :: max(uint64_t) >> uint64_t(N) ~ max(uint64_t)
-			return transmute(int64x1_t)simd.bit_or(
-				simd.bit_and(transmute(uint64x1_t)a, uint64x1_t(M)),
-				simd.shr(transmute(uint64x1_t)b, uint64x1_t(N)),
-			)
-		}
+	when N == 64 {
+		return a
 	} else {
-		return _vshiftrins_v1i64(a, b, int64x1_t(-N))
+		M :: max(uint64_t) >> uint64_t(N) ~ max(uint64_t)
+		return transmute(int64x1_t)simd.bit_or(
+			simd.bit_and(transmute(uint64x1_t)a, uint64x1_t(M)),
+			simd.shr(transmute(uint64x1_t)b, uint64x1_t(N)),
+		)
 	}
 }
 
@@ -4121,21 +3788,13 @@ vsri_n_s64 :: #force_inline proc "c" (a, b: int64x1_t, $N: int32_t) -> int64x1_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsri_n_u64)
 @(require_results, enable_target_feature = "neon")
 vsri_n_u64 :: #force_inline proc "c" (a, b: uint64x1_t, $N: int32_t) -> uint64x1_t where 1 <= N, N <= 64 {
-	when ODIN_ARCH == .arm64 {
-		when N == 64 {
-			return a
-		} else {
-			M :: max(uint64_t) >> uint64_t(N) ~ max(uint64_t)
-			return simd.bit_or(
-				simd.bit_and(a, uint64x1_t(M)),
-				simd.shr(b, uint64x1_t(N)),
-			)
-		}
+	when N == 64 {
+		return a
 	} else {
-		return transmute(uint64x1_t)_vshiftrins_v1i64(
-			transmute(int64x1_t)a,
-			transmute(int64x1_t)b,
-			int64x1_t(-N),
+		M :: max(uint64_t) >> uint64_t(N) ~ max(uint64_t)
+		return simd.bit_or(
+			simd.bit_and(a, uint64x1_t(M)),
+			simd.shr(b, uint64x1_t(N)),
 		)
 	}
 }
@@ -4145,18 +3804,14 @@ vsri_n_u64 :: #force_inline proc "c" (a, b: uint64x1_t, $N: int32_t) -> uint64x1
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsriq_n_s8)
 @(require_results, enable_target_feature = "neon")
 vsriq_n_s8 :: #force_inline proc "c" (a, b: int8x16_t, $N: int32_t) -> int8x16_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		when N == 8 {
-			return a
-		} else {
-			M :: max(uint8_t) >> uint8_t(N) ~ max(uint8_t)
-			return transmute(int8x16_t)simd.bit_or(
-				simd.bit_and(transmute(uint8x16_t)a, uint8x16_t(M)),
-				simd.shr(transmute(uint8x16_t)b, uint8x16_t(N)),
-			)
-		}
+	when N == 8 {
+		return a
 	} else {
-		return _vshiftrins_v16i8(a, b, int8x16_t(-N))
+		M :: max(uint8_t) >> uint8_t(N) ~ max(uint8_t)
+		return transmute(int8x16_t)simd.bit_or(
+			simd.bit_and(transmute(uint8x16_t)a, uint8x16_t(M)),
+			simd.shr(transmute(uint8x16_t)b, uint8x16_t(N)),
+		)
 	}
 }
 
@@ -4165,21 +3820,13 @@ vsriq_n_s8 :: #force_inline proc "c" (a, b: int8x16_t, $N: int32_t) -> int8x16_t
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsriq_n_u8)
 @(require_results, enable_target_feature = "neon")
 vsriq_n_u8 :: #force_inline proc "c" (a, b: uint8x16_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
-	when ODIN_ARCH == .arm64 {
-		when N == 8 {
-			return a
-		} else {
-			M :: max(uint8_t) >> uint8_t(N) ~ max(uint8_t)
-			return simd.bit_or(
-				simd.bit_and(a, uint8x16_t(M)),
-				simd.shr(b, uint8x16_t(N)),
-			)
-		}
+	when N == 8 {
+		return a
 	} else {
-		return transmute(uint8x16_t)_vshiftrins_v16i8(
-			transmute(int8x16_t)a,
-			transmute(int8x16_t)b,
-			int8x16_t(-N),
+		M :: max(uint8_t) >> uint8_t(N) ~ max(uint8_t)
+		return simd.bit_or(
+			simd.bit_and(a, uint8x16_t(M)),
+			simd.shr(b, uint8x16_t(N)),
 		)
 	}
 }
@@ -4189,18 +3836,14 @@ vsriq_n_u8 :: #force_inline proc "c" (a, b: uint8x16_t, $N: int32_t) -> uint8x16
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsriq_n_s16)
 @(require_results, enable_target_feature = "neon")
 vsriq_n_s16 :: #force_inline proc "c" (a, b: int16x8_t, $N: int32_t) -> int16x8_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		when N == 16 {
-			return a
-		} else {
-			M :: max(uint16_t) >> uint16_t(N) ~ max(uint16_t)
-			return transmute(int16x8_t)simd.bit_or(
-				simd.bit_and(transmute(uint16x8_t)a, uint16x8_t(M)),
-				simd.shr(transmute(uint16x8_t)b, uint16x8_t(N)),
-			)
-		}
+	when N == 16 {
+		return a
 	} else {
-		return _vshiftrins_v8i16(a, b, int16x8_t(-N))
+		M :: max(uint16_t) >> uint16_t(N) ~ max(uint16_t)
+		return transmute(int16x8_t)simd.bit_or(
+			simd.bit_and(transmute(uint16x8_t)a, uint16x8_t(M)),
+			simd.shr(transmute(uint16x8_t)b, uint16x8_t(N)),
+		)
 	}
 }
 
@@ -4209,21 +3852,13 @@ vsriq_n_s16 :: #force_inline proc "c" (a, b: int16x8_t, $N: int32_t) -> int16x8_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsriq_n_u16)
 @(require_results, enable_target_feature = "neon")
 vsriq_n_u16 :: #force_inline proc "c" (a, b: uint16x8_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
-	when ODIN_ARCH == .arm64 {
-		when N == 16 {
-			return a
-		} else {
-			M :: max(uint16_t) >> uint16_t(N) ~ max(uint16_t)
-			return simd.bit_or(
-				simd.bit_and(a, uint16x8_t(M)),
-				simd.shr(b, uint16x8_t(N)),
-			)
-		}
+	when N == 16 {
+		return a
 	} else {
-		return transmute(uint16x8_t)_vshiftrins_v8i16(
-			transmute(int16x8_t)a,
-			transmute(int16x8_t)b,
-			int16x8_t(-N),
+		M :: max(uint16_t) >> uint16_t(N) ~ max(uint16_t)
+		return simd.bit_or(
+			simd.bit_and(a, uint16x8_t(M)),
+			simd.shr(b, uint16x8_t(N)),
 		)
 	}
 }
@@ -4233,18 +3868,14 @@ vsriq_n_u16 :: #force_inline proc "c" (a, b: uint16x8_t, $N: int32_t) -> uint16x
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsriq_n_s32)
 @(require_results, enable_target_feature = "neon")
 vsriq_n_s32 :: #force_inline proc "c" (a, b: int32x4_t, $N: int32_t) -> int32x4_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		when N == 32 {
-			return a
-		} else {
-			M :: max(uint32_t) >> uint32_t(N) ~ max(uint32_t)
-			return transmute(int32x4_t)simd.bit_or(
-				simd.bit_and(transmute(uint32x4_t)a, uint32x4_t(M)),
-				simd.shr(transmute(uint32x4_t)b, uint32x4_t(N)),
-			)
-		}
+	when N == 32 {
+		return a
 	} else {
-		return _vshiftrins_v4i32(a, b, int32x4_t(-N))
+		M :: max(uint32_t) >> uint32_t(N) ~ max(uint32_t)
+		return transmute(int32x4_t)simd.bit_or(
+			simd.bit_and(transmute(uint32x4_t)a, uint32x4_t(M)),
+			simd.shr(transmute(uint32x4_t)b, uint32x4_t(N)),
+		)
 	}
 }
 
@@ -4253,21 +3884,13 @@ vsriq_n_s32 :: #force_inline proc "c" (a, b: int32x4_t, $N: int32_t) -> int32x4_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsriq_n_u32)
 @(require_results, enable_target_feature = "neon")
 vsriq_n_u32 :: #force_inline proc "c" (a, b: uint32x4_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
-	when ODIN_ARCH == .arm64 {
-		when N == 32 {
-			return a
-		} else {
-			M :: max(uint32_t) >> uint32_t(N) ~ max(uint32_t)
-			return simd.bit_or(
-				simd.bit_and(a, uint32x4_t(M)),
-				simd.shr(b, uint32x4_t(N)),
-			)
-		}
+	when N == 32 {
+		return a
 	} else {
-		return transmute(uint32x4_t)_vshiftrins_v4i32(
-			transmute(int32x4_t)a,
-			transmute(int32x4_t)b,
-			int32x4_t(-N),
+		M :: max(uint32_t) >> uint32_t(N) ~ max(uint32_t)
+		return simd.bit_or(
+			simd.bit_and(a, uint32x4_t(M)),
+			simd.shr(b, uint32x4_t(N)),
 		)
 	}
 }
@@ -4277,18 +3900,14 @@ vsriq_n_u32 :: #force_inline proc "c" (a, b: uint32x4_t, $N: int32_t) -> uint32x
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsriq_n_s64)
 @(require_results, enable_target_feature = "neon")
 vsriq_n_s64 :: #force_inline proc "c" (a, b: int64x2_t, $N: int32_t) -> int64x2_t where 1 <= N, N <= 64 {
-	when ODIN_ARCH == .arm64 {
-		when N == 64 {
-			return a
-		} else {
-			M :: max(uint64_t) >> uint64_t(N) ~ max(uint64_t)
-			return transmute(int64x2_t)simd.bit_or(
-				simd.bit_and(transmute(uint64x2_t)a, uint64x2_t(M)),
-				simd.shr(transmute(uint64x2_t)b, uint64x2_t(N)),
-			)
-		}
+	when N == 64 {
+		return a
 	} else {
-		return _vshiftrins_v2i64(a, b, int64x2_t(-N))
+		M :: max(uint64_t) >> uint64_t(N) ~ max(uint64_t)
+		return transmute(int64x2_t)simd.bit_or(
+			simd.bit_and(transmute(uint64x2_t)a, uint64x2_t(M)),
+			simd.shr(transmute(uint64x2_t)b, uint64x2_t(N)),
+		)
 	}
 }
 
@@ -4297,21 +3916,13 @@ vsriq_n_s64 :: #force_inline proc "c" (a, b: int64x2_t, $N: int32_t) -> int64x2_
 // [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsriq_n_u64)
 @(require_results, enable_target_feature = "neon")
 vsriq_n_u64 :: #force_inline proc "c" (a, b: uint64x2_t, $N: int32_t) -> uint64x2_t where 1 <= N, N <= 64 {
-	when ODIN_ARCH == .arm64 {
-		when N == 64 {
-			return a
-		} else {
-			M :: max(uint64_t) >> uint64_t(N) ~ max(uint64_t)
-			return simd.bit_or(
-				simd.bit_and(a, uint64x2_t(M)),
-				simd.shr(b, uint64x2_t(N)),
-			)
-		}
+	when N == 64 {
+		return a
 	} else {
-		return transmute(uint64x2_t)_vshiftrins_v2i64(
-			transmute(int64x2_t)a,
-			transmute(int64x2_t)b,
-			int64x2_t(-N),
+		M :: max(uint64_t) >> uint64_t(N) ~ max(uint64_t)
+		return simd.bit_or(
+			simd.bit_and(a, uint64x2_t(M)),
+			simd.shr(b, uint64x2_t(N)),
 		)
 	}
 }
@@ -6476,3373 +6087,3371 @@ vceqq_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
 	return simd.lanes_eq(a, b)
 }
 
-when ODIN_ARCH == .arm64 {
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl1_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl1_s8 :: #force_inline proc "c" (t: int8x16_t, idx: uint8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbl1(t, idx)
-		} else {
-			t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbl1(t, idx)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl1_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbl1_s8 :: #force_inline proc "c" (t: int8x16_t, idx: uint8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbl1(t, idx)
+	} else {
+		t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbl1(t, idx)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl1_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbl1_u8 :: #force_inline proc "c" (t: uint8x16_t, idx: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x8_t)_vqtbl1(transmute(int8x16_t)t, idx)
+	} else {
+		t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x8_t)_vqtbl1(transmute(int8x16_t)t, idx)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl1q_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbl1q_s8 :: #force_inline proc "c" (t: int8x16_t, idx: uint8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbl1q(t, idx)
+	} else {
+		t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbl1q(t, idx)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl1q_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbl1q_u8 :: #force_inline proc "c" (t: uint8x16_t, idx: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x16_t)_vqtbl1q(transmute(int8x16_t)t, idx)
+	} else {
+		t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x16_t)_vqtbl1q(transmute(int8x16_t)t, idx)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl2_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbl2_s8 :: #force_inline proc "c" (t: int8x16x2_t, idx: uint8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbl2(t.x, t.y, idx)
+	} else {
+		t := int8x16x2_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
 		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl1_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl1_u8 :: #force_inline proc "c" (t: uint8x16_t, idx: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x8_t)_vqtbl1(transmute(int8x16_t)t, idx)
-		} else {
-			t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x8_t)_vqtbl1(transmute(int8x16_t)t, idx)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl1q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl1q_s8 :: #force_inline proc "c" (t: int8x16_t, idx: uint8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbl1q(t, idx)
-		} else {
-			t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbl1q(t, idx)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl1q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl1q_u8 :: #force_inline proc "c" (t: uint8x16_t, idx: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x16_t)_vqtbl1q(transmute(int8x16_t)t, idx)
-		} else {
-			t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x16_t)_vqtbl1q(transmute(int8x16_t)t, idx)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl2_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl2_s8 :: #force_inline proc "c" (t: int8x16x2_t, idx: uint8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbl2(t.x, t.y, idx)
-		} else {
-			t := int8x16x2_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbl2(t.x, t.y, idx)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl2_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl2_u8 :: #force_inline proc "c" (t: uint8x16x2_t, idx: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x8_t)_vqtbl2(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				idx,
-			)
-		} else {
-			t := uint8x16x2_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x8_t)_vqtbl2(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				idx,
-			)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl2q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl2q_s8 :: #force_inline proc "c" (t: int8x16x2_t, idx: uint8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbl2q(t.x, t.y, idx)
-		} else {
-			t := int8x16x2_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbl2q(t.x, t.y, idx)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl2q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl2q_u8 :: #force_inline proc "c" (t: uint8x16x2_t, idx: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x16_t)_vqtbl2q(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				idx,
-			)
-		} else {
-			t := uint8x16x2_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x16_t)_vqtbl2q(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				idx,
-			)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl3_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl3_s8 :: #force_inline proc "c" (t: int8x16x3_t, idx: uint8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbl3(t.x, t.y, t.z, idx)
-		} else {
-			t := int8x16x3_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbl3(t.x, t.y, t.z, idx)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl3_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl3_u8 :: #force_inline proc "c" (t: uint8x16x3_t, idx: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x8_t)_vqtbl3(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				idx,
-			)
-		} else {
-			t := uint8x16x3_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x8_t)_vqtbl3(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				idx,
-			)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl3q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl3q_s8 :: #force_inline proc "c" (t: int8x16x3_t, idx: uint8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbl3q(t.x, t.y, t.z, idx)
-		} else {
-			t := int8x16x3_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbl3q(t.x, t.y, t.z, idx)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl3q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl3q_u8 :: #force_inline proc "c" (t: uint8x16x3_t, idx: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x16_t)_vqtbl3q(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				idx,
-			)
-		} else {
-			t := uint8x16x3_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x16_t)_vqtbl3q(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				idx,
-			)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl4_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl4_s8 :: #force_inline proc "c" (t: int8x16x4_t, idx: uint8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbl4(t.x, t.y, t.z, t.w, idx)
-		} else {
-			t := int8x16x4_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbl4(t.x, t.y, t.z, t.w, idx)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl4_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl4_u8 :: #force_inline proc "c" (t: uint8x16x4_t, idx: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x8_t)_vqtbl4(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				transmute(int8x16_t)t.w,
-				idx,
-			)
-		} else {
-			t := uint8x16x4_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x8_t)_vqtbl4(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				transmute(int8x16_t)t.w,
-				idx,
-			)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl4q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl4q_s8 :: #force_inline proc "c" (t: int8x16x4_t, idx: uint8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbl4q(t.x, t.y, t.z, t.w, idx)
-		} else {
-			t := int8x16x4_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbl4q(t.x, t.y, t.z, t.w, idx)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl4q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbl4q_u8 :: #force_inline proc "c" (t: uint8x16x4_t, idx: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x16_t)_vqtbl4q(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				transmute(int8x16_t)t.w,
-				idx,
-			)
-		} else {
-			t := uint8x16x4_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x16_t)_vqtbl4q(
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				transmute(int8x16_t)t.w,
-				idx,
-			)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx1_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx1_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x16_t, idx: uint8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbx1(v, t, idx)
-		} else {
-			v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbx1(v, t, idx)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx1_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx1_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x16_t, idx: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x8_t)_vqtbx1(
-				transmute(int8x8_t)v,
-				transmute(int8x16_t)t,
-				idx,
-			)
-		} else {
-			v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x8_t)_vqtbx1(
-				transmute(int8x8_t)v,
-				transmute(int8x16_t)t,
-				idx,
-			)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx1q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx1q_s8 :: #force_inline proc "c" (v: int8x16_t, t: int8x16_t, idx: uint8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbx1q(v, t, idx)
-		} else {
-			v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbx1q(v, t, idx)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx1q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx1q_u8 :: #force_inline proc "c" (v: uint8x16_t, t: uint8x16_t, idx: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x16_t)_vqtbx1q(
-				transmute(int8x16_t)v,
-				transmute(int8x16_t)t,
-				idx,
-			)
-		} else {
-			v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x16_t)_vqtbx1q(
-				transmute(int8x16_t)v,
-				transmute(int8x16_t)t,
-				idx,
-			)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx2_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx2_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x16x2_t, idx: uint8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbx2(v, t.x, t.y, idx)
-		} else {
-			v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := int8x16x2_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbx2(v, t.x, t.y, idx)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx2_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx2_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x16x2_t, idx: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x8_t)_vqtbx2(
-				transmute(int8x8_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				idx,
-			)
-		} else {
-			v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := uint8x16x2_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x8_t)_vqtbx2(
-				transmute(int8x8_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				idx,
-			)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx2q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx2q_s8 :: #force_inline proc "c" (v: int8x16_t, t: int8x16x2_t, idx: uint8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbx2q(v, t.x, t.y, idx)
-		} else {
-			v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := int8x16x2_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbx2q(v, t.x, t.y, idx)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx2q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx2q_u8 :: #force_inline proc "c" (v: uint8x16_t, t: uint8x16x2_t, idx: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x16_t)_vqtbx2q(
-				transmute(int8x16_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				idx,
-			)
-		} else {
-			v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := uint8x16x2_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x16_t)_vqtbx2q(
-				transmute(int8x16_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				idx,
-			)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx3_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx3_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x16x3_t, idx: uint8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbx3(v, t.x, t.y, t.z, idx)
-		} else {
-			v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := int8x16x3_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbx3(v, t.x, t.y, t.z, idx)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx3_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx3_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x16x3_t, idx: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x8_t)_vqtbx3(
-				transmute(int8x8_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				idx,
-			)
-		} else {
-			v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := uint8x16x3_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x8_t)_vqtbx3(
-				transmute(int8x8_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				idx,
-			)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx3q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx3q_s8 :: #force_inline proc "c" (v: int8x16_t, t: int8x16x3_t, idx: uint8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbx3q(v, t.x, t.y, t.z, idx)
-		} else {
-			v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := int8x16x3_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbx3q(v, t.x, t.y, t.z, idx)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx3q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx3q_u8 :: #force_inline proc "c" (v: uint8x16_t, t: uint8x16x3_t, idx: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x16_t)_vqtbx3q(
-				transmute(int8x16_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				idx,
-			)
-		} else {
-			v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := uint8x16x3_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x16_t)_vqtbx3q(
-				transmute(int8x16_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				idx,
-			)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx4_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx4_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x16x4_t, idx: uint8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbx4(v, t.x, t.y, t.z, t.w, idx)
-		} else {
-			v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := int8x16x4_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbx4(v, t.x, t.y, t.z, t.w, idx)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx4_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx4_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x16x4_t, idx: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x8_t)_vqtbx4(
-				transmute(int8x8_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				transmute(int8x16_t)t.w,
-				idx,
-			)
-		} else {
-			v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := uint8x16x4_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x8_t)_vqtbx4(
-				transmute(int8x8_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				transmute(int8x16_t)t.w,
-				idx,
-			)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx4q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx4q_s8 :: #force_inline proc "c" (v: int8x16_t, t: int8x16x4_t, idx: uint8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return _vqtbx4q(v, t.x, t.y, t.z, t.w, idx)
-		} else {
-			v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := int8x16x4_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := _vqtbx4q(v, t.x, t.y, t.z, t.w, idx)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Extended Table Lookup.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx4q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqtbx4q_u8 :: #force_inline proc "c" (v: uint8x16_t, t: uint8x16x4_t, idx: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return transmute(uint8x16_t)_vqtbx4q(
-				transmute(int8x16_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				transmute(int8x16_t)t.w,
-				idx,
-			)
-		} else {
-			v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			t := uint8x16x4_t {
-				simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-				simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
-			}
-			idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := transmute(uint8x16_t)_vqtbx4q(
-				transmute(int8x16_t)v,
-				transmute(int8x16_t)t.x,
-				transmute(int8x16_t)t.y,
-				transmute(int8x16_t)t.z,
-				transmute(int8x16_t)t.w,
-				idx,
-			)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Negate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vneg_s64)
-	@(require_results, enable_target_feature = "neon")
-	vneg_s64 :: #force_inline proc "c" (a: int64x1_t) -> int64x1_t {
-		return simd.neg(a)
-	}
-
-	// Negate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vnegd_s64)
-	@(require_results, enable_target_feature = "neon")
-	vnegd_s64 :: #force_inline proc "c" (a: int64_t) -> int64_t {
-		return -a
-	}
-
-	// Negate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vnegq_s64)
-	@(require_results, enable_target_feature = "neon")
-	vnegq_s64 :: #force_inline proc "c" (a: int64x2_t) -> int64x2_t {
-		return simd.neg(a)
-	}
-
-	// Signed saturating Negate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqneg_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqneg_s64 :: #force_inline proc "c" (a: int64x1_t) -> int64x1_t {
-		return _vqneg_s64(a)
-	}
-
-	// Signed saturating Negate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqnegq_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqnegq_s64 :: #force_inline proc "c" (a: int64x2_t) -> int64x2_t {
-		return _vqnegq_s64(a)
-	}
-
-	// Signed saturating Negate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqnegb_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqnegb_s8 :: #force_inline proc "c" (a: int8_t) -> int8_t {
-		return vget_lane_s8(vqneg_s8(vdup_n_s8(a)), 0)
-	}
-
-	// Signed saturating Negate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqnegh_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqnegh_s16 :: #force_inline proc "c" (a: int16_t) -> int16_t {
-		return vget_lane_s16(vqneg_s16(vdup_n_s16(a)), 0)
-	}
-
-	// Signed saturating Negate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqnegs_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqnegs_s32 :: #force_inline proc "c" (a: int32_t) -> int32_t {
-		return vget_lane_s32(vqneg_s32(vdup_n_s32(a)), 0)
-	}
-
-	// Signed saturating Negate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqnegd_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqnegd_s64 :: #force_inline proc "c" (a: int64_t) -> int64_t {
-		return vget_lane_s64(vqneg_s64(vdup_n_s64(a)), 0)
-	}
-
-	// Signed Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshld_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vshld_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int64_t where 0 <= N, N < 64 {
-		return v << uint64_t(N)
-	}
-
-	// Unsigned Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshld_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vshld_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint64_t where 0 <= N, N < 64 {
-		return v << uint64_t(N)
-	}
-
-	// Signed Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshld_s64)
-	@(require_results, enable_target_feature = "neon")
-	vshld_s64 :: #force_inline proc "c" (a: int64_t, b: int64_t) -> int64_t {
-		return transmute(int64_t)vshl_s64(transmute(int64x1_t)a, transmute(int64x1_t)b)
-	}
-
-	// Unsigned Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshld_u64)
-	@(require_results, enable_target_feature = "neon")
-	vshld_u64 :: #force_inline proc "c" (a: uint64_t, b: int64_t) -> uint64_t {
-		return transmute(uint64_t)vshl_u64(transmute(uint64x1_t)a, transmute(int64x1_t)b)
-	}
-
-	// Signed Rounding Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshld_s64)
-	@(require_results, enable_target_feature = "neon")
-	vrshld_s64 :: #force_inline proc "c" (a: int64_t, b: int64_t) -> int64_t {
-		return _vrshld_s64(a, b)
-	}
-
-	// Unsigned Rounding Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshld_u64)
-	@(require_results, enable_target_feature = "neon")
-	vrshld_u64 :: #force_inline proc "c" (a: uint64_t, b: int64_t) -> uint64_t {
-		return _vrshld_u64(a, b)
-	}
-
-	// Signed Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshld_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqshld_s64 :: #force_inline proc "c" (a: int64_t, b: int64_t) -> int64_t {
-		return _vqshld_s64(a, b)
-	}
-
-	// Unsigned Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshld_u64)
-	@(require_results, enable_target_feature = "neon")
-	vqshld_u64 :: #force_inline proc "c" (a: uint64_t, b: int64_t) -> uint64_t {
-		return _vqshld_u64(a, b)
-	}
-
-	// Signed Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlb_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqshlb_s8 :: #force_inline proc "c" (a: int8_t, b: int8_t) -> int8_t {
-		c := vqshl_s8(int8x8_t(a), int8x8_t(b))
-		return vget_lane_s8(c, 0)
-	}
-
-	// Unsigned Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlb_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqshlb_u8 :: #force_inline proc "c" (a: uint8_t, b: int8_t) -> uint8_t {
-		c := vqshl_u8(uint8x8_t(a), int8x8_t(b))
-		return vget_lane_u8(c, 0)
-	}
-
-	// Signed Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlh_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqshlh_s16 :: #force_inline proc "c" (a: int16_t, b: int16_t) -> int16_t {
-		c := vqshl_s16(int16x4_t(a), int16x4_t(b))
-		return vget_lane_s16(c, 0)
-	}
-
-	// Unsigned Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlh_u16)
-	@(require_results, enable_target_feature = "neon")
-	vqshlh_u16 :: #force_inline proc "c" (a: uint16_t, b: int16_t) -> uint16_t {
-		c := vqshl_u16(uint16x4_t(a), int16x4_t(b))
-		return vget_lane_u16(c, 0)
-	}
-
-	// Signed Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshls_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqshls_s32 :: #force_inline proc "c" (a: int32_t, b: int32_t) -> int32_t {
-		c := vqshl_s32(int32x2_t(a), int32x2_t(b))
-		return vget_lane_s32(c, 0)
-	}
-
-	// Unsigned Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshls_u32)
-	@(require_results, enable_target_feature = "neon")
-	vqshls_u32 :: #force_inline proc "c" (a: uint32_t, b: int32_t) -> uint32_t {
-		c := vqshl_u32(uint32x2_t(a), int32x2_t(b))
-		return vget_lane_u32(c, 0)
-	}
-
-	// Signed Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshld_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqshld_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int64_t where 0 <= N, N < 64 {
-		return vget_lane_s64(vqshl_n_s64(int64x1_t(v), N), 0)
-	}
-
-	// Unsigned Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshld_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vqshld_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint64_t where 0 <= N, N < 64 {
-		return vget_lane_u64(vqshl_n_u64(uint64x1_t(v), N), 0)
-	}
-
-	// Signed Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlb_n_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqshlb_n_s8 :: #force_inline proc "c" (v: int8_t, $N: int32_t) -> int8_t where 0 <= N, N < 8 {
-		return vget_lane_s8(vqshl_n_s8(int8x8_t(v), N), 0)
-	}
-
-	// Unsigned Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlb_n_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqshlb_n_u8 :: #force_inline proc "c" (v: uint8_t, $N: int32_t) -> uint8_t where 0 <= N, N < 8 {
-		return vget_lane_u8(vqshl_n_u8(uint8x8_t(v), N), 0)
-	}
-
-	// Signed Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlh_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqshlh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> int16_t where 0 <= N, N < 16 {
-		return vget_lane_s16(vqshl_n_s16(int16x4_t(v), N), 0)
-	}
-
-	// Unsigned Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlh_n_u16)
-	@(require_results, enable_target_feature = "neon")
-	vqshlh_n_u16 :: #force_inline proc "c" (v: uint16_t, $N: int32_t) -> uint16_t where 0 <= N, N < 16 {
-		return vget_lane_u16(vqshl_n_u16(uint16x4_t(v), N), 0)
-	}
-
-	// Signed Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshls_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqshls_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> int32_t where 0 <= N, N < 32 {
-		return vget_lane_s32(vqshl_n_s32(int32x2_t(v), N), 0)
-	}
-
-	// Unsigned Saturating Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshls_n_u32)
-	@(require_results, enable_target_feature = "neon")
-	vqshls_n_u32 :: #force_inline proc "c" (v: uint32_t, $N: int32_t) -> uint32_t where 0 <= N, N < 32 {
-		return vget_lane_u32(vqshl_n_u32(uint32x2_t(v), N), 0)
-	}
-
-	// Signed Saturating Shift Left Unsigned.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlub_n_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqshlub_n_s8 :: #force_inline proc "c" (v: int8_t, $N: int32_t) -> uint8_t where 0 <= N, N < 8 {
-		return vget_lane_u8(vqshlu_n_s8(int8x8_t(v), N), 0)
-	}
-
-	// Signed Saturating Shift Left Unsigned.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshluh_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqshluh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> uint16_t where 0 <= N, N < 16 {
-		return vget_lane_u16(vqshlu_n_s16(int16x4_t(v), N), 0)
-	}
-
-	// Signed Saturating Shift Left Unsigned.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlus_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqshlus_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> uint32_t where 0 <= N, N < 32 {
-		return vget_lane_u32(vqshlu_n_s32(int32x2_t(v), N), 0)
-	}
-
-	// Signed Saturating Shift Left Unsigned.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlud_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqshlud_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> uint64_t where 0 <= N, N < 64 {
-		return vget_lane_u64(vqshlu_n_s64(int64x1_t(v), N), 0)
-	}
-
-	// Signed Saturating Rounding Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshlb_s8)
-	@(require_results, enable_target_feature = "neon")
-	vqrshlb_s8 :: #force_inline proc "c" (a: int8_t, b: int8_t) -> int8_t {
-		c := vqrshl_s8(int8x8_t(a), int8x8_t(b))
-		return vget_lane_s8(c, 0)
-	}
-
-	// Unsigned Saturating Rounding Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshlb_u8)
-	@(require_results, enable_target_feature = "neon")
-	vqrshlb_u8 :: #force_inline proc "c" (a: uint8_t, b: int8_t) -> uint8_t {
-		c := vqrshl_u8(uint8x8_t(a), int8x8_t(b))
-		return vget_lane_u8(c, 0)
-	}
-
-	// Signed Saturating Rounding Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshlh_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqrshlh_s16 :: #force_inline proc "c" (a: int16_t, b: int16_t) -> int16_t {
-		c := vqrshl_s16(int16x4_t(a), int16x4_t(b))
-		return vget_lane_s16(c, 0)
-	}
-
-	// Unsigned Saturating Rounding Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshlh_u16)
-	@(require_results, enable_target_feature = "neon")
-	vqrshlh_u16 :: #force_inline proc "c" (a: uint16_t, b: int16_t) -> uint16_t {
-		c := vqrshl_u16(uint16x4_t(a), int16x4_t(b))
-		return vget_lane_u16(c, 0)
-	}
-
-	// Signed Saturating Rounding Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshls_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqrshls_s32 :: #force_inline proc "c" (a: int32_t, b: int32_t) -> int32_t {
-		return _vqrshls_s32(a, b)
-	}
-
-	// Unsigned Saturating Rounding Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshls_u32)
-	@(require_results, enable_target_feature = "neon")
-	vqrshls_u32 :: #force_inline proc "c" (a: uint32_t, b: int32_t) -> uint32_t {
-		return _vqrshls_u32(a, b)
-	}
-
-	// Signed Saturating Rounding Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshld_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqrshld_s64 :: #force_inline proc "c" (a: int64_t, b: int64_t) -> int64_t {
-		return _vqrshld_s64(a, b)
-	}
-
-	// Unsigned Saturating Rounding Shift Left.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshld_u64)
-	@(require_results, enable_target_feature = "neon")
-	vqrshld_u64 :: #force_inline proc "c" (a: uint64_t, b: int64_t) -> uint64_t {
-		return _vqrshld_u64(a, b)
-	}
-
-	// Signed Shift Left Long.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_s8)
-	@(require_results, enable_target_feature = "neon")
-	vshll_high_n_s8 :: #force_inline proc "c" (v: int8x16_t, $N: int32_t) -> int16x8_t where 0 <= N, N < 8 {
-		return vshll_n_s8(vget_high_s8(v), N)
-	}
-
-	// Unsigned Shift Left Long.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_u8)
-	@(require_results, enable_target_feature = "neon")
-	vshll_high_n_u8 :: #force_inline proc "c" (v: uint8x16_t, $N: int32_t) -> uint16x8_t where 0 <= N, N < 8 {
-		return vshll_n_u8(vget_high_u8(v), N)
-	}
-
-	// Signed Shift Left Long.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vshll_high_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> int32x4_t where 0 <= N, N < 16 {
-		return vshll_n_s16(vget_high_s16(v), N)
-	}
-
-	// Unsigned Shift Left Long.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_u16)
-	@(require_results, enable_target_feature = "neon")
-	vshll_high_n_u16 :: #force_inline proc "c" (v: uint16x8_t, $N: int32_t) -> uint32x4_t where 0 <= N, N < 16 {
-		return vshll_n_u16(vget_high_u16(v), N)
-	}
-
-	// Signed Shift Left Long.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vshll_high_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> int64x2_t where 0 <= N, N < 32 {
-		return vshll_n_s32(vget_high_s32(v), N)
-	}
-
-	// Unsigned Shift Left Long.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_u32)
-	@(require_results, enable_target_feature = "neon")
-	vshll_high_n_u32 :: #force_inline proc "c" (v: uint32x4_t, $N: int32_t) -> uint64x2_t where 0 <= N, N < 32 {
-		return vshll_n_u32(vget_high_u32(v), N)
-	}
-
-	// Shift Left and Insert.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vslid_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vslid_n_s64 :: #force_inline proc "c" (a, b: int64_t, $N: int32_t) -> int64_t where 0 <= N, N < 64 {
-		return transmute(int64_t)vsli_n_s64(
-			transmute(int64x1_t)a,
-			transmute(int64x1_t)b,
-			N,
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbl2(t.x, t.y, idx)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl2_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbl2_u8 :: #force_inline proc "c" (t: uint8x16x2_t, idx: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x8_t)_vqtbl2(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			idx,
 		)
-	}
-
-	// Shift Left and Insert.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vslid_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vslid_n_u64 :: #force_inline proc "c" (a, b: uint64_t, $N: int32_t) -> uint64_t where 0 <= N, N < 64 {
-		return transmute(uint64_t)vsli_n_u64(
-			transmute(uint64x1_t)a,
-			transmute(uint64x1_t)b,
-			N,
+	} else {
+		t := uint8x16x2_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x8_t)_vqtbl2(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			idx,
 		)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
 	}
+}
 
-	// Signed Shift Right.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrd_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vshrd_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int64_t where 1 <= N, N <= 64 {
-		when N == 64 { M :: 63 } else { M :: N }
-		return v >> uint64_t(M)
-	}
-
-	// Unsigned Shift Right.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrd_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vshrd_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint64_t where 1 <= N, N <= 64 {
-		when N == 64 {
-			return uint64_t(0)
-		} else {
-			return v >> uint64_t(N)
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl2q_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbl2q_s8 :: #force_inline proc "c" (t: int8x16x2_t, idx: uint8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbl2q(t.x, t.y, idx)
+	} else {
+		t := int8x16x2_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
 		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbl2q(t.x, t.y, idx)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
 	}
+}
 
-	// Signed Rounding Shift Right.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrd_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vrshrd_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int64_t where 1 <= N, N <= 64 {
-		return vrshld_s64(v, int64_t(-N))
-	}
-
-	// Unsigned Rounding Shift Right.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrd_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vrshrd_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint64_t where 1 <= N, N <= 64 {
-		return vrshld_u64(v, int64_t(-N))
-	}
-
-	// Signed Shift Right and Accumulate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsrad_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vsrad_n_s64 :: #force_inline proc "c" (a, b: int64_t, $N: int32_t) -> int64_t where 1 <= N, N <= 64 {
-		return a + vshrd_n_s64(b, N)
-	}
-
-	// Unsigned Shift Right and Accumulate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsrad_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vsrad_n_u64 :: #force_inline proc "c" (a, b: uint64_t, $N: int32_t) -> uint64_t where 1 <= N, N <= 64 {
-		return a + vshrd_n_u64(b, N)
-	}
-
-	// Signed Rounding Shift Right and Accumulate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrsrad_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vrsrad_n_s64 :: #force_inline proc "c" (a, b: int64_t, $N: int32_t) -> int64_t where 1 <= N, N <= 64 {
-		return a + vrshrd_n_s64(b, N)
-	}
-
-	// Unsigned Rounding Shift Right and Accumulate.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrsrad_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vrsrad_n_u64 :: #force_inline proc "c" (a, b: uint64_t, $N: int32_t) -> uint64_t where 1 <= N, N <= 64 {
-		return a + vrshrd_n_u64(b, N)
-	}
-
-	// Signed Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vshrn_high_n_s16 :: #force_inline proc "c" (r: int8x8_t, v: int16x8_t, $N: int32_t) -> int8x16_t where 1 <= N, N <= 8 {
-		return vcombine_s8(r, vshrn_n_s16(v, N))
-	}
-
-	// Unsigned Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_u16)
-	@(require_results, enable_target_feature = "neon")
-	vshrn_high_n_u16 :: #force_inline proc "c" (r: uint8x8_t, v: uint16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
-		return vcombine_u8(r, vshrn_n_u16(v, N))
-	}
-
-	// Signed Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vshrn_high_n_s32 :: #force_inline proc "c" (r: int16x4_t, v: int32x4_t, $N: int32_t) -> int16x8_t where 1 <= N, N <= 16 {
-		return vcombine_s16(r, vshrn_n_s32(v, N))
-	}
-
-	// Unsigned Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_u32)
-	@(require_results, enable_target_feature = "neon")
-	vshrn_high_n_u32 :: #force_inline proc "c" (r: uint16x4_t, v: uint32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
-		return vcombine_u16(r, vshrn_n_u32(v, N))
-	}
-
-	// Signed Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vshrn_high_n_s64 :: #force_inline proc "c" (r: int32x2_t, v: int64x2_t, $N: int32_t) -> int32x4_t where 1 <= N, N <= 32 {
-		return vcombine_s32(r, vshrn_n_s64(v, N))
-	}
-
-	// Unsigned Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vshrn_high_n_u64 :: #force_inline proc "c" (r: uint32x2_t, v: uint64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
-		return vcombine_u32(r, vshrn_n_u64(v, N))
-	}
-
-	// Signed Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqshrn_high_n_s16 :: #force_inline proc "c" (r: int8x8_t, v: int16x8_t, $N: int32_t) -> int8x16_t where 1 <= N, N <= 8 {
-		return vcombine_s8(r, vqshrn_n_s16(v, N))
-	}
-
-	// Unsigned Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_u16)
-	@(require_results, enable_target_feature = "neon")
-	vqshrn_high_n_u16 :: #force_inline proc "c" (r: uint8x8_t, v: uint16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
-		return vcombine_u8(r, vqshrn_n_u16(v, N))
-	}
-
-	// Signed Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqshrn_high_n_s32 :: #force_inline proc "c" (r: int16x4_t, v: int32x4_t, $N: int32_t) -> int16x8_t where 1 <= N, N <= 16 {
-		return vcombine_s16(r, vqshrn_n_s32(v, N))
-	}
-
-	// Unsigned Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_u32)
-	@(require_results, enable_target_feature = "neon")
-	vqshrn_high_n_u32 :: #force_inline proc "c" (r: uint16x4_t, v: uint32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
-		return vcombine_u16(r, vqshrn_n_u32(v, N))
-	}
-
-	// Signed Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqshrn_high_n_s64 :: #force_inline proc "c" (r: int32x2_t, v: int64x2_t, $N: int32_t) -> int32x4_t where 1 <= N, N <= 32 {
-		return vcombine_s32(r, vqshrn_n_s64(v, N))
-	}
-
-	// Unsigned Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vqshrn_high_n_u64 :: #force_inline proc "c" (r: uint32x2_t, v: uint64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
-		return vcombine_u32(r, vqshrn_n_u64(v, N))
-	}
-
-	// Signed Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrnh_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqshrnh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> int8_t where 1 <= N, N <= 8 {
-		return vget_lane_s8(vqshrn_n_s16(int16x8_t(v), N), 0)
-	}
-
-	// Unsigned Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrnh_n_u16)
-	@(require_results, enable_target_feature = "neon")
-	vqshrnh_n_u16 :: #force_inline proc "c" (v: uint16_t, $N: int32_t) -> uint8_t where 1 <= N, N <= 8 {
-		return vget_lane_u8(vqshrn_n_u16(uint16x8_t(v), N), 0)
-	}
-
-	// Signed Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrns_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqshrns_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> int16_t where 1 <= N, N <= 16 {
-		return vget_lane_s16(vqshrn_n_s32(int32x4_t(v), N), 0)
-	}
-
-	// Unsigned Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrns_n_u32)
-	@(require_results, enable_target_feature = "neon")
-	vqshrns_n_u32 :: #force_inline proc "c" (v: uint32_t, $N: int32_t) -> uint16_t where 1 <= N, N <= 16 {
-		return vget_lane_u16(vqshrn_n_u32(uint32x4_t(v), N), 0)
-	}
-
-	// Signed Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrnd_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqshrnd_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int32_t where 1 <= N, N <= 32 {
-		return _vqshrnd_n_s64(v, N)
-	}
-
-	// Unsigned Saturating Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrnd_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vqshrnd_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint32_t where 1 <= N, N <= 32 {
-		return _vqshrnd_n_u64(v, N)
-	}
-
-	// Signed Saturating Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrun_high_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqshrun_high_n_s16 :: #force_inline proc "c" (r: uint8x8_t, v: int16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
-		return vcombine_u8(r, vqshrun_n_s16(v, N))
-	}
-
-	// Signed Saturating Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrun_high_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqshrun_high_n_s32 :: #force_inline proc "c" (r: uint16x4_t, v: int32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
-		return vcombine_u16(r, vqshrun_n_s32(v, N))
-	}
-
-	// Signed Saturating Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrun_high_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqshrun_high_n_s64 :: #force_inline proc "c" (r: uint32x2_t, v: int64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
-		return vcombine_u32(r, vqshrun_n_s64(v, N))
-	}
-
-	// Signed Saturating Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrunh_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqshrunh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> uint8_t where 1 <= N, N <= 8 {
-		return vget_lane_u8(vqshrun_n_s16(int16x8_t(v), N), 0)
-	}
-
-	// Signed Saturating Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshruns_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqshruns_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> uint16_t where 1 <= N, N <= 16 {
-		return vget_lane_u16(vqshrun_n_s32(int32x4_t(v), N), 0)
-	}
-
-	// Signed Saturating Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrund_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqshrund_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> uint32_t where 1 <= N, N <= 32 {
-		return vget_lane_u32(vqshrun_n_s64(int64x2_t(v), N), 0)
-	}
-
-	// Signed Rounding Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vrshrn_high_n_s16 :: #force_inline proc "c" (r: int8x8_t, v: int16x8_t, $N: int32_t) -> int8x16_t where 1 <= N, N <= 8 {
-		return vcombine_s8(r, vrshrn_n_s16(v, N))
-	}
-
-	// Unsigned Rounding Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_u16)
-	@(require_results, enable_target_feature = "neon")
-	vrshrn_high_n_u16 :: #force_inline proc "c" (r: uint8x8_t, v: uint16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
-		return vcombine_u8(r, vrshrn_n_u16(v, N))
-	}
-
-	// Signed Rounding Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vrshrn_high_n_s32 :: #force_inline proc "c" (r: int16x4_t, v: int32x4_t, $N: int32_t) -> int16x8_t where 1 <= N, N <= 16 {
-		return vcombine_s16(r, vrshrn_n_s32(v, N))
-	}
-
-	// Unsigned Rounding Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_u32)
-	@(require_results, enable_target_feature = "neon")
-	vrshrn_high_n_u32 :: #force_inline proc "c" (r: uint16x4_t, v: uint32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
-		return vcombine_u16(r, vrshrn_n_u32(v, N))
-	}
-
-	// Signed Rounding Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vrshrn_high_n_s64 :: #force_inline proc "c" (r: int32x2_t, v: int64x2_t, $N: int32_t) -> int32x4_t where 1 <= N, N <= 32 {
-		return vcombine_s32(r, vrshrn_n_s64(v, N))
-	}
-
-	// Unsigned Rounding Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vrshrn_high_n_u64 :: #force_inline proc "c" (r: uint32x2_t, v: uint64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
-		return vcombine_u32(r, vrshrn_n_u64(v, N))
-	}
-
-	// Signed Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrn_high_n_s16 :: #force_inline proc "c" (r: int8x8_t, v: int16x8_t, $N: int32_t) -> int8x16_t where 1 <= N, N <= 8 {
-		return vcombine_s8(r, vqrshrn_n_s16(v, N))
-	}
-
-	// Unsigned Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_u16)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrn_high_n_u16 :: #force_inline proc "c" (r: uint8x8_t, v: uint16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
-		return vcombine_u8(r, vqrshrn_n_u16(v, N))
-	}
-
-	// Signed Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrn_high_n_s32 :: #force_inline proc "c" (r: int16x4_t, v: int32x4_t, $N: int32_t) -> int16x8_t where 1 <= N, N <= 16 {
-		return vcombine_s16(r, vqrshrn_n_s32(v, N))
-	}
-
-	// Unsigned Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_u32)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrn_high_n_u32 :: #force_inline proc "c" (r: uint16x4_t, v: uint32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
-		return vcombine_u16(r, vqrshrn_n_u32(v, N))
-	}
-
-	// Signed Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrn_high_n_s64 :: #force_inline proc "c" (r: int32x2_t, v: int64x2_t, $N: int32_t) -> int32x4_t where 1 <= N, N <= 32 {
-		return vcombine_s32(r, vqrshrn_n_s64(v, N))
-	}
-
-	// Unsigned Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrn_high_n_u64 :: #force_inline proc "c" (r: uint32x2_t, v: uint64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
-		return vcombine_u32(r, vqrshrn_n_u64(v, N))
-	}
-
-	// Signed Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrnh_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrnh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> int8_t where 1 <= N, N <= 8 {
-		return vget_lane_s8(vqrshrn_n_s16(int16x8_t(v), N), 0)
-	}
-
-	// Unsigned Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrnh_n_u16)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrnh_n_u16 :: #force_inline proc "c" (v: uint16_t, $N: int32_t) -> uint8_t where 1 <= N, N <= 8 {
-		return vget_lane_u8(vqrshrn_n_u16(uint16x8_t(v), N), 0)
-	}
-
-	// Signed Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrns_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrns_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> int16_t where 1 <= N, N <= 16 {
-		return vget_lane_s16(vqrshrn_n_s32(int32x4_t(v), N), 0)
-	}
-
-	// Unsigned Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrns_n_u32)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrns_n_u32 :: #force_inline proc "c" (v: uint32_t, $N: int32_t) -> uint16_t where 1 <= N, N <= 16 {
-		return vget_lane_u16(vqrshrn_n_u32(uint32x4_t(v), N), 0)
-	}
-
-	// Signed Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrnd_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrnd_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int32_t where 1 <= N, N <= 32 {
-		return vget_lane_s32(vqrshrn_n_s64(int64x2_t(v), N), 0)
-	}
-
-	// Unsigned Saturating Rounded Shift Right Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrnd_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrnd_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint32_t where 1 <= N, N <= 32 {
-		return vget_lane_u32(vqrshrn_n_u64(uint64x2_t(v), N), 0)
-	}
-
-	// Signed Saturating Rounded Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrun_high_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrun_high_n_s16 :: #force_inline proc "c" (r: uint8x8_t, v: int16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
-		return vcombine_u8(r, vqrshrun_n_s16(v, N))
-	}
-
-	// Signed Saturating Rounded Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrun_high_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrun_high_n_s32 :: #force_inline proc "c" (r: uint16x4_t, v: int32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
-		return vcombine_u16(r, vqrshrun_n_s32(v, N))
-	}
-
-	// Signed Saturating Rounded Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrun_high_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrun_high_n_s64 :: #force_inline proc "c" (r: uint32x2_t, v: int64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
-		return vcombine_u32(r, vqrshrun_n_s64(v, N))
-	}
-
-	// Signed Saturating Rounded Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrunh_n_s16)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrunh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> uint8_t where 1 <= N, N <= 8 {
-		return vget_lane_u8(vqrshrun_n_s16(int16x8_t(v), N), 0)
-	}
-
-	// Signed Saturating Rounded Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshruns_n_s32)
-	@(require_results, enable_target_feature = "neon")
-	vqrshruns_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> uint16_t where 1 <= N, N <= 16 {
-		return vget_lane_u16(vqrshrun_n_s32(int32x4_t(v), N), 0)
-	}
-
-	// Signed Saturating Rounded Shift Right Unsigned Narrow.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrund_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vqrshrund_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> uint32_t where 1 <= N, N <= 32 {
-		return vget_lane_u32(vqrshrun_n_s64(int64x2_t(v), N), 0)
-	}
-
-	// Shift Right and Insert.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsrid_n_s64)
-	@(require_results, enable_target_feature = "neon")
-	vsrid_n_s64 :: #force_inline proc "c" (a, b: int64_t, $N: int32_t) -> int64_t where 1 <= N, N <= 64 {
-		return transmute(int64_t)vsri_n_s64(
-			transmute(int64x1_t)a,
-			transmute(int64x1_t)b,
-			N,
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl2q_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbl2q_u8 :: #force_inline proc "c" (t: uint8x16x2_t, idx: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x16_t)_vqtbl2q(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			idx,
 		)
-	}
-
-	// Shift Right and Insert.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsrid_n_u64)
-	@(require_results, enable_target_feature = "neon")
-	vsrid_n_u64 :: #force_inline proc "c" (a, b: uint64_t, $N: int32_t) -> uint64_t where 1 <= N, N <= 64 {
-		return transmute(uint64_t)vsri_n_u64(
-			transmute(uint64x1_t)a,
-			transmute(uint64x1_t)b,
-			N,
+	} else {
+		t := uint8x16x2_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x16_t)_vqtbl2q(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			idx,
 		)
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_s8)
-	@(require_results, enable_target_feature = "neon")
-	vzip1_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_u8)
-	@(require_results, enable_target_feature = "neon")
-	vzip1_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_s16)
-	@(require_results, enable_target_feature = "neon")
-	vzip1_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 4, 1, 5)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 4, 1, 5)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_u16)
-	@(require_results, enable_target_feature = "neon")
-	vzip1_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 4, 1, 5)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 4, 1, 5)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_s32)
-	@(require_results, enable_target_feature = "neon")
-	vzip1_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_u32)
-	@(require_results, enable_target_feature = "neon")
-	vzip1_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vzip1q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 16, 1, 17, 2, 18, 3, 19, 4, 20, 5, 21, 6, 22, 7, 23)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 16, 1, 17, 2, 18, 3, 19, 4, 20, 5, 21, 6, 22, 7, 23)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vzip1q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 16, 1, 17, 2, 18, 3, 19, 4, 20, 5, 21, 6, 22, 7, 23)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 16, 1, 17, 2, 18, 3, 19, 4, 20, 5, 21, 6, 22, 7, 23)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_s16)
-	@(require_results, enable_target_feature = "neon")
-	vzip1q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_u16)
-	@(require_results, enable_target_feature = "neon")
-	vzip1q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_s32)
-	@(require_results, enable_target_feature = "neon")
-	vzip1q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 4, 1, 5)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 4, 1, 5)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_u32)
-	@(require_results, enable_target_feature = "neon")
-	vzip1q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 4, 1, 5)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 4, 1, 5)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_s64)
-	@(require_results, enable_target_feature = "neon")
-	vzip1q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Zip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_u64)
-	@(require_results, enable_target_feature = "neon")
-	vzip1q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_s8)
-	@(require_results, enable_target_feature = "neon")
-	vzip2_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_u8)
-	@(require_results, enable_target_feature = "neon")
-	vzip2_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_s16)
-	@(require_results, enable_target_feature = "neon")
-	vzip2_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 2, 6, 3, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 2, 6, 3, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_u16)
-	@(require_results, enable_target_feature = "neon")
-	vzip2_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 2, 6, 3, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 2, 6, 3, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_s32)
-	@(require_results, enable_target_feature = "neon")
-	vzip2_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_u32)
-	@(require_results, enable_target_feature = "neon")
-	vzip2_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vzip2q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 8, 24, 9, 25, 10, 26, 11, 27, 12, 28, 13, 29, 14, 30, 15, 31)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 8, 24, 9, 25, 10, 26, 11, 27, 12, 28, 13, 29, 14, 30, 15, 31)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vzip2q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 8, 24, 9, 25, 10, 26, 11, 27, 12, 28, 13, 29, 14, 30, 15, 31)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 8, 24, 9, 25, 10, 26, 11, 27, 12, 28, 13, 29, 14, 30, 15, 31)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_s16)
-	@(require_results, enable_target_feature = "neon")
-	vzip2q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_u16)
-	@(require_results, enable_target_feature = "neon")
-	vzip2q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_s32)
-	@(require_results, enable_target_feature = "neon")
-	vzip2q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 2, 6, 3, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 2, 6, 3, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_u32)
-	@(require_results, enable_target_feature = "neon")
-	vzip2q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 2, 6, 3, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 2, 6, 3, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_s64)
-	@(require_results, enable_target_feature = "neon")
-	vzip2q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Zip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_u64)
-	@(require_results, enable_target_feature = "neon")
-	vzip2q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_s8)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_u8)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_s16)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2, 4, 6)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 2, 4, 6)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_u16)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2, 4, 6)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 2, 4, 6)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_s32)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_u32)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_s16)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_u16)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_s32)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2, 4, 6)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 2, 4, 6)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_u32)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2, 4, 6)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 2, 4, 6)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_s64)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Unzip vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_u64)
-	@(require_results, enable_target_feature = "neon")
-	vuzp1q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_s8)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_u8)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_s16)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3, 5, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 3, 5, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_u16)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3, 5, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 3, 5, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_s32)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_u32)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_s16)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_u16)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_s32)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3, 5, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 3, 5, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_u32)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3, 5, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 3, 5, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_s64)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Unzip vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_u64)
-	@(require_results, enable_target_feature = "neon")
-	vuzp2q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Reverse bit order.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrbit_s8)
-	@(require_results, enable_target_feature = "neon")
-	vrbit_s8 :: #force_inline proc "c" (a: int8x8_t) -> int8x8_t {
-		return simd.reverse_bits(a)
-	}
-
-	// Reverse bit order.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrbit_u8)
-	@(require_results, enable_target_feature = "neon")
-	vrbit_u8 :: #force_inline proc "c" (a: uint8x8_t) -> uint8x8_t {
-		return simd.reverse_bits(a)
-	}
-
-	// Reverse bit order.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrbitq_s8)
-	@(require_results, enable_target_feature = "neon")
-	vrbitq_s8 :: #force_inline proc "c" (a: int8x16_t) -> int8x16_t {
-		return simd.reverse_bits(a)
-	}
-
-	// Reverse bit order.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrbitq_u8)
-	@(require_results, enable_target_feature = "neon")
-	vrbitq_u8 :: #force_inline proc "c" (a: uint8x16_t) -> uint8x16_t {
-		return simd.reverse_bits(a)
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_s8)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_u8)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_s16)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 4, 2, 6)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 4, 2, 6)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_u16)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 4, 2, 6)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 4, 2, 6)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_s32)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_u32)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 16, 2, 18, 4, 20, 6, 22, 8, 24, 10, 26, 12, 28, 14, 30)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 16, 2, 18, 4, 20, 6, 22, 8, 24, 10, 26, 12, 28, 14, 30)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 16, 2, 18, 4, 20, 6, 22, 8, 24, 10, 26, 12, 28, 14, 30)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 16, 2, 18, 4, 20, 6, 22, 8, 24, 10, 26, 12, 28, 14, 30)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_s16)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_u16)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_s32)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 4, 2, 6)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 4, 2, 6)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_u32)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 4, 2, 6)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 0, 4, 2, 6)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_s64)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Transpose vectors (primary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_u64)
-	@(require_results, enable_target_feature = "neon")
-	vtrn1q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 0, 2)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 0, 2)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_s8)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_u8)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_s16)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 5, 3, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 5, 3, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_u16)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 5, 3, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 5, 3, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_s32)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_u32)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_s8)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 17, 3, 19, 5, 21, 7, 23, 9, 25, 11, 27, 13, 29, 15, 31)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 17, 3, 19, 5, 21, 7, 23, 9, 25, 11, 27, 13, 29, 15, 31)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_u8)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 17, 3, 19, 5, 21, 7, 23, 9, 25, 11, 27, 13, 29, 15, 31)
-		} else {
-			a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 17, 3, 19, 5, 21, 7, 23, 9, 25, 11, 27, 13, 29, 15, 31)
-			return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_s16)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_u16)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
-		} else {
-			a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
-			return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_s32)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 5, 3, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 5, 3, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_u32)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 5, 3, 7)
-		} else {
-			a := simd.shuffle(a, a, 3, 2, 1, 0)
-			b := simd.shuffle(b, b, 3, 2, 1, 0)
-			c := simd.shuffle(a, b, 1, 5, 3, 7)
-			return simd.shuffle(c, c, 3, 2, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_s64)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Transpose vectors (secondary).
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_u64)
-	@(require_results, enable_target_feature = "neon")
-	vtrn2q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
-		when ODIN_ENDIAN == .Little {
-			return simd.shuffle(a, b, 1, 3)
-		} else {
-			a := simd.shuffle(a, a, 1, 0)
-			b := simd.shuffle(b, b, 1, 0)
-			c := simd.shuffle(a, b, 1, 3)
-			return simd.shuffle(c, c, 1, 0)
-		}
-	}
-
-	// Compare signed less than.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vclt_s64)
-	@(require_results, enable_target_feature = "neon")
-	vclt_s64 :: #force_inline proc "c" (a, b: int64x1_t) -> uint64x1_t {
-		return simd.lanes_lt(a, b)
-	}
-
-	// Compare unsigned less than.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vclt_u64)
-	@(require_results, enable_target_feature = "neon")
-	vclt_u64 :: #force_inline proc "c" (a, b: uint64x1_t) -> uint64x1_t {
-		return simd.lanes_lt(a, b)
-	}
-
-	// Compare signed less than.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltq_s64)
-	@(require_results, enable_target_feature = "neon")
-	vcltq_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> uint64x2_t {
-		return simd.lanes_lt(a, b)
-	}
-
-	// Compare unsigned less than.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltq_u64)
-	@(require_results, enable_target_feature = "neon")
-	vcltq_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
-		return simd.lanes_lt(a, b)
-	}
-
-	// Compare signed less than.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltd_s64)
-	@(require_results, enable_target_feature = "neon")
-	vcltd_s64 :: #force_inline proc "c" (a, b: int64_t) -> uint64_t {
-		return transmute(uint64_t)simd.lanes_lt(transmute(int64x1_t)a, transmute(int64x1_t)b)
-	}
-
-	// Compare unsigned less than.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltd_u64)
-	@(require_results, enable_target_feature = "neon")
-	vcltd_u64 :: #force_inline proc "c" (a, b: uint64_t) -> uint64_t {
-		return transmute(uint64_t)simd.lanes_lt(transmute(uint64x1_t)a, transmute(uint64x1_t)b)
-	}
-
-	// Compare signed less than zero.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltz_s8)
-	@(require_results, enable_target_feature = "neon")
-	vcltz_s8 :: #force_inline proc "c" (a: int8x8_t) -> uint8x8_t {
-		return simd.lanes_lt(a, int8x8_t(0))
-	}
-
-	// Compare signed less than zero.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltz_s16)
-	@(require_results, enable_target_feature = "neon")
-	vcltz_s16 :: #force_inline proc "c" (a: int16x4_t) -> uint16x4_t {
-		return simd.lanes_lt(a, int16x4_t(0))
-	}
-
-	// Compare signed less than zero.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltz_s32)
-	@(require_results, enable_target_feature = "neon")
-	vcltz_s32 :: #force_inline proc "c" (a: int32x2_t) -> uint32x2_t {
-		return simd.lanes_lt(a, int32x2_t(0))
-	}
-
-	// Compare signed less than zero.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltz_s64)
-	@(require_results, enable_target_feature = "neon")
-	vcltz_s64 :: #force_inline proc "c" (a: int64x1_t) -> uint64x1_t {
-		return simd.lanes_lt(a, int64x1_t(0))
-	}
-
-	// Compare signed less than zero.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltzq_s8)
-	@(require_results, enable_target_feature = "neon")
-	vcltzq_s8 :: #force_inline proc "c" (a: int8x16_t) -> uint8x16_t {
-		return simd.lanes_lt(a, int8x16_t(0))
-	}
-
-	// Compare signed less than zero.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltzq_s16)
-	@(require_results, enable_target_feature = "neon")
-	vcltzq_s16 :: #force_inline proc "c" (a: int16x8_t) -> uint16x8_t {
-		return simd.lanes_lt(a, int16x8_t(0))
-	}
-
-	// Compare signed less than zero.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltzq_s32)
-	@(require_results, enable_target_feature = "neon")
-	vcltzq_s32 :: #force_inline proc "c" (a: int32x4_t) -> uint32x4_t {
-		return simd.lanes_lt(a, int32x4_t(0))
-	}
-
-	// Compare signed less than zero.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltzq_s64)
-	@(require_results, enable_target_feature = "neon")
-	vcltzq_s64 :: #force_inline proc "c" (a: int64x2_t) -> uint64x2_t {
-		return simd.lanes_lt(a, int64x2_t(0))
-	}
-
-	// Compare signed less than zero.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltzd_s64)
-	@(require_results, enable_target_feature = "neon")
-	vcltzd_s64 :: #force_inline proc "c" (a: int64_t) -> uint64_t {
-		return transmute(uint64_t)simd.lanes_lt(transmute(int64x1_t)a, int64x1_t(0))
-	}
-
-	// Compare bitwise equal.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceq_s64)
-	@(require_results, enable_target_feature = "neon")
-	vceq_s64 :: #force_inline proc "c" (a, b: int64x1_t) -> uint64x1_t {
-		return simd.lanes_eq(a, b)
-	}
-
-	// Compare bitwise equal.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceq_u64)
-	@(require_results, enable_target_feature = "neon")
-	vceq_u64 :: #force_inline proc "c" (a, b: uint64x1_t) -> uint64x1_t {
-		return simd.lanes_eq(a, b)
-	}
-
-	// Compare bitwise equal.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceqq_s64)
-	@(require_results, enable_target_feature = "neon")
-	vceqq_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> uint64x2_t {
-		return simd.lanes_eq(a, b)
-	}
-
-	// Compare bitwise equal.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceqq_u64)
-	@(require_results, enable_target_feature = "neon")
-	vceqq_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
-		return simd.lanes_eq(a, b)
-	}
-
-	// Compare bitwise equal.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceqd_s64)
-	@(require_results, enable_target_feature = "neon")
-	vceqd_s64 :: #force_inline proc "c" (a, b: int64_t) -> uint64_t {
-		return transmute(uint64_t)simd.lanes_eq(transmute(int64x1_t)a, transmute(int64x1_t)b)
-	}
-
-	// Compare bitwise equal.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceqd_u64)
-	@(require_results, enable_target_feature = "neon")
-	vceqd_u64 :: #force_inline proc "c" (a, b: uint64_t) -> uint64_t {
-		return transmute(uint64_t)simd.lanes_eq(transmute(uint64x1_t)a, transmute(uint64x1_t)b)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_s8)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_laneq_s8 :: #force_inline proc "c" (a, b: int8x16_t, $LANE1, $LANE2: int32_t) -> int8x16_t where 0 <= LANE1, LANE1 < 16, 0 <= LANE2, LANE2 < 16 {
-		return vsetq_lane_s8(vgetq_lane_s8(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_s16)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_laneq_s16 :: #force_inline proc "c" (a, b: int16x8_t, $LANE1, $LANE2: int32_t) -> int16x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 8 {
-		return vsetq_lane_s16(vgetq_lane_s16(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_s32)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_laneq_s32 :: #force_inline proc "c" (a, b: int32x4_t, $LANE1, $LANE2: int32_t) -> int32x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 4 {
-		return vsetq_lane_s32(vgetq_lane_s32(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_s64)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_laneq_s64 :: #force_inline proc "c" (a, b: int64x2_t, $LANE1, $LANE2: int32_t) -> int64x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 2 {
-		return vsetq_lane_s64(vgetq_lane_s64(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_u8)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_laneq_u8 :: #force_inline proc "c" (a, b: uint8x16_t, $LANE1, $LANE2: int32_t) -> uint8x16_t where 0 <= LANE1, LANE1 < 16, 0 <= LANE2, LANE2 < 16 {
-		return vsetq_lane_u8(vgetq_lane_u8(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_u16)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_laneq_u16 :: #force_inline proc "c" (a, b: uint16x8_t, $LANE1, $LANE2: int32_t) -> uint16x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 8 {
-		return vsetq_lane_u16(vgetq_lane_u16(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_u32)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_laneq_u32 :: #force_inline proc "c" (a, b: uint32x4_t, $LANE1, $LANE2: int32_t) -> uint32x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 4 {
-		return vsetq_lane_u32(vgetq_lane_u32(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_u64)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_laneq_u64 :: #force_inline proc "c" (a, b: uint64x2_t, $LANE1, $LANE2: int32_t) -> uint64x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 2 {
-		return vsetq_lane_u64(vgetq_lane_u64(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_s8)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_lane_s8 :: #force_inline proc "c" (a: int8x16_t, b: int8x8_t, $LANE1, $LANE2: int32_t) -> int8x16_t where 0 <= LANE1, LANE1 < 16, 0 <= LANE2, LANE2 < 8 {
-		c := vcombine_s8(b, b)
-		return vsetq_lane_s8(vgetq_lane_s8(c, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_s16)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_lane_s16 :: #force_inline proc "c" (a: int16x8_t, b: int16x4_t, $LANE1, $LANE2: int32_t) -> int16x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 4 {
-		c := vcombine_s16(b, b)
-		return vsetq_lane_s16(vgetq_lane_s16(c, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_s32)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_lane_s32 :: #force_inline proc "c" (a: int32x4_t, b: int32x2_t, $LANE1, $LANE2: int32_t) -> int32x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 2 {
-		c := vcombine_s32(b, b)
-		return vsetq_lane_s32(vgetq_lane_s32(c, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_s64)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_lane_s64 :: #force_inline proc "c" (a: int64x2_t, b: int64x1_t, $LANE1, $LANE2: int32_t) -> int64x2_t where 0 <= LANE1, LANE1 < 2, LANE2 == 0 {
-		c := vcombine_s64(b, b)
-		return vsetq_lane_s64(vgetq_lane_s64(c, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_u8)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_lane_u8 :: #force_inline proc "c" (a: uint8x16_t, b: uint8x8_t, $LANE1, $LANE2: int32_t) -> uint8x16_t where 0 <= LANE1, LANE1 < 16, 0 <= LANE2, LANE2 < 8 {
-		c := vcombine_u8(b, b)
-		return vsetq_lane_u8(vgetq_lane_u8(c, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_u16)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_lane_u16 :: #force_inline proc "c" (a: uint16x8_t, b: uint16x4_t, $LANE1, $LANE2: int32_t) -> uint16x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 4 {
-		c := vcombine_u16(b, b)
-		return vsetq_lane_u16(vgetq_lane_u16(c, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_u32)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_lane_u32 :: #force_inline proc "c" (a: uint32x4_t, b: uint32x2_t, $LANE1, $LANE2: int32_t) -> uint32x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 2 {
-		c := vcombine_u32(b, b)
-		return vsetq_lane_u32(vgetq_lane_u32(c, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_u64)
-	@(require_results, enable_target_feature = "neon")
-	vcopyq_lane_u64 :: #force_inline proc "c" (a: uint64x2_t, b: uint64x1_t, $LANE1, $LANE2: int32_t) -> uint64x2_t where 0 <= LANE1, LANE1 < 2, LANE2 == 0 {
-		c := vcombine_u64(b, b)
-		return vsetq_lane_u64(vgetq_lane_u64(c, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_s8)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_laneq_s8 :: #force_inline proc "c" (a: int8x8_t, b: int8x16_t, $LANE1, $LANE2: int32_t) -> int8x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 16 {
-		return vset_lane_s8(vgetq_lane_s8(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_s16)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_laneq_s16 :: #force_inline proc "c" (a: int16x4_t, b: int16x8_t, $LANE1, $LANE2: int32_t) -> int16x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 8 {
-		return vset_lane_s16(vgetq_lane_s16(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_s32)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_laneq_s32 :: #force_inline proc "c" (a: int32x2_t, b: int32x4_t, $LANE1, $LANE2: int32_t) -> int32x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 4 {
-		return vset_lane_s32(vgetq_lane_s32(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_s64)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_laneq_s64 :: #force_inline proc "c" (a: int64x1_t, b: int64x2_t, $LANE1, $LANE2: int32_t) -> int64x1_t where LANE1 == 0, 0 <= LANE2, LANE2 < 2 {
-		return transmute(int64x1_t)vgetq_lane_s64(b, LANE2)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_u8)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_laneq_u8 :: #force_inline proc "c" (a: uint8x8_t, b: uint8x16_t, $LANE1, $LANE2: int32_t) -> uint8x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 16 {
-		return vset_lane_u8(vgetq_lane_u8(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_u16)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_laneq_u16 :: #force_inline proc "c" (a: uint16x4_t, b: uint16x8_t, $LANE1, $LANE2: int32_t) -> uint16x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 8 {
-		return vset_lane_u16(vgetq_lane_u16(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_u32)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_laneq_u32 :: #force_inline proc "c" (a: uint32x2_t, b: uint32x4_t, $LANE1, $LANE2: int32_t) -> uint32x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 4 {
-		return vset_lane_u32(vgetq_lane_u32(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_u64)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_laneq_u64 :: #force_inline proc "c" (a: uint64x1_t, b: uint64x2_t, $LANE1, $LANE2: int32_t) -> uint64x1_t where LANE1 == 0, 0 <= LANE2, LANE2 < 2 {
-		return transmute(uint64x1_t)vgetq_lane_u64(b, LANE2)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_s8)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_lane_s8 :: #force_inline proc "c" (a, b: int8x8_t, $LANE1, $LANE2: int32_t) -> int8x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 8 {
-		return vset_lane_s8(vget_lane_s8(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_s16)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_lane_s16 :: #force_inline proc "c" (a, b: int16x4_t, $LANE1, $LANE2: int32_t) -> int16x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 4 {
-		return vset_lane_s16(vget_lane_s16(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_s32)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_lane_s32 :: #force_inline proc "c" (a, b: int32x2_t, $LANE1, $LANE2: int32_t) -> int32x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 2 {
-		return vset_lane_s32(vget_lane_s32(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_s64)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_lane_s64 :: #force_inline proc "c" (a, b: int64x1_t, $LANE1, $LANE2: int32_t) -> int64x1_t where LANE1 == 0, LANE2 == 0 {
-		return b
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_u8)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_lane_u8 :: #force_inline proc "c" (a, b: uint8x8_t, $LANE1, $LANE2: int32_t) -> uint8x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 8 {
-		return vset_lane_u8(vget_lane_u8(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_u16)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_lane_u16 :: #force_inline proc "c" (a, b: uint16x4_t, $LANE1, $LANE2: int32_t) -> uint16x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 4 {
-		return vset_lane_u16(vget_lane_u16(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_u32)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_lane_u32 :: #force_inline proc "c" (a, b: uint32x2_t, $LANE1, $LANE2: int32_t) -> uint32x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 2 {
-		return vset_lane_u32(vget_lane_u32(b, LANE2), a, LANE1)
-	}
-
-	// Insert vector element from another vector element.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_u64)
-	@(require_results, enable_target_feature = "neon")
-	vcopy_lane_u64 :: #force_inline proc "c" (a, b: uint64x1_t, $LANE1, $LANE2: int32_t) -> uint64x1_t where LANE1 == 0, LANE2 == 0 {
-		return b
-	}
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl3_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbl3_s8 :: #force_inline proc "c" (t: int8x16x3_t, idx: uint8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbl3(t.x, t.y, t.z, idx)
+	} else {
+		t := int8x16x3_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbl3(t.x, t.y, t.z, idx)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl3_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbl3_u8 :: #force_inline proc "c" (t: uint8x16x3_t, idx: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x8_t)_vqtbl3(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			idx,
+		)
+	} else {
+		t := uint8x16x3_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x8_t)_vqtbl3(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			idx,
+		)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl3q_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbl3q_s8 :: #force_inline proc "c" (t: int8x16x3_t, idx: uint8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbl3q(t.x, t.y, t.z, idx)
+	} else {
+		t := int8x16x3_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbl3q(t.x, t.y, t.z, idx)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl3q_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbl3q_u8 :: #force_inline proc "c" (t: uint8x16x3_t, idx: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x16_t)_vqtbl3q(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			idx,
+		)
+	} else {
+		t := uint8x16x3_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x16_t)_vqtbl3q(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			idx,
+		)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl4_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbl4_s8 :: #force_inline proc "c" (t: int8x16x4_t, idx: uint8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbl4(t.x, t.y, t.z, t.w, idx)
+	} else {
+		t := int8x16x4_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbl4(t.x, t.y, t.z, t.w, idx)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl4_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbl4_u8 :: #force_inline proc "c" (t: uint8x16x4_t, idx: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x8_t)_vqtbl4(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			transmute(int8x16_t)t.w,
+			idx,
+		)
+	} else {
+		t := uint8x16x4_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x8_t)_vqtbl4(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			transmute(int8x16_t)t.w,
+			idx,
+		)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl4q_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbl4q_s8 :: #force_inline proc "c" (t: int8x16x4_t, idx: uint8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbl4q(t.x, t.y, t.z, t.w, idx)
+	} else {
+		t := int8x16x4_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbl4q(t.x, t.y, t.z, t.w, idx)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbl4q_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbl4q_u8 :: #force_inline proc "c" (t: uint8x16x4_t, idx: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x16_t)_vqtbl4q(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			transmute(int8x16_t)t.w,
+			idx,
+		)
+	} else {
+		t := uint8x16x4_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x16_t)_vqtbl4q(
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			transmute(int8x16_t)t.w,
+			idx,
+		)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx1_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbx1_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x16_t, idx: uint8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbx1(v, t, idx)
+	} else {
+		v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbx1(v, t, idx)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx1_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbx1_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x16_t, idx: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x8_t)_vqtbx1(
+			transmute(int8x8_t)v,
+			transmute(int8x16_t)t,
+			idx,
+		)
+	} else {
+		v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x8_t)_vqtbx1(
+			transmute(int8x8_t)v,
+			transmute(int8x16_t)t,
+			idx,
+		)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx1q_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbx1q_s8 :: #force_inline proc "c" (v: int8x16_t, t: int8x16_t, idx: uint8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbx1q(v, t, idx)
+	} else {
+		v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbx1q(v, t, idx)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx1q_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbx1q_u8 :: #force_inline proc "c" (v: uint8x16_t, t: uint8x16_t, idx: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x16_t)_vqtbx1q(
+			transmute(int8x16_t)v,
+			transmute(int8x16_t)t,
+			idx,
+		)
+	} else {
+		v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := simd.shuffle(t, t, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x16_t)_vqtbx1q(
+			transmute(int8x16_t)v,
+			transmute(int8x16_t)t,
+			idx,
+		)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx2_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbx2_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x16x2_t, idx: uint8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbx2(v, t.x, t.y, idx)
+	} else {
+		v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := int8x16x2_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbx2(v, t.x, t.y, idx)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx2_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbx2_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x16x2_t, idx: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x8_t)_vqtbx2(
+			transmute(int8x8_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			idx,
+		)
+	} else {
+		v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := uint8x16x2_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x8_t)_vqtbx2(
+			transmute(int8x8_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			idx,
+		)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx2q_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbx2q_s8 :: #force_inline proc "c" (v: int8x16_t, t: int8x16x2_t, idx: uint8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbx2q(v, t.x, t.y, idx)
+	} else {
+		v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := int8x16x2_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbx2q(v, t.x, t.y, idx)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx2q_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbx2q_u8 :: #force_inline proc "c" (v: uint8x16_t, t: uint8x16x2_t, idx: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x16_t)_vqtbx2q(
+			transmute(int8x16_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			idx,
+		)
+	} else {
+		v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := uint8x16x2_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x16_t)_vqtbx2q(
+			transmute(int8x16_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			idx,
+		)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx3_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbx3_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x16x3_t, idx: uint8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbx3(v, t.x, t.y, t.z, idx)
+	} else {
+		v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := int8x16x3_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbx3(v, t.x, t.y, t.z, idx)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx3_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbx3_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x16x3_t, idx: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x8_t)_vqtbx3(
+			transmute(int8x8_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			idx,
+		)
+	} else {
+		v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := uint8x16x3_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x8_t)_vqtbx3(
+			transmute(int8x8_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			idx,
+		)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx3q_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbx3q_s8 :: #force_inline proc "c" (v: int8x16_t, t: int8x16x3_t, idx: uint8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbx3q(v, t.x, t.y, t.z, idx)
+	} else {
+		v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := int8x16x3_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbx3q(v, t.x, t.y, t.z, idx)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx3q_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbx3q_u8 :: #force_inline proc "c" (v: uint8x16_t, t: uint8x16x3_t, idx: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x16_t)_vqtbx3q(
+			transmute(int8x16_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			idx,
+		)
+	} else {
+		v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := uint8x16x3_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x16_t)_vqtbx3q(
+			transmute(int8x16_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			idx,
+		)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx4_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbx4_s8 :: #force_inline proc "c" (v: int8x8_t, t: int8x16x4_t, idx: uint8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbx4(v, t.x, t.y, t.z, t.w, idx)
+	} else {
+		v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := int8x16x4_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbx4(v, t.x, t.y, t.z, t.w, idx)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx4_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbx4_u8 :: #force_inline proc "c" (v: uint8x8_t, t: uint8x16x4_t, idx: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x8_t)_vqtbx4(
+			transmute(int8x8_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			transmute(int8x16_t)t.w,
+			idx,
+		)
+	} else {
+		v := simd.shuffle(v, v, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := uint8x16x4_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x8_t)_vqtbx4(
+			transmute(int8x8_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			transmute(int8x16_t)t.w,
+			idx,
+		)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx4q_s8)
+@(require_results, enable_target_feature = "neon")
+vqtbx4q_s8 :: #force_inline proc "c" (v: int8x16_t, t: int8x16x4_t, idx: uint8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return _vqtbx4q(v, t.x, t.y, t.z, t.w, idx)
+	} else {
+		v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := int8x16x4_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := _vqtbx4q(v, t.x, t.y, t.z, t.w, idx)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Extended Table Lookup.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqtbx4q_u8)
+@(require_results, enable_target_feature = "neon")
+vqtbx4q_u8 :: #force_inline proc "c" (v: uint8x16_t, t: uint8x16x4_t, idx: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return transmute(uint8x16_t)_vqtbx4q(
+			transmute(int8x16_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			transmute(int8x16_t)t.w,
+			idx,
+		)
+	} else {
+		v := simd.shuffle(v, v, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		t := uint8x16x4_t {
+			simd.shuffle(t.x, t.x, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.y, t.y, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.z, t.z, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+			simd.shuffle(t.w, t.w, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0),
+		}
+		idx := simd.shuffle(idx, idx, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := transmute(uint8x16_t)_vqtbx4q(
+			transmute(int8x16_t)v,
+			transmute(int8x16_t)t.x,
+			transmute(int8x16_t)t.y,
+			transmute(int8x16_t)t.z,
+			transmute(int8x16_t)t.w,
+			idx,
+		)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Negate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vneg_s64)
+@(require_results, enable_target_feature = "neon")
+vneg_s64 :: #force_inline proc "c" (a: int64x1_t) -> int64x1_t {
+	return simd.neg(a)
+}
+
+// Negate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vnegd_s64)
+@(require_results, enable_target_feature = "neon")
+vnegd_s64 :: #force_inline proc "c" (a: int64_t) -> int64_t {
+	return -a
+}
+
+// Negate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vnegq_s64)
+@(require_results, enable_target_feature = "neon")
+vnegq_s64 :: #force_inline proc "c" (a: int64x2_t) -> int64x2_t {
+	return simd.neg(a)
+}
+
+// Signed saturating Negate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqneg_s64)
+@(require_results, enable_target_feature = "neon")
+vqneg_s64 :: #force_inline proc "c" (a: int64x1_t) -> int64x1_t {
+	return _vqneg_s64(a)
+}
+
+// Signed saturating Negate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqnegq_s64)
+@(require_results, enable_target_feature = "neon")
+vqnegq_s64 :: #force_inline proc "c" (a: int64x2_t) -> int64x2_t {
+	return _vqnegq_s64(a)
+}
+
+// Signed saturating Negate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqnegb_s8)
+@(require_results, enable_target_feature = "neon")
+vqnegb_s8 :: #force_inline proc "c" (a: int8_t) -> int8_t {
+	return vget_lane_s8(vqneg_s8(vdup_n_s8(a)), 0)
+}
+
+// Signed saturating Negate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqnegh_s16)
+@(require_results, enable_target_feature = "neon")
+vqnegh_s16 :: #force_inline proc "c" (a: int16_t) -> int16_t {
+	return vget_lane_s16(vqneg_s16(vdup_n_s16(a)), 0)
+}
+
+// Signed saturating Negate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqnegs_s32)
+@(require_results, enable_target_feature = "neon")
+vqnegs_s32 :: #force_inline proc "c" (a: int32_t) -> int32_t {
+	return vget_lane_s32(vqneg_s32(vdup_n_s32(a)), 0)
+}
+
+// Signed saturating Negate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqnegd_s64)
+@(require_results, enable_target_feature = "neon")
+vqnegd_s64 :: #force_inline proc "c" (a: int64_t) -> int64_t {
+	return vget_lane_s64(vqneg_s64(vdup_n_s64(a)), 0)
+}
+
+// Signed Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshld_n_s64)
+@(require_results, enable_target_feature = "neon")
+vshld_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int64_t where 0 <= N, N < 64 {
+	return v << uint64_t(N)
+}
+
+// Unsigned Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshld_n_u64)
+@(require_results, enable_target_feature = "neon")
+vshld_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint64_t where 0 <= N, N < 64 {
+	return v << uint64_t(N)
+}
+
+// Signed Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshld_s64)
+@(require_results, enable_target_feature = "neon")
+vshld_s64 :: #force_inline proc "c" (a: int64_t, b: int64_t) -> int64_t {
+	return transmute(int64_t)vshl_s64(transmute(int64x1_t)a, transmute(int64x1_t)b)
+}
+
+// Unsigned Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshld_u64)
+@(require_results, enable_target_feature = "neon")
+vshld_u64 :: #force_inline proc "c" (a: uint64_t, b: int64_t) -> uint64_t {
+	return transmute(uint64_t)vshl_u64(transmute(uint64x1_t)a, transmute(int64x1_t)b)
+}
+
+// Signed Rounding Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshld_s64)
+@(require_results, enable_target_feature = "neon")
+vrshld_s64 :: #force_inline proc "c" (a: int64_t, b: int64_t) -> int64_t {
+	return _vrshld_s64(a, b)
+}
+
+// Unsigned Rounding Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshld_u64)
+@(require_results, enable_target_feature = "neon")
+vrshld_u64 :: #force_inline proc "c" (a: uint64_t, b: int64_t) -> uint64_t {
+	return _vrshld_u64(a, b)
+}
+
+// Signed Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshld_s64)
+@(require_results, enable_target_feature = "neon")
+vqshld_s64 :: #force_inline proc "c" (a: int64_t, b: int64_t) -> int64_t {
+	return _vqshld_s64(a, b)
+}
+
+// Unsigned Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshld_u64)
+@(require_results, enable_target_feature = "neon")
+vqshld_u64 :: #force_inline proc "c" (a: uint64_t, b: int64_t) -> uint64_t {
+	return _vqshld_u64(a, b)
+}
+
+// Signed Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlb_s8)
+@(require_results, enable_target_feature = "neon")
+vqshlb_s8 :: #force_inline proc "c" (a: int8_t, b: int8_t) -> int8_t {
+	c := vqshl_s8(int8x8_t(a), int8x8_t(b))
+	return vget_lane_s8(c, 0)
+}
+
+// Unsigned Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlb_u8)
+@(require_results, enable_target_feature = "neon")
+vqshlb_u8 :: #force_inline proc "c" (a: uint8_t, b: int8_t) -> uint8_t {
+	c := vqshl_u8(uint8x8_t(a), int8x8_t(b))
+	return vget_lane_u8(c, 0)
+}
+
+// Signed Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlh_s16)
+@(require_results, enable_target_feature = "neon")
+vqshlh_s16 :: #force_inline proc "c" (a: int16_t, b: int16_t) -> int16_t {
+	c := vqshl_s16(int16x4_t(a), int16x4_t(b))
+	return vget_lane_s16(c, 0)
+}
+
+// Unsigned Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlh_u16)
+@(require_results, enable_target_feature = "neon")
+vqshlh_u16 :: #force_inline proc "c" (a: uint16_t, b: int16_t) -> uint16_t {
+	c := vqshl_u16(uint16x4_t(a), int16x4_t(b))
+	return vget_lane_u16(c, 0)
+}
+
+// Signed Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshls_s32)
+@(require_results, enable_target_feature = "neon")
+vqshls_s32 :: #force_inline proc "c" (a: int32_t, b: int32_t) -> int32_t {
+	c := vqshl_s32(int32x2_t(a), int32x2_t(b))
+	return vget_lane_s32(c, 0)
+}
+
+// Unsigned Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshls_u32)
+@(require_results, enable_target_feature = "neon")
+vqshls_u32 :: #force_inline proc "c" (a: uint32_t, b: int32_t) -> uint32_t {
+	c := vqshl_u32(uint32x2_t(a), int32x2_t(b))
+	return vget_lane_u32(c, 0)
+}
+
+// Signed Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshld_n_s64)
+@(require_results, enable_target_feature = "neon")
+vqshld_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int64_t where 0 <= N, N < 64 {
+	return vget_lane_s64(vqshl_n_s64(int64x1_t(v), N), 0)
+}
+
+// Unsigned Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshld_n_u64)
+@(require_results, enable_target_feature = "neon")
+vqshld_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint64_t where 0 <= N, N < 64 {
+	return vget_lane_u64(vqshl_n_u64(uint64x1_t(v), N), 0)
+}
+
+// Signed Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlb_n_s8)
+@(require_results, enable_target_feature = "neon")
+vqshlb_n_s8 :: #force_inline proc "c" (v: int8_t, $N: int32_t) -> int8_t where 0 <= N, N < 8 {
+	return vget_lane_s8(vqshl_n_s8(int8x8_t(v), N), 0)
+}
+
+// Unsigned Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlb_n_u8)
+@(require_results, enable_target_feature = "neon")
+vqshlb_n_u8 :: #force_inline proc "c" (v: uint8_t, $N: int32_t) -> uint8_t where 0 <= N, N < 8 {
+	return vget_lane_u8(vqshl_n_u8(uint8x8_t(v), N), 0)
+}
+
+// Signed Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlh_n_s16)
+@(require_results, enable_target_feature = "neon")
+vqshlh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> int16_t where 0 <= N, N < 16 {
+	return vget_lane_s16(vqshl_n_s16(int16x4_t(v), N), 0)
+}
+
+// Unsigned Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlh_n_u16)
+@(require_results, enable_target_feature = "neon")
+vqshlh_n_u16 :: #force_inline proc "c" (v: uint16_t, $N: int32_t) -> uint16_t where 0 <= N, N < 16 {
+	return vget_lane_u16(vqshl_n_u16(uint16x4_t(v), N), 0)
+}
+
+// Signed Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshls_n_s32)
+@(require_results, enable_target_feature = "neon")
+vqshls_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> int32_t where 0 <= N, N < 32 {
+	return vget_lane_s32(vqshl_n_s32(int32x2_t(v), N), 0)
+}
+
+// Unsigned Saturating Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshls_n_u32)
+@(require_results, enable_target_feature = "neon")
+vqshls_n_u32 :: #force_inline proc "c" (v: uint32_t, $N: int32_t) -> uint32_t where 0 <= N, N < 32 {
+	return vget_lane_u32(vqshl_n_u32(uint32x2_t(v), N), 0)
+}
+
+// Signed Saturating Shift Left Unsigned.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlub_n_s8)
+@(require_results, enable_target_feature = "neon")
+vqshlub_n_s8 :: #force_inline proc "c" (v: int8_t, $N: int32_t) -> uint8_t where 0 <= N, N < 8 {
+	return vget_lane_u8(vqshlu_n_s8(int8x8_t(v), N), 0)
+}
+
+// Signed Saturating Shift Left Unsigned.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshluh_n_s16)
+@(require_results, enable_target_feature = "neon")
+vqshluh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> uint16_t where 0 <= N, N < 16 {
+	return vget_lane_u16(vqshlu_n_s16(int16x4_t(v), N), 0)
+}
+
+// Signed Saturating Shift Left Unsigned.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlus_n_s32)
+@(require_results, enable_target_feature = "neon")
+vqshlus_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> uint32_t where 0 <= N, N < 32 {
+	return vget_lane_u32(vqshlu_n_s32(int32x2_t(v), N), 0)
+}
+
+// Signed Saturating Shift Left Unsigned.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshlud_n_s64)
+@(require_results, enable_target_feature = "neon")
+vqshlud_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> uint64_t where 0 <= N, N < 64 {
+	return vget_lane_u64(vqshlu_n_s64(int64x1_t(v), N), 0)
+}
+
+// Signed Saturating Rounding Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshlb_s8)
+@(require_results, enable_target_feature = "neon")
+vqrshlb_s8 :: #force_inline proc "c" (a: int8_t, b: int8_t) -> int8_t {
+	c := vqrshl_s8(int8x8_t(a), int8x8_t(b))
+	return vget_lane_s8(c, 0)
+}
+
+// Unsigned Saturating Rounding Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshlb_u8)
+@(require_results, enable_target_feature = "neon")
+vqrshlb_u8 :: #force_inline proc "c" (a: uint8_t, b: int8_t) -> uint8_t {
+	c := vqrshl_u8(uint8x8_t(a), int8x8_t(b))
+	return vget_lane_u8(c, 0)
+}
+
+// Signed Saturating Rounding Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshlh_s16)
+@(require_results, enable_target_feature = "neon")
+vqrshlh_s16 :: #force_inline proc "c" (a: int16_t, b: int16_t) -> int16_t {
+	c := vqrshl_s16(int16x4_t(a), int16x4_t(b))
+	return vget_lane_s16(c, 0)
+}
+
+// Unsigned Saturating Rounding Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshlh_u16)
+@(require_results, enable_target_feature = "neon")
+vqrshlh_u16 :: #force_inline proc "c" (a: uint16_t, b: int16_t) -> uint16_t {
+	c := vqrshl_u16(uint16x4_t(a), int16x4_t(b))
+	return vget_lane_u16(c, 0)
+}
+
+// Signed Saturating Rounding Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshls_s32)
+@(require_results, enable_target_feature = "neon")
+vqrshls_s32 :: #force_inline proc "c" (a: int32_t, b: int32_t) -> int32_t {
+	return _vqrshls_s32(a, b)
+}
+
+// Unsigned Saturating Rounding Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshls_u32)
+@(require_results, enable_target_feature = "neon")
+vqrshls_u32 :: #force_inline proc "c" (a: uint32_t, b: int32_t) -> uint32_t {
+	return _vqrshls_u32(a, b)
+}
+
+// Signed Saturating Rounding Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshld_s64)
+@(require_results, enable_target_feature = "neon")
+vqrshld_s64 :: #force_inline proc "c" (a: int64_t, b: int64_t) -> int64_t {
+	return _vqrshld_s64(a, b)
+}
+
+// Unsigned Saturating Rounding Shift Left.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshld_u64)
+@(require_results, enable_target_feature = "neon")
+vqrshld_u64 :: #force_inline proc "c" (a: uint64_t, b: int64_t) -> uint64_t {
+	return _vqrshld_u64(a, b)
+}
+
+// Signed Shift Left Long.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_s8)
+@(require_results, enable_target_feature = "neon")
+vshll_high_n_s8 :: #force_inline proc "c" (v: int8x16_t, $N: int32_t) -> int16x8_t where 0 <= N, N < 8 {
+	return vshll_n_s8(vget_high_s8(v), N)
+}
+
+// Unsigned Shift Left Long.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_u8)
+@(require_results, enable_target_feature = "neon")
+vshll_high_n_u8 :: #force_inline proc "c" (v: uint8x16_t, $N: int32_t) -> uint16x8_t where 0 <= N, N < 8 {
+	return vshll_n_u8(vget_high_u8(v), N)
+}
+
+// Signed Shift Left Long.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_s16)
+@(require_results, enable_target_feature = "neon")
+vshll_high_n_s16 :: #force_inline proc "c" (v: int16x8_t, $N: int32_t) -> int32x4_t where 0 <= N, N < 16 {
+	return vshll_n_s16(vget_high_s16(v), N)
+}
+
+// Unsigned Shift Left Long.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_u16)
+@(require_results, enable_target_feature = "neon")
+vshll_high_n_u16 :: #force_inline proc "c" (v: uint16x8_t, $N: int32_t) -> uint32x4_t where 0 <= N, N < 16 {
+	return vshll_n_u16(vget_high_u16(v), N)
+}
+
+// Signed Shift Left Long.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_s32)
+@(require_results, enable_target_feature = "neon")
+vshll_high_n_s32 :: #force_inline proc "c" (v: int32x4_t, $N: int32_t) -> int64x2_t where 0 <= N, N < 32 {
+	return vshll_n_s32(vget_high_s32(v), N)
+}
+
+// Unsigned Shift Left Long.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshll_high_n_u32)
+@(require_results, enable_target_feature = "neon")
+vshll_high_n_u32 :: #force_inline proc "c" (v: uint32x4_t, $N: int32_t) -> uint64x2_t where 0 <= N, N < 32 {
+	return vshll_n_u32(vget_high_u32(v), N)
+}
+
+// Shift Left and Insert.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vslid_n_s64)
+@(require_results, enable_target_feature = "neon")
+vslid_n_s64 :: #force_inline proc "c" (a, b: int64_t, $N: int32_t) -> int64_t where 0 <= N, N < 64 {
+	return transmute(int64_t)vsli_n_s64(
+		transmute(int64x1_t)a,
+		transmute(int64x1_t)b,
+		N,
+	)
+}
+
+// Shift Left and Insert.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vslid_n_u64)
+@(require_results, enable_target_feature = "neon")
+vslid_n_u64 :: #force_inline proc "c" (a, b: uint64_t, $N: int32_t) -> uint64_t where 0 <= N, N < 64 {
+	return transmute(uint64_t)vsli_n_u64(
+		transmute(uint64x1_t)a,
+		transmute(uint64x1_t)b,
+		N,
+	)
+}
+
+// Signed Shift Right.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrd_n_s64)
+@(require_results, enable_target_feature = "neon")
+vshrd_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int64_t where 1 <= N, N <= 64 {
+	when N == 64 { M :: 63 } else { M :: N }
+	return v >> uint64_t(M)
+}
+
+// Unsigned Shift Right.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrd_n_u64)
+@(require_results, enable_target_feature = "neon")
+vshrd_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint64_t where 1 <= N, N <= 64 {
+	when N == 64 {
+		return uint64_t(0)
+	} else {
+		return v >> uint64_t(N)
+	}
+}
+
+// Signed Rounding Shift Right.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrd_n_s64)
+@(require_results, enable_target_feature = "neon")
+vrshrd_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int64_t where 1 <= N, N <= 64 {
+	return vrshld_s64(v, int64_t(-N))
+}
+
+// Unsigned Rounding Shift Right.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrd_n_u64)
+@(require_results, enable_target_feature = "neon")
+vrshrd_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint64_t where 1 <= N, N <= 64 {
+	return vrshld_u64(v, int64_t(-N))
+}
+
+// Signed Shift Right and Accumulate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsrad_n_s64)
+@(require_results, enable_target_feature = "neon")
+vsrad_n_s64 :: #force_inline proc "c" (a, b: int64_t, $N: int32_t) -> int64_t where 1 <= N, N <= 64 {
+	return a + vshrd_n_s64(b, N)
+}
+
+// Unsigned Shift Right and Accumulate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsrad_n_u64)
+@(require_results, enable_target_feature = "neon")
+vsrad_n_u64 :: #force_inline proc "c" (a, b: uint64_t, $N: int32_t) -> uint64_t where 1 <= N, N <= 64 {
+	return a + vshrd_n_u64(b, N)
+}
+
+// Signed Rounding Shift Right and Accumulate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrsrad_n_s64)
+@(require_results, enable_target_feature = "neon")
+vrsrad_n_s64 :: #force_inline proc "c" (a, b: int64_t, $N: int32_t) -> int64_t where 1 <= N, N <= 64 {
+	return a + vrshrd_n_s64(b, N)
+}
+
+// Unsigned Rounding Shift Right and Accumulate.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrsrad_n_u64)
+@(require_results, enable_target_feature = "neon")
+vrsrad_n_u64 :: #force_inline proc "c" (a, b: uint64_t, $N: int32_t) -> uint64_t where 1 <= N, N <= 64 {
+	return a + vrshrd_n_u64(b, N)
+}
+
+// Signed Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_s16)
+@(require_results, enable_target_feature = "neon")
+vshrn_high_n_s16 :: #force_inline proc "c" (r: int8x8_t, v: int16x8_t, $N: int32_t) -> int8x16_t where 1 <= N, N <= 8 {
+	return vcombine_s8(r, vshrn_n_s16(v, N))
+}
+
+// Unsigned Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_u16)
+@(require_results, enable_target_feature = "neon")
+vshrn_high_n_u16 :: #force_inline proc "c" (r: uint8x8_t, v: uint16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
+	return vcombine_u8(r, vshrn_n_u16(v, N))
+}
+
+// Signed Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_s32)
+@(require_results, enable_target_feature = "neon")
+vshrn_high_n_s32 :: #force_inline proc "c" (r: int16x4_t, v: int32x4_t, $N: int32_t) -> int16x8_t where 1 <= N, N <= 16 {
+	return vcombine_s16(r, vshrn_n_s32(v, N))
+}
+
+// Unsigned Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_u32)
+@(require_results, enable_target_feature = "neon")
+vshrn_high_n_u32 :: #force_inline proc "c" (r: uint16x4_t, v: uint32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
+	return vcombine_u16(r, vshrn_n_u32(v, N))
+}
+
+// Signed Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_s64)
+@(require_results, enable_target_feature = "neon")
+vshrn_high_n_s64 :: #force_inline proc "c" (r: int32x2_t, v: int64x2_t, $N: int32_t) -> int32x4_t where 1 <= N, N <= 32 {
+	return vcombine_s32(r, vshrn_n_s64(v, N))
+}
+
+// Unsigned Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vshrn_high_n_u64)
+@(require_results, enable_target_feature = "neon")
+vshrn_high_n_u64 :: #force_inline proc "c" (r: uint32x2_t, v: uint64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
+	return vcombine_u32(r, vshrn_n_u64(v, N))
+}
+
+// Signed Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_s16)
+@(require_results, enable_target_feature = "neon")
+vqshrn_high_n_s16 :: #force_inline proc "c" (r: int8x8_t, v: int16x8_t, $N: int32_t) -> int8x16_t where 1 <= N, N <= 8 {
+	return vcombine_s8(r, vqshrn_n_s16(v, N))
+}
+
+// Unsigned Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_u16)
+@(require_results, enable_target_feature = "neon")
+vqshrn_high_n_u16 :: #force_inline proc "c" (r: uint8x8_t, v: uint16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
+	return vcombine_u8(r, vqshrn_n_u16(v, N))
+}
+
+// Signed Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_s32)
+@(require_results, enable_target_feature = "neon")
+vqshrn_high_n_s32 :: #force_inline proc "c" (r: int16x4_t, v: int32x4_t, $N: int32_t) -> int16x8_t where 1 <= N, N <= 16 {
+	return vcombine_s16(r, vqshrn_n_s32(v, N))
+}
+
+// Unsigned Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_u32)
+@(require_results, enable_target_feature = "neon")
+vqshrn_high_n_u32 :: #force_inline proc "c" (r: uint16x4_t, v: uint32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
+	return vcombine_u16(r, vqshrn_n_u32(v, N))
+}
+
+// Signed Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_s64)
+@(require_results, enable_target_feature = "neon")
+vqshrn_high_n_s64 :: #force_inline proc "c" (r: int32x2_t, v: int64x2_t, $N: int32_t) -> int32x4_t where 1 <= N, N <= 32 {
+	return vcombine_s32(r, vqshrn_n_s64(v, N))
+}
+
+// Unsigned Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrn_high_n_u64)
+@(require_results, enable_target_feature = "neon")
+vqshrn_high_n_u64 :: #force_inline proc "c" (r: uint32x2_t, v: uint64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
+	return vcombine_u32(r, vqshrn_n_u64(v, N))
+}
+
+// Signed Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrnh_n_s16)
+@(require_results, enable_target_feature = "neon")
+vqshrnh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> int8_t where 1 <= N, N <= 8 {
+	return vget_lane_s8(vqshrn_n_s16(int16x8_t(v), N), 0)
+}
+
+// Unsigned Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrnh_n_u16)
+@(require_results, enable_target_feature = "neon")
+vqshrnh_n_u16 :: #force_inline proc "c" (v: uint16_t, $N: int32_t) -> uint8_t where 1 <= N, N <= 8 {
+	return vget_lane_u8(vqshrn_n_u16(uint16x8_t(v), N), 0)
+}
+
+// Signed Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrns_n_s32)
+@(require_results, enable_target_feature = "neon")
+vqshrns_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> int16_t where 1 <= N, N <= 16 {
+	return vget_lane_s16(vqshrn_n_s32(int32x4_t(v), N), 0)
+}
+
+// Unsigned Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrns_n_u32)
+@(require_results, enable_target_feature = "neon")
+vqshrns_n_u32 :: #force_inline proc "c" (v: uint32_t, $N: int32_t) -> uint16_t where 1 <= N, N <= 16 {
+	return vget_lane_u16(vqshrn_n_u32(uint32x4_t(v), N), 0)
+}
+
+// Signed Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrnd_n_s64)
+@(require_results, enable_target_feature = "neon")
+vqshrnd_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int32_t where 1 <= N, N <= 32 {
+	return _vqshrnd_n_s64(v, N)
+}
+
+// Unsigned Saturating Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrnd_n_u64)
+@(require_results, enable_target_feature = "neon")
+vqshrnd_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint32_t where 1 <= N, N <= 32 {
+	return _vqshrnd_n_u64(v, N)
+}
+
+// Signed Saturating Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrun_high_n_s16)
+@(require_results, enable_target_feature = "neon")
+vqshrun_high_n_s16 :: #force_inline proc "c" (r: uint8x8_t, v: int16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
+	return vcombine_u8(r, vqshrun_n_s16(v, N))
+}
+
+// Signed Saturating Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrun_high_n_s32)
+@(require_results, enable_target_feature = "neon")
+vqshrun_high_n_s32 :: #force_inline proc "c" (r: uint16x4_t, v: int32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
+	return vcombine_u16(r, vqshrun_n_s32(v, N))
+}
+
+// Signed Saturating Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrun_high_n_s64)
+@(require_results, enable_target_feature = "neon")
+vqshrun_high_n_s64 :: #force_inline proc "c" (r: uint32x2_t, v: int64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
+	return vcombine_u32(r, vqshrun_n_s64(v, N))
+}
+
+// Signed Saturating Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrunh_n_s16)
+@(require_results, enable_target_feature = "neon")
+vqshrunh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> uint8_t where 1 <= N, N <= 8 {
+	return vget_lane_u8(vqshrun_n_s16(int16x8_t(v), N), 0)
+}
+
+// Signed Saturating Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshruns_n_s32)
+@(require_results, enable_target_feature = "neon")
+vqshruns_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> uint16_t where 1 <= N, N <= 16 {
+	return vget_lane_u16(vqshrun_n_s32(int32x4_t(v), N), 0)
+}
+
+// Signed Saturating Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqshrund_n_s64)
+@(require_results, enable_target_feature = "neon")
+vqshrund_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> uint32_t where 1 <= N, N <= 32 {
+	return vget_lane_u32(vqshrun_n_s64(int64x2_t(v), N), 0)
+}
+
+// Signed Rounding Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_s16)
+@(require_results, enable_target_feature = "neon")
+vrshrn_high_n_s16 :: #force_inline proc "c" (r: int8x8_t, v: int16x8_t, $N: int32_t) -> int8x16_t where 1 <= N, N <= 8 {
+	return vcombine_s8(r, vrshrn_n_s16(v, N))
+}
+
+// Unsigned Rounding Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_u16)
+@(require_results, enable_target_feature = "neon")
+vrshrn_high_n_u16 :: #force_inline proc "c" (r: uint8x8_t, v: uint16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
+	return vcombine_u8(r, vrshrn_n_u16(v, N))
+}
+
+// Signed Rounding Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_s32)
+@(require_results, enable_target_feature = "neon")
+vrshrn_high_n_s32 :: #force_inline proc "c" (r: int16x4_t, v: int32x4_t, $N: int32_t) -> int16x8_t where 1 <= N, N <= 16 {
+	return vcombine_s16(r, vrshrn_n_s32(v, N))
+}
+
+// Unsigned Rounding Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_u32)
+@(require_results, enable_target_feature = "neon")
+vrshrn_high_n_u32 :: #force_inline proc "c" (r: uint16x4_t, v: uint32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
+	return vcombine_u16(r, vrshrn_n_u32(v, N))
+}
+
+// Signed Rounding Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_s64)
+@(require_results, enable_target_feature = "neon")
+vrshrn_high_n_s64 :: #force_inline proc "c" (r: int32x2_t, v: int64x2_t, $N: int32_t) -> int32x4_t where 1 <= N, N <= 32 {
+	return vcombine_s32(r, vrshrn_n_s64(v, N))
+}
+
+// Unsigned Rounding Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrshrn_high_n_u64)
+@(require_results, enable_target_feature = "neon")
+vrshrn_high_n_u64 :: #force_inline proc "c" (r: uint32x2_t, v: uint64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
+	return vcombine_u32(r, vrshrn_n_u64(v, N))
+}
+
+// Signed Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_s16)
+@(require_results, enable_target_feature = "neon")
+vqrshrn_high_n_s16 :: #force_inline proc "c" (r: int8x8_t, v: int16x8_t, $N: int32_t) -> int8x16_t where 1 <= N, N <= 8 {
+	return vcombine_s8(r, vqrshrn_n_s16(v, N))
+}
+
+// Unsigned Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_u16)
+@(require_results, enable_target_feature = "neon")
+vqrshrn_high_n_u16 :: #force_inline proc "c" (r: uint8x8_t, v: uint16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
+	return vcombine_u8(r, vqrshrn_n_u16(v, N))
+}
+
+// Signed Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_s32)
+@(require_results, enable_target_feature = "neon")
+vqrshrn_high_n_s32 :: #force_inline proc "c" (r: int16x4_t, v: int32x4_t, $N: int32_t) -> int16x8_t where 1 <= N, N <= 16 {
+	return vcombine_s16(r, vqrshrn_n_s32(v, N))
+}
+
+// Unsigned Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_u32)
+@(require_results, enable_target_feature = "neon")
+vqrshrn_high_n_u32 :: #force_inline proc "c" (r: uint16x4_t, v: uint32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
+	return vcombine_u16(r, vqrshrn_n_u32(v, N))
+}
+
+// Signed Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_s64)
+@(require_results, enable_target_feature = "neon")
+vqrshrn_high_n_s64 :: #force_inline proc "c" (r: int32x2_t, v: int64x2_t, $N: int32_t) -> int32x4_t where 1 <= N, N <= 32 {
+	return vcombine_s32(r, vqrshrn_n_s64(v, N))
+}
+
+// Unsigned Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrn_high_n_u64)
+@(require_results, enable_target_feature = "neon")
+vqrshrn_high_n_u64 :: #force_inline proc "c" (r: uint32x2_t, v: uint64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
+	return vcombine_u32(r, vqrshrn_n_u64(v, N))
+}
+
+// Signed Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrnh_n_s16)
+@(require_results, enable_target_feature = "neon")
+vqrshrnh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> int8_t where 1 <= N, N <= 8 {
+	return vget_lane_s8(vqrshrn_n_s16(int16x8_t(v), N), 0)
+}
+
+// Unsigned Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrnh_n_u16)
+@(require_results, enable_target_feature = "neon")
+vqrshrnh_n_u16 :: #force_inline proc "c" (v: uint16_t, $N: int32_t) -> uint8_t where 1 <= N, N <= 8 {
+	return vget_lane_u8(vqrshrn_n_u16(uint16x8_t(v), N), 0)
+}
+
+// Signed Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrns_n_s32)
+@(require_results, enable_target_feature = "neon")
+vqrshrns_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> int16_t where 1 <= N, N <= 16 {
+	return vget_lane_s16(vqrshrn_n_s32(int32x4_t(v), N), 0)
+}
+
+// Unsigned Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrns_n_u32)
+@(require_results, enable_target_feature = "neon")
+vqrshrns_n_u32 :: #force_inline proc "c" (v: uint32_t, $N: int32_t) -> uint16_t where 1 <= N, N <= 16 {
+	return vget_lane_u16(vqrshrn_n_u32(uint32x4_t(v), N), 0)
+}
+
+// Signed Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrnd_n_s64)
+@(require_results, enable_target_feature = "neon")
+vqrshrnd_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> int32_t where 1 <= N, N <= 32 {
+	return vget_lane_s32(vqrshrn_n_s64(int64x2_t(v), N), 0)
+}
+
+// Unsigned Saturating Rounded Shift Right Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrnd_n_u64)
+@(require_results, enable_target_feature = "neon")
+vqrshrnd_n_u64 :: #force_inline proc "c" (v: uint64_t, $N: int32_t) -> uint32_t where 1 <= N, N <= 32 {
+	return vget_lane_u32(vqrshrn_n_u64(uint64x2_t(v), N), 0)
+}
+
+// Signed Saturating Rounded Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrun_high_n_s16)
+@(require_results, enable_target_feature = "neon")
+vqrshrun_high_n_s16 :: #force_inline proc "c" (r: uint8x8_t, v: int16x8_t, $N: int32_t) -> uint8x16_t where 1 <= N, N <= 8 {
+	return vcombine_u8(r, vqrshrun_n_s16(v, N))
+}
+
+// Signed Saturating Rounded Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrun_high_n_s32)
+@(require_results, enable_target_feature = "neon")
+vqrshrun_high_n_s32 :: #force_inline proc "c" (r: uint16x4_t, v: int32x4_t, $N: int32_t) -> uint16x8_t where 1 <= N, N <= 16 {
+	return vcombine_u16(r, vqrshrun_n_s32(v, N))
+}
+
+// Signed Saturating Rounded Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrun_high_n_s64)
+@(require_results, enable_target_feature = "neon")
+vqrshrun_high_n_s64 :: #force_inline proc "c" (r: uint32x2_t, v: int64x2_t, $N: int32_t) -> uint32x4_t where 1 <= N, N <= 32 {
+	return vcombine_u32(r, vqrshrun_n_s64(v, N))
+}
+
+// Signed Saturating Rounded Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrunh_n_s16)
+@(require_results, enable_target_feature = "neon")
+vqrshrunh_n_s16 :: #force_inline proc "c" (v: int16_t, $N: int32_t) -> uint8_t where 1 <= N, N <= 8 {
+	return vget_lane_u8(vqrshrun_n_s16(int16x8_t(v), N), 0)
+}
+
+// Signed Saturating Rounded Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshruns_n_s32)
+@(require_results, enable_target_feature = "neon")
+vqrshruns_n_s32 :: #force_inline proc "c" (v: int32_t, $N: int32_t) -> uint16_t where 1 <= N, N <= 16 {
+	return vget_lane_u16(vqrshrun_n_s32(int32x4_t(v), N), 0)
+}
+
+// Signed Saturating Rounded Shift Right Unsigned Narrow.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vqrshrund_n_s64)
+@(require_results, enable_target_feature = "neon")
+vqrshrund_n_s64 :: #force_inline proc "c" (v: int64_t, $N: int32_t) -> uint32_t where 1 <= N, N <= 32 {
+	return vget_lane_u32(vqrshrun_n_s64(int64x2_t(v), N), 0)
+}
+
+// Shift Right and Insert.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsrid_n_s64)
+@(require_results, enable_target_feature = "neon")
+vsrid_n_s64 :: #force_inline proc "c" (a, b: int64_t, $N: int32_t) -> int64_t where 1 <= N, N <= 64 {
+	return transmute(int64_t)vsri_n_s64(
+		transmute(int64x1_t)a,
+		transmute(int64x1_t)b,
+		N,
+	)
+}
+
+// Shift Right and Insert.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsrid_n_u64)
+@(require_results, enable_target_feature = "neon")
+vsrid_n_u64 :: #force_inline proc "c" (a, b: uint64_t, $N: int32_t) -> uint64_t where 1 <= N, N <= 64 {
+	return transmute(uint64_t)vsri_n_u64(
+		transmute(uint64x1_t)a,
+		transmute(uint64x1_t)b,
+		N,
+	)
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_s8)
+@(require_results, enable_target_feature = "neon")
+vzip1_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_u8)
+@(require_results, enable_target_feature = "neon")
+vzip1_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_s16)
+@(require_results, enable_target_feature = "neon")
+vzip1_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 4, 1, 5)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 4, 1, 5)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_u16)
+@(require_results, enable_target_feature = "neon")
+vzip1_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 4, 1, 5)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 4, 1, 5)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_s32)
+@(require_results, enable_target_feature = "neon")
+vzip1_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1_u32)
+@(require_results, enable_target_feature = "neon")
+vzip1_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_s8)
+@(require_results, enable_target_feature = "neon")
+vzip1q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 16, 1, 17, 2, 18, 3, 19, 4, 20, 5, 21, 6, 22, 7, 23)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 16, 1, 17, 2, 18, 3, 19, 4, 20, 5, 21, 6, 22, 7, 23)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_u8)
+@(require_results, enable_target_feature = "neon")
+vzip1q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 16, 1, 17, 2, 18, 3, 19, 4, 20, 5, 21, 6, 22, 7, 23)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 16, 1, 17, 2, 18, 3, 19, 4, 20, 5, 21, 6, 22, 7, 23)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_s16)
+@(require_results, enable_target_feature = "neon")
+vzip1q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_u16)
+@(require_results, enable_target_feature = "neon")
+vzip1q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 8, 1, 9, 2, 10, 3, 11)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_s32)
+@(require_results, enable_target_feature = "neon")
+vzip1q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 4, 1, 5)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 4, 1, 5)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_u32)
+@(require_results, enable_target_feature = "neon")
+vzip1q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 4, 1, 5)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 4, 1, 5)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_s64)
+@(require_results, enable_target_feature = "neon")
+vzip1q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Zip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip1q_u64)
+@(require_results, enable_target_feature = "neon")
+vzip1q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_s8)
+@(require_results, enable_target_feature = "neon")
+vzip2_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_u8)
+@(require_results, enable_target_feature = "neon")
+vzip2_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_s16)
+@(require_results, enable_target_feature = "neon")
+vzip2_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 2, 6, 3, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 2, 6, 3, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_u16)
+@(require_results, enable_target_feature = "neon")
+vzip2_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 2, 6, 3, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 2, 6, 3, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_s32)
+@(require_results, enable_target_feature = "neon")
+vzip2_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2_u32)
+@(require_results, enable_target_feature = "neon")
+vzip2_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_s8)
+@(require_results, enable_target_feature = "neon")
+vzip2q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 8, 24, 9, 25, 10, 26, 11, 27, 12, 28, 13, 29, 14, 30, 15, 31)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 8, 24, 9, 25, 10, 26, 11, 27, 12, 28, 13, 29, 14, 30, 15, 31)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_u8)
+@(require_results, enable_target_feature = "neon")
+vzip2q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 8, 24, 9, 25, 10, 26, 11, 27, 12, 28, 13, 29, 14, 30, 15, 31)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 8, 24, 9, 25, 10, 26, 11, 27, 12, 28, 13, 29, 14, 30, 15, 31)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_s16)
+@(require_results, enable_target_feature = "neon")
+vzip2q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_u16)
+@(require_results, enable_target_feature = "neon")
+vzip2q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 4, 12, 5, 13, 6, 14, 7, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_s32)
+@(require_results, enable_target_feature = "neon")
+vzip2q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 2, 6, 3, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 2, 6, 3, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_u32)
+@(require_results, enable_target_feature = "neon")
+vzip2q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 2, 6, 3, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 2, 6, 3, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_s64)
+@(require_results, enable_target_feature = "neon")
+vzip2q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Zip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vzip2q_u64)
+@(require_results, enable_target_feature = "neon")
+vzip2q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_s8)
+@(require_results, enable_target_feature = "neon")
+vuzp1_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_u8)
+@(require_results, enable_target_feature = "neon")
+vuzp1_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_s16)
+@(require_results, enable_target_feature = "neon")
+vuzp1_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2, 4, 6)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 2, 4, 6)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_u16)
+@(require_results, enable_target_feature = "neon")
+vuzp1_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2, 4, 6)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 2, 4, 6)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_s32)
+@(require_results, enable_target_feature = "neon")
+vuzp1_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1_u32)
+@(require_results, enable_target_feature = "neon")
+vuzp1_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_s8)
+@(require_results, enable_target_feature = "neon")
+vuzp1q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_u8)
+@(require_results, enable_target_feature = "neon")
+vuzp1q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_s16)
+@(require_results, enable_target_feature = "neon")
+vuzp1q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_u16)
+@(require_results, enable_target_feature = "neon")
+vuzp1q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_s32)
+@(require_results, enable_target_feature = "neon")
+vuzp1q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2, 4, 6)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 2, 4, 6)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_u32)
+@(require_results, enable_target_feature = "neon")
+vuzp1q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2, 4, 6)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 2, 4, 6)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_s64)
+@(require_results, enable_target_feature = "neon")
+vuzp1q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Unzip vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp1q_u64)
+@(require_results, enable_target_feature = "neon")
+vuzp1q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_s8)
+@(require_results, enable_target_feature = "neon")
+vuzp2_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_u8)
+@(require_results, enable_target_feature = "neon")
+vuzp2_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_s16)
+@(require_results, enable_target_feature = "neon")
+vuzp2_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3, 5, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 3, 5, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_u16)
+@(require_results, enable_target_feature = "neon")
+vuzp2_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3, 5, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 3, 5, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_s32)
+@(require_results, enable_target_feature = "neon")
+vuzp2_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2_u32)
+@(require_results, enable_target_feature = "neon")
+vuzp2_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_s8)
+@(require_results, enable_target_feature = "neon")
+vuzp2q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_u8)
+@(require_results, enable_target_feature = "neon")
+vuzp2q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_s16)
+@(require_results, enable_target_feature = "neon")
+vuzp2q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_u16)
+@(require_results, enable_target_feature = "neon")
+vuzp2q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 3, 5, 7, 9, 11, 13, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_s32)
+@(require_results, enable_target_feature = "neon")
+vuzp2q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3, 5, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 3, 5, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_u32)
+@(require_results, enable_target_feature = "neon")
+vuzp2q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3, 5, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 3, 5, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_s64)
+@(require_results, enable_target_feature = "neon")
+vuzp2q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Unzip vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vuzp2q_u64)
+@(require_results, enable_target_feature = "neon")
+vuzp2q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Reverse bit order.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrbit_s8)
+@(require_results, enable_target_feature = "neon")
+vrbit_s8 :: #force_inline proc "c" (a: int8x8_t) -> int8x8_t {
+	return simd.reverse_bits(a)
+}
+
+// Reverse bit order.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrbit_u8)
+@(require_results, enable_target_feature = "neon")
+vrbit_u8 :: #force_inline proc "c" (a: uint8x8_t) -> uint8x8_t {
+	return simd.reverse_bits(a)
+}
+
+// Reverse bit order.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrbitq_s8)
+@(require_results, enable_target_feature = "neon")
+vrbitq_s8 :: #force_inline proc "c" (a: int8x16_t) -> int8x16_t {
+	return simd.reverse_bits(a)
+}
+
+// Reverse bit order.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vrbitq_u8)
+@(require_results, enable_target_feature = "neon")
+vrbitq_u8 :: #force_inline proc "c" (a: uint8x16_t) -> uint8x16_t {
+	return simd.reverse_bits(a)
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_s8)
+@(require_results, enable_target_feature = "neon")
+vtrn1_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_u8)
+@(require_results, enable_target_feature = "neon")
+vtrn1_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_s16)
+@(require_results, enable_target_feature = "neon")
+vtrn1_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 4, 2, 6)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 4, 2, 6)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_u16)
+@(require_results, enable_target_feature = "neon")
+vtrn1_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 4, 2, 6)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 4, 2, 6)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_s32)
+@(require_results, enable_target_feature = "neon")
+vtrn1_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1_u32)
+@(require_results, enable_target_feature = "neon")
+vtrn1_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_s8)
+@(require_results, enable_target_feature = "neon")
+vtrn1q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 16, 2, 18, 4, 20, 6, 22, 8, 24, 10, 26, 12, 28, 14, 30)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 16, 2, 18, 4, 20, 6, 22, 8, 24, 10, 26, 12, 28, 14, 30)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_u8)
+@(require_results, enable_target_feature = "neon")
+vtrn1q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 16, 2, 18, 4, 20, 6, 22, 8, 24, 10, 26, 12, 28, 14, 30)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 16, 2, 18, 4, 20, 6, 22, 8, 24, 10, 26, 12, 28, 14, 30)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_s16)
+@(require_results, enable_target_feature = "neon")
+vtrn1q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_u16)
+@(require_results, enable_target_feature = "neon")
+vtrn1q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 8, 2, 10, 4, 12, 6, 14)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_s32)
+@(require_results, enable_target_feature = "neon")
+vtrn1q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 4, 2, 6)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 4, 2, 6)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_u32)
+@(require_results, enable_target_feature = "neon")
+vtrn1q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 4, 2, 6)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 0, 4, 2, 6)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_s64)
+@(require_results, enable_target_feature = "neon")
+vtrn1q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Transpose vectors (primary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn1q_u64)
+@(require_results, enable_target_feature = "neon")
+vtrn1q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 0, 2)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 0, 2)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_s8)
+@(require_results, enable_target_feature = "neon")
+vtrn2_s8 :: #force_inline proc "c" (a, b: int8x8_t) -> int8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_u8)
+@(require_results, enable_target_feature = "neon")
+vtrn2_u8 :: #force_inline proc "c" (a, b: uint8x8_t) -> uint8x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_s16)
+@(require_results, enable_target_feature = "neon")
+vtrn2_s16 :: #force_inline proc "c" (a, b: int16x4_t) -> int16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 5, 3, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 5, 3, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_u16)
+@(require_results, enable_target_feature = "neon")
+vtrn2_u16 :: #force_inline proc "c" (a, b: uint16x4_t) -> uint16x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 5, 3, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 5, 3, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_s32)
+@(require_results, enable_target_feature = "neon")
+vtrn2_s32 :: #force_inline proc "c" (a, b: int32x2_t) -> int32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2_u32)
+@(require_results, enable_target_feature = "neon")
+vtrn2_u32 :: #force_inline proc "c" (a, b: uint32x2_t) -> uint32x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_s8)
+@(require_results, enable_target_feature = "neon")
+vtrn2q_s8 :: #force_inline proc "c" (a, b: int8x16_t) -> int8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 17, 3, 19, 5, 21, 7, 23, 9, 25, 11, 27, 13, 29, 15, 31)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 17, 3, 19, 5, 21, 7, 23, 9, 25, 11, 27, 13, 29, 15, 31)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_u8)
+@(require_results, enable_target_feature = "neon")
+vtrn2q_u8 :: #force_inline proc "c" (a, b: uint8x16_t) -> uint8x16_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 17, 3, 19, 5, 21, 7, 23, 9, 25, 11, 27, 13, 29, 15, 31)
+	} else {
+		a := simd.shuffle(a, a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 17, 3, 19, 5, 21, 7, 23, 9, 25, 11, 27, 13, 29, 15, 31)
+		return simd.shuffle(c, c, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_s16)
+@(require_results, enable_target_feature = "neon")
+vtrn2q_s16 :: #force_inline proc "c" (a, b: int16x8_t) -> int16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_u16)
+@(require_results, enable_target_feature = "neon")
+vtrn2q_u16 :: #force_inline proc "c" (a, b: uint16x8_t) -> uint16x8_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
+	} else {
+		a := simd.shuffle(a, a, 7, 6, 5, 4, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 7, 6, 5, 4, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 9, 3, 11, 5, 13, 7, 15)
+		return simd.shuffle(c, c, 7, 6, 5, 4, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_s32)
+@(require_results, enable_target_feature = "neon")
+vtrn2q_s32 :: #force_inline proc "c" (a, b: int32x4_t) -> int32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 5, 3, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 5, 3, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_u32)
+@(require_results, enable_target_feature = "neon")
+vtrn2q_u32 :: #force_inline proc "c" (a, b: uint32x4_t) -> uint32x4_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 5, 3, 7)
+	} else {
+		a := simd.shuffle(a, a, 3, 2, 1, 0)
+		b := simd.shuffle(b, b, 3, 2, 1, 0)
+		c := simd.shuffle(a, b, 1, 5, 3, 7)
+		return simd.shuffle(c, c, 3, 2, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_s64)
+@(require_results, enable_target_feature = "neon")
+vtrn2q_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> int64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Transpose vectors (secondary).
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vtrn2q_u64)
+@(require_results, enable_target_feature = "neon")
+vtrn2q_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
+	when ODIN_ENDIAN == .Little {
+		return simd.shuffle(a, b, 1, 3)
+	} else {
+		a := simd.shuffle(a, a, 1, 0)
+		b := simd.shuffle(b, b, 1, 0)
+		c := simd.shuffle(a, b, 1, 3)
+		return simd.shuffle(c, c, 1, 0)
+	}
+}
+
+// Compare signed less than.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vclt_s64)
+@(require_results, enable_target_feature = "neon")
+vclt_s64 :: #force_inline proc "c" (a, b: int64x1_t) -> uint64x1_t {
+	return simd.lanes_lt(a, b)
+}
+
+// Compare unsigned less than.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vclt_u64)
+@(require_results, enable_target_feature = "neon")
+vclt_u64 :: #force_inline proc "c" (a, b: uint64x1_t) -> uint64x1_t {
+	return simd.lanes_lt(a, b)
+}
+
+// Compare signed less than.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltq_s64)
+@(require_results, enable_target_feature = "neon")
+vcltq_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> uint64x2_t {
+	return simd.lanes_lt(a, b)
+}
+
+// Compare unsigned less than.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltq_u64)
+@(require_results, enable_target_feature = "neon")
+vcltq_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
+	return simd.lanes_lt(a, b)
+}
+
+// Compare signed less than.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltd_s64)
+@(require_results, enable_target_feature = "neon")
+vcltd_s64 :: #force_inline proc "c" (a, b: int64_t) -> uint64_t {
+	return transmute(uint64_t)simd.lanes_lt(transmute(int64x1_t)a, transmute(int64x1_t)b)
+}
+
+// Compare unsigned less than.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltd_u64)
+@(require_results, enable_target_feature = "neon")
+vcltd_u64 :: #force_inline proc "c" (a, b: uint64_t) -> uint64_t {
+	return transmute(uint64_t)simd.lanes_lt(transmute(uint64x1_t)a, transmute(uint64x1_t)b)
+}
+
+// Compare signed less than zero.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltz_s8)
+@(require_results, enable_target_feature = "neon")
+vcltz_s8 :: #force_inline proc "c" (a: int8x8_t) -> uint8x8_t {
+	return simd.lanes_lt(a, int8x8_t(0))
+}
+
+// Compare signed less than zero.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltz_s16)
+@(require_results, enable_target_feature = "neon")
+vcltz_s16 :: #force_inline proc "c" (a: int16x4_t) -> uint16x4_t {
+	return simd.lanes_lt(a, int16x4_t(0))
+}
+
+// Compare signed less than zero.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltz_s32)
+@(require_results, enable_target_feature = "neon")
+vcltz_s32 :: #force_inline proc "c" (a: int32x2_t) -> uint32x2_t {
+	return simd.lanes_lt(a, int32x2_t(0))
+}
+
+// Compare signed less than zero.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltz_s64)
+@(require_results, enable_target_feature = "neon")
+vcltz_s64 :: #force_inline proc "c" (a: int64x1_t) -> uint64x1_t {
+	return simd.lanes_lt(a, int64x1_t(0))
+}
+
+// Compare signed less than zero.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltzq_s8)
+@(require_results, enable_target_feature = "neon")
+vcltzq_s8 :: #force_inline proc "c" (a: int8x16_t) -> uint8x16_t {
+	return simd.lanes_lt(a, int8x16_t(0))
+}
+
+// Compare signed less than zero.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltzq_s16)
+@(require_results, enable_target_feature = "neon")
+vcltzq_s16 :: #force_inline proc "c" (a: int16x8_t) -> uint16x8_t {
+	return simd.lanes_lt(a, int16x8_t(0))
+}
+
+// Compare signed less than zero.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltzq_s32)
+@(require_results, enable_target_feature = "neon")
+vcltzq_s32 :: #force_inline proc "c" (a: int32x4_t) -> uint32x4_t {
+	return simd.lanes_lt(a, int32x4_t(0))
+}
+
+// Compare signed less than zero.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltzq_s64)
+@(require_results, enable_target_feature = "neon")
+vcltzq_s64 :: #force_inline proc "c" (a: int64x2_t) -> uint64x2_t {
+	return simd.lanes_lt(a, int64x2_t(0))
+}
+
+// Compare signed less than zero.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcltzd_s64)
+@(require_results, enable_target_feature = "neon")
+vcltzd_s64 :: #force_inline proc "c" (a: int64_t) -> uint64_t {
+	return transmute(uint64_t)simd.lanes_lt(transmute(int64x1_t)a, int64x1_t(0))
+}
+
+// Compare bitwise equal.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceq_s64)
+@(require_results, enable_target_feature = "neon")
+vceq_s64 :: #force_inline proc "c" (a, b: int64x1_t) -> uint64x1_t {
+	return simd.lanes_eq(a, b)
+}
+
+// Compare bitwise equal.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceq_u64)
+@(require_results, enable_target_feature = "neon")
+vceq_u64 :: #force_inline proc "c" (a, b: uint64x1_t) -> uint64x1_t {
+	return simd.lanes_eq(a, b)
+}
+
+// Compare bitwise equal.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceqq_s64)
+@(require_results, enable_target_feature = "neon")
+vceqq_s64 :: #force_inline proc "c" (a, b: int64x2_t) -> uint64x2_t {
+	return simd.lanes_eq(a, b)
+}
+
+// Compare bitwise equal.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceqq_u64)
+@(require_results, enable_target_feature = "neon")
+vceqq_u64 :: #force_inline proc "c" (a, b: uint64x2_t) -> uint64x2_t {
+	return simd.lanes_eq(a, b)
+}
+
+// Compare bitwise equal.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceqd_s64)
+@(require_results, enable_target_feature = "neon")
+vceqd_s64 :: #force_inline proc "c" (a, b: int64_t) -> uint64_t {
+	return transmute(uint64_t)simd.lanes_eq(transmute(int64x1_t)a, transmute(int64x1_t)b)
+}
+
+// Compare bitwise equal.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vceqd_u64)
+@(require_results, enable_target_feature = "neon")
+vceqd_u64 :: #force_inline proc "c" (a, b: uint64_t) -> uint64_t {
+	return transmute(uint64_t)simd.lanes_eq(transmute(uint64x1_t)a, transmute(uint64x1_t)b)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_s8)
+@(require_results, enable_target_feature = "neon")
+vcopyq_laneq_s8 :: #force_inline proc "c" (a, b: int8x16_t, $LANE1, $LANE2: int32_t) -> int8x16_t where 0 <= LANE1, LANE1 < 16, 0 <= LANE2, LANE2 < 16 {
+	return vsetq_lane_s8(vgetq_lane_s8(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_s16)
+@(require_results, enable_target_feature = "neon")
+vcopyq_laneq_s16 :: #force_inline proc "c" (a, b: int16x8_t, $LANE1, $LANE2: int32_t) -> int16x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 8 {
+	return vsetq_lane_s16(vgetq_lane_s16(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_s32)
+@(require_results, enable_target_feature = "neon")
+vcopyq_laneq_s32 :: #force_inline proc "c" (a, b: int32x4_t, $LANE1, $LANE2: int32_t) -> int32x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 4 {
+	return vsetq_lane_s32(vgetq_lane_s32(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_s64)
+@(require_results, enable_target_feature = "neon")
+vcopyq_laneq_s64 :: #force_inline proc "c" (a, b: int64x2_t, $LANE1, $LANE2: int32_t) -> int64x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 2 {
+	return vsetq_lane_s64(vgetq_lane_s64(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_u8)
+@(require_results, enable_target_feature = "neon")
+vcopyq_laneq_u8 :: #force_inline proc "c" (a, b: uint8x16_t, $LANE1, $LANE2: int32_t) -> uint8x16_t where 0 <= LANE1, LANE1 < 16, 0 <= LANE2, LANE2 < 16 {
+	return vsetq_lane_u8(vgetq_lane_u8(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_u16)
+@(require_results, enable_target_feature = "neon")
+vcopyq_laneq_u16 :: #force_inline proc "c" (a, b: uint16x8_t, $LANE1, $LANE2: int32_t) -> uint16x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 8 {
+	return vsetq_lane_u16(vgetq_lane_u16(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_u32)
+@(require_results, enable_target_feature = "neon")
+vcopyq_laneq_u32 :: #force_inline proc "c" (a, b: uint32x4_t, $LANE1, $LANE2: int32_t) -> uint32x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 4 {
+	return vsetq_lane_u32(vgetq_lane_u32(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_laneq_u64)
+@(require_results, enable_target_feature = "neon")
+vcopyq_laneq_u64 :: #force_inline proc "c" (a, b: uint64x2_t, $LANE1, $LANE2: int32_t) -> uint64x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 2 {
+	return vsetq_lane_u64(vgetq_lane_u64(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_s8)
+@(require_results, enable_target_feature = "neon")
+vcopyq_lane_s8 :: #force_inline proc "c" (a: int8x16_t, b: int8x8_t, $LANE1, $LANE2: int32_t) -> int8x16_t where 0 <= LANE1, LANE1 < 16, 0 <= LANE2, LANE2 < 8 {
+	c := vcombine_s8(b, b)
+	return vsetq_lane_s8(vgetq_lane_s8(c, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_s16)
+@(require_results, enable_target_feature = "neon")
+vcopyq_lane_s16 :: #force_inline proc "c" (a: int16x8_t, b: int16x4_t, $LANE1, $LANE2: int32_t) -> int16x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 4 {
+	c := vcombine_s16(b, b)
+	return vsetq_lane_s16(vgetq_lane_s16(c, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_s32)
+@(require_results, enable_target_feature = "neon")
+vcopyq_lane_s32 :: #force_inline proc "c" (a: int32x4_t, b: int32x2_t, $LANE1, $LANE2: int32_t) -> int32x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 2 {
+	c := vcombine_s32(b, b)
+	return vsetq_lane_s32(vgetq_lane_s32(c, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_s64)
+@(require_results, enable_target_feature = "neon")
+vcopyq_lane_s64 :: #force_inline proc "c" (a: int64x2_t, b: int64x1_t, $LANE1, $LANE2: int32_t) -> int64x2_t where 0 <= LANE1, LANE1 < 2, LANE2 == 0 {
+	c := vcombine_s64(b, b)
+	return vsetq_lane_s64(vgetq_lane_s64(c, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_u8)
+@(require_results, enable_target_feature = "neon")
+vcopyq_lane_u8 :: #force_inline proc "c" (a: uint8x16_t, b: uint8x8_t, $LANE1, $LANE2: int32_t) -> uint8x16_t where 0 <= LANE1, LANE1 < 16, 0 <= LANE2, LANE2 < 8 {
+	c := vcombine_u8(b, b)
+	return vsetq_lane_u8(vgetq_lane_u8(c, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_u16)
+@(require_results, enable_target_feature = "neon")
+vcopyq_lane_u16 :: #force_inline proc "c" (a: uint16x8_t, b: uint16x4_t, $LANE1, $LANE2: int32_t) -> uint16x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 4 {
+	c := vcombine_u16(b, b)
+	return vsetq_lane_u16(vgetq_lane_u16(c, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_u32)
+@(require_results, enable_target_feature = "neon")
+vcopyq_lane_u32 :: #force_inline proc "c" (a: uint32x4_t, b: uint32x2_t, $LANE1, $LANE2: int32_t) -> uint32x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 2 {
+	c := vcombine_u32(b, b)
+	return vsetq_lane_u32(vgetq_lane_u32(c, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopyq_lane_u64)
+@(require_results, enable_target_feature = "neon")
+vcopyq_lane_u64 :: #force_inline proc "c" (a: uint64x2_t, b: uint64x1_t, $LANE1, $LANE2: int32_t) -> uint64x2_t where 0 <= LANE1, LANE1 < 2, LANE2 == 0 {
+	c := vcombine_u64(b, b)
+	return vsetq_lane_u64(vgetq_lane_u64(c, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_s8)
+@(require_results, enable_target_feature = "neon")
+vcopy_laneq_s8 :: #force_inline proc "c" (a: int8x8_t, b: int8x16_t, $LANE1, $LANE2: int32_t) -> int8x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 16 {
+	return vset_lane_s8(vgetq_lane_s8(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_s16)
+@(require_results, enable_target_feature = "neon")
+vcopy_laneq_s16 :: #force_inline proc "c" (a: int16x4_t, b: int16x8_t, $LANE1, $LANE2: int32_t) -> int16x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 8 {
+	return vset_lane_s16(vgetq_lane_s16(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_s32)
+@(require_results, enable_target_feature = "neon")
+vcopy_laneq_s32 :: #force_inline proc "c" (a: int32x2_t, b: int32x4_t, $LANE1, $LANE2: int32_t) -> int32x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 4 {
+	return vset_lane_s32(vgetq_lane_s32(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_s64)
+@(require_results, enable_target_feature = "neon")
+vcopy_laneq_s64 :: #force_inline proc "c" (a: int64x1_t, b: int64x2_t, $LANE1, $LANE2: int32_t) -> int64x1_t where LANE1 == 0, 0 <= LANE2, LANE2 < 2 {
+	return transmute(int64x1_t)vgetq_lane_s64(b, LANE2)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_u8)
+@(require_results, enable_target_feature = "neon")
+vcopy_laneq_u8 :: #force_inline proc "c" (a: uint8x8_t, b: uint8x16_t, $LANE1, $LANE2: int32_t) -> uint8x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 16 {
+	return vset_lane_u8(vgetq_lane_u8(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_u16)
+@(require_results, enable_target_feature = "neon")
+vcopy_laneq_u16 :: #force_inline proc "c" (a: uint16x4_t, b: uint16x8_t, $LANE1, $LANE2: int32_t) -> uint16x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 8 {
+	return vset_lane_u16(vgetq_lane_u16(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_u32)
+@(require_results, enable_target_feature = "neon")
+vcopy_laneq_u32 :: #force_inline proc "c" (a: uint32x2_t, b: uint32x4_t, $LANE1, $LANE2: int32_t) -> uint32x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 4 {
+	return vset_lane_u32(vgetq_lane_u32(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_laneq_u64)
+@(require_results, enable_target_feature = "neon")
+vcopy_laneq_u64 :: #force_inline proc "c" (a: uint64x1_t, b: uint64x2_t, $LANE1, $LANE2: int32_t) -> uint64x1_t where LANE1 == 0, 0 <= LANE2, LANE2 < 2 {
+	return transmute(uint64x1_t)vgetq_lane_u64(b, LANE2)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_s8)
+@(require_results, enable_target_feature = "neon")
+vcopy_lane_s8 :: #force_inline proc "c" (a, b: int8x8_t, $LANE1, $LANE2: int32_t) -> int8x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 8 {
+	return vset_lane_s8(vget_lane_s8(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_s16)
+@(require_results, enable_target_feature = "neon")
+vcopy_lane_s16 :: #force_inline proc "c" (a, b: int16x4_t, $LANE1, $LANE2: int32_t) -> int16x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 4 {
+	return vset_lane_s16(vget_lane_s16(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_s32)
+@(require_results, enable_target_feature = "neon")
+vcopy_lane_s32 :: #force_inline proc "c" (a, b: int32x2_t, $LANE1, $LANE2: int32_t) -> int32x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 2 {
+	return vset_lane_s32(vget_lane_s32(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_s64)
+@(require_results, enable_target_feature = "neon")
+vcopy_lane_s64 :: #force_inline proc "c" (a, b: int64x1_t, $LANE1, $LANE2: int32_t) -> int64x1_t where LANE1 == 0, LANE2 == 0 {
+	return b
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_u8)
+@(require_results, enable_target_feature = "neon")
+vcopy_lane_u8 :: #force_inline proc "c" (a, b: uint8x8_t, $LANE1, $LANE2: int32_t) -> uint8x8_t where 0 <= LANE1, LANE1 < 8, 0 <= LANE2, LANE2 < 8 {
+	return vset_lane_u8(vget_lane_u8(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_u16)
+@(require_results, enable_target_feature = "neon")
+vcopy_lane_u16 :: #force_inline proc "c" (a, b: uint16x4_t, $LANE1, $LANE2: int32_t) -> uint16x4_t where 0 <= LANE1, LANE1 < 4, 0 <= LANE2, LANE2 < 4 {
+	return vset_lane_u16(vget_lane_u16(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_u32)
+@(require_results, enable_target_feature = "neon")
+vcopy_lane_u32 :: #force_inline proc "c" (a, b: uint32x2_t, $LANE1, $LANE2: int32_t) -> uint32x2_t where 0 <= LANE1, LANE1 < 2, 0 <= LANE2, LANE2 < 2 {
+	return vset_lane_u32(vget_lane_u32(b, LANE2), a, LANE1)
+}
+
+// Insert vector element from another vector element.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vcopy_lane_u64)
+@(require_results, enable_target_feature = "neon")
+vcopy_lane_u64 :: #force_inline proc "c" (a, b: uint64x1_t, $LANE1, $LANE2: int32_t) -> uint64x1_t where LANE1 == 0, LANE2 == 0 {
+	return b
 }
 
 @(private, default_calling_convention = "none")
@@ -10017,218 +9626,122 @@ foreign _ {
 	_vqrshlq_u64 :: proc(a: uint64x2_t, b: int64x2_t) -> uint64x2_t ---
 }
 
-when ODIN_ARCH == .arm32 {
-	@(private, default_calling_convention = "none")
-	foreign _ {
-		@(link_name = "llvm.arm.neon.vtbl1")
-		_vtbl1 :: proc(t: int8x8_t, idx: int8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vtbl2")
-		_vtbl2 :: proc(t0, t1: int8x8_t, idx: int8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vtbl3")
-		_vtbl3 :: proc(t0, t1, t2: int8x8_t, idx: int8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vtbl4")
-		_vtbl4 :: proc(t0, t1, t2, t3: int8x8_t, idx: int8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vtbx1")
-		_vtbx1 :: proc(v: int8x8_t, t: int8x8_t, idx: int8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vtbx2")
-		_vtbx2 :: proc(v: int8x8_t, t0, t1: int8x8_t, idx: int8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vtbx3")
-		_vtbx3 :: proc(v: int8x8_t, t0, t1, t2: int8x8_t, idx: int8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vtbx4")
-		_vtbx4 :: proc(v: int8x8_t, t0, t1, t2, t3: int8x8_t, idx: int8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v8i8")
-		_vshiftlins_v8i8 :: proc(a: int8x8_t, b: int8x8_t, c: int8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v4i16")
-		_vshiftlins_v4i16 :: proc(a: int16x4_t, b: int16x4_t, c: int16x4_t) -> int16x4_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v2i32")
-		_vshiftlins_v2i32 :: proc(a: int32x2_t, b: int32x2_t, c: int32x2_t) -> int32x2_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v1i64")
-		_vshiftlins_v1i64 :: proc(a: int64x1_t, b: int64x1_t, c: int64x1_t) -> int64x1_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v16i8")
-		_vshiftlins_v16i8 :: proc(a: int8x16_t, b: int8x16_t, c: int8x16_t) -> int8x16_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v8i16")
-		_vshiftlins_v8i16 :: proc(a: int16x8_t, b: int16x8_t, c: int16x8_t) -> int16x8_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v4i32")
-		_vshiftlins_v4i32 :: proc(a: int32x4_t, b: int32x4_t, c: int32x4_t) -> int32x4_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v2i64")
-		_vshiftlins_v2i64 :: proc(a: int64x2_t, b: int64x2_t, c: int64x2_t) -> int64x2_t ---
-		@(link_name = "llvm.arm.neon.vqshiftns.v8i8")
-		_vqshrn_n_s16 :: proc(a: int16x8_t, n: int16x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vqshiftnu.v8i8")
-		_vqshrn_n_u16 :: proc(a: uint16x8_t, n: uint16x8_t) -> uint8x8_t ---
-		@(link_name = "llvm.arm.neon.vqshiftns.v4i16")
-		_vqshrn_n_s32 :: proc(a: int32x4_t, n: int32x4_t) -> int16x4_t ---
-		@(link_name = "llvm.arm.neon.vqshiftnu.v4i16")
-		_vqshrn_n_u32 :: proc(a: uint32x4_t, n: uint32x4_t) -> uint16x4_t ---
-		@(link_name = "llvm.arm.neon.vqshiftns.v2i32")
-		_vqshrn_n_s64 :: proc(a: int64x2_t, n: int64x2_t) -> int32x2_t ---
-		@(link_name = "llvm.arm.neon.vqshiftnu.v2i32")
-		_vqshrn_n_u64 :: proc(a: uint64x2_t, n: uint64x2_t) -> uint32x2_t ---
-		@(link_name = "llvm.arm.neon.vqshiftnsu.v8i8")
-		_vqshrun_n_s16 :: proc(a: int16x8_t, n: int16x8_t) -> uint8x8_t ---
-		@(link_name = "llvm.arm.neon.vqshiftnsu.v4i16")
-		_vqshrun_n_s32 :: proc(a: int32x4_t, n: int32x4_t) -> uint16x4_t ---
-		@(link_name = "llvm.arm.neon.vqshiftnsu.v2i32")
-		_vqshrun_n_s64 :: proc(a: int64x2_t, n: int64x2_t) -> uint32x2_t ---
-		@(link_name = "llvm.arm.neon.vrshiftn.v8i8")
-		_vrshrn_n_s16 :: proc(a: int16x8_t, n: int16x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vrshiftn.v4i16")
-		_vrshrn_n_s32 :: proc(a: int32x4_t, n: int32x4_t) -> int16x4_t ---
-		@(link_name = "llvm.arm.neon.vrshiftn.v2i32")
-		_vrshrn_n_s64 :: proc(a: int64x2_t, n: int64x2_t) -> int32x2_t ---
-		@(link_name = "llvm.arm.neon.vqrshiftns.v8i8")
-		_vqrshrn_n_s16 :: proc(a: int16x8_t, n: int16x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vqrshiftnu.v8i8")
-		_vqrshrn_n_u16 :: proc(a: uint16x8_t, n: uint16x8_t) -> uint8x8_t ---
-		@(link_name = "llvm.arm.neon.vqrshiftns.v4i16")
-		_vqrshrn_n_s32 :: proc(a: int32x4_t, n: int32x4_t) -> int16x4_t ---
-		@(link_name = "llvm.arm.neon.vqrshiftnu.v4i16")
-		_vqrshrn_n_u32 :: proc(a: uint32x4_t, n: uint32x4_t) -> uint16x4_t ---
-		@(link_name = "llvm.arm.neon.vqrshiftns.v2i32")
-		_vqrshrn_n_s64 :: proc(a: int64x2_t, n: int64x2_t) -> int32x2_t ---
-		@(link_name = "llvm.arm.neon.vqrshiftnu.v2i32")
-		_vqrshrn_n_u64 :: proc(a: uint64x2_t, n: uint64x2_t) -> uint32x2_t ---
-		@(link_name = "llvm.arm.neon.vqrshiftnsu.v8i8")
-		_vqrshrun_n_s16 :: proc(a: int16x8_t, n: int16x8_t) -> uint8x8_t ---
-		@(link_name = "llvm.arm.neon.vqrshiftnsu.v4i16")
-		_vqrshrun_n_s32 :: proc(a: int32x4_t, n: int32x4_t) -> uint16x4_t ---
-		@(link_name = "llvm.arm.neon.vqrshiftnsu.v2i32")
-		_vqrshrun_n_s64 :: proc(a: int64x2_t, n: int64x2_t) -> uint32x2_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v8i8")
-		_vshiftrins_v8i8 :: proc(a: int8x8_t, b: int8x8_t, c: int8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v4i16")
-		_vshiftrins_v4i16 :: proc(a: int16x4_t, b: int16x4_t, c: int16x4_t) -> int16x4_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v2i32")
-		_vshiftrins_v2i32 :: proc(a: int32x2_t, b: int32x2_t, c: int32x2_t) -> int32x2_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v1i64")
-		_vshiftrins_v1i64 :: proc(a: int64x1_t, b: int64x1_t, c: int64x1_t) -> int64x1_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v16i8")
-		_vshiftrins_v16i8 :: proc(a: int8x16_t, b: int8x16_t, c: int8x16_t) -> int8x16_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v8i16")
-		_vshiftrins_v8i16 :: proc(a: int16x8_t, b: int16x8_t, c: int16x8_t) -> int16x8_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v4i32")
-		_vshiftrins_v4i32 :: proc(a: int32x4_t, b: int32x4_t, c: int32x4_t) -> int32x4_t ---
-		@(link_name = "llvm.arm.neon.vshiftins.v2i64")
-		_vshiftrins_v2i64 :: proc(a: int64x2_t, b: int64x2_t, c: int64x2_t) -> int64x2_t ---
-	}
-}
 
-when ODIN_ARCH == .arm64 {
-	@(private, default_calling_convention = "none")
-	foreign _ {
-		@(link_name = "llvm.aarch64.neon.sqneg.v1i64")
-		_vqneg_s64 :: proc(a: int64x1_t) -> int64x1_t ---
-		@(link_name = "llvm.aarch64.neon.sqneg.v2i64")
-		_vqnegq_s64 :: proc(a: int64x2_t) -> int64x2_t ---
-		@(link_name = "llvm.aarch64.neon.tbl1.v8i8")
-		_vqtbl1 :: proc(t: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.tbl1.v16i8")
-		_vqtbl1q :: proc(t: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
-		@(link_name = "llvm.aarch64.neon.tbl2.v8i8")
-		_vqtbl2 :: proc(t0, t1: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.tbl2.v16i8")
-		_vqtbl2q :: proc(t0, t1: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
-		@(link_name = "llvm.aarch64.neon.tbl3.v8i8")
-		_vqtbl3 :: proc(t0, t1, t2: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.tbl3.v16i8")
-		_vqtbl3q :: proc(t0, t1, t2: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
-		@(link_name = "llvm.aarch64.neon.tbl4.v8i8")
-		_vqtbl4 :: proc(t0, t1, t2, t3: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.tbl4.v16i8")
-		_vqtbl4q :: proc(t0, t1, t2, t3: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
-		@(link_name = "llvm.aarch64.neon.tbx1.v8i8")
-		_vqtbx1 :: proc(v: int8x8_t, t: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.tbx1.v16i8")
-		_vqtbx1q :: proc(v: int8x16_t, t: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
-		@(link_name = "llvm.aarch64.neon.tbx2.v8i8")
-		_vqtbx2 :: proc(v: int8x8_t, t0, t1: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.tbx2.v16i8")
-		_vqtbx2q :: proc(v: int8x16_t, t0, t1: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
-		@(link_name = "llvm.aarch64.neon.tbx3.v8i8")
-		_vqtbx3 :: proc(v: int8x8_t, t0, t1, t2: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.tbx3.v16i8")
-		_vqtbx3q :: proc(v: int8x16_t, t0, t1, t2: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
-		@(link_name = "llvm.aarch64.neon.tbx4.v8i8")
-		_vqtbx4 :: proc(v: int8x8_t, t0, t1, t2, t3: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.tbx4.v16i8")
-		_vqtbx4q :: proc(v: int8x16_t, t0, t1, t2, t3: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
-		@(link_name = "llvm.aarch64.neon.srshl.i64")
-		_vrshld_s64 :: proc(a: int64_t, b: int64_t) -> int64_t ---
-		@(link_name = "llvm.aarch64.neon.urshl.i64")
-		_vrshld_u64 :: proc(a: uint64_t, b: int64_t) -> uint64_t ---
-		@(link_name = "llvm.aarch64.neon.sqshl.i64")
-		_vqshld_s64 :: proc(a: int64_t, b: int64_t) -> int64_t ---
-		@(link_name = "llvm.aarch64.neon.uqshl.i64")
-		_vqshld_u64 :: proc(a: uint64_t, b: int64_t) -> uint64_t ---
-		@(link_name = "llvm.aarch64.neon.sqrshl.i32")
-		_vqrshls_s32 :: proc(a: int32_t, b: int32_t) -> int32_t ---
-		@(link_name = "llvm.aarch64.neon.uqrshl.i32")
-		_vqrshls_u32 :: proc(a: uint32_t, b: int32_t) -> uint32_t ---
-		@(link_name = "llvm.aarch64.neon.sqrshl.i64")
-		_vqrshld_s64 :: proc(a: int64_t, b: int64_t) -> int64_t ---
-		@(link_name = "llvm.aarch64.neon.uqrshl.i64")
-		_vqrshld_u64 :: proc(a: uint64_t, b: int64_t) -> uint64_t ---
-		@(link_name = "llvm.aarch64.neon.vsli.v8i8")
-		_vsli_n_s8 :: proc(a: int8x8_t, b: int8x8_t, n: int32_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.vsli.v4i16")
-		_vsli_n_s16 :: proc(a: int16x4_t, b: int16x4_t, n: int32_t) -> int16x4_t ---
-		@(link_name = "llvm.aarch64.neon.vsli.v2i32")
-		_vsli_n_s32 :: proc(a: int32x2_t, b: int32x2_t, n: int32_t) -> int32x2_t ---
-		@(link_name = "llvm.aarch64.neon.vsli.v1i64")
-		_vsli_n_s64 :: proc(a: int64x1_t, b: int64x1_t, n: int32_t) -> int64x1_t ---
-		@(link_name = "llvm.aarch64.neon.vsli.v16i8")
-		_vsliq_n_s8 :: proc(a: int8x16_t, b: int8x16_t, n: int32_t) -> int8x16_t ---
-		@(link_name = "llvm.aarch64.neon.vsli.v8i16")
-		_vsliq_n_s16 :: proc(a: int16x8_t, b: int16x8_t, n: int32_t) -> int16x8_t ---
-		@(link_name = "llvm.aarch64.neon.vsli.v4i32")
-		_vsliq_n_s32 :: proc(a: int32x4_t, b: int32x4_t, n: int32_t) -> int32x4_t ---
-		@(link_name = "llvm.aarch64.neon.vsli.v2i64")
-		_vsliq_n_s64 :: proc(a: int64x2_t, b: int64x2_t, n: int32_t) -> int64x2_t ---
-		@(link_name = "llvm.aarch64.neon.sqshrn.v8i8")
-		_vqshrn_n_s16 :: proc(a: int16x8_t, n: int32_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.uqshrn.v8i8")
-		_vqshrn_n_u16 :: proc(a: uint16x8_t, n: int32_t) -> uint8x8_t ---
-		@(link_name = "llvm.aarch64.neon.sqshrn.v4i16")
-		_vqshrn_n_s32 :: proc(a: int32x4_t, n: int32_t) -> int16x4_t ---
-		@(link_name = "llvm.aarch64.neon.uqshrn.v4i16")
-		_vqshrn_n_u32 :: proc(a: uint32x4_t, n: int32_t) -> uint16x4_t ---
-		@(link_name = "llvm.aarch64.neon.sqshrn.v2i32")
-		_vqshrn_n_s64 :: proc(a: int64x2_t, n: int32_t) -> int32x2_t ---
-		@(link_name = "llvm.aarch64.neon.uqshrn.v2i32")
-		_vqshrn_n_u64 :: proc(a: uint64x2_t, n: int32_t) -> uint32x2_t ---
-		@(link_name = "llvm.aarch64.neon.sqshrn.i32")
-		_vqshrnd_n_s64 :: proc(a: int64_t, n: int32_t) -> int32_t ---
-		@(link_name = "llvm.aarch64.neon.uqshrn.i32")
-		_vqshrnd_n_u64 :: proc(a: uint64_t, n: int32_t) -> uint32_t ---
-		@(link_name = "llvm.aarch64.neon.sqshrun.v8i8")
-		_vqshrun_n_s16 :: proc(a: int16x8_t, n: int32_t) -> uint8x8_t ---
-		@(link_name = "llvm.aarch64.neon.sqshrun.v4i16")
-		_vqshrun_n_s32 :: proc(a: int32x4_t, n: int32_t) -> uint16x4_t ---
-		@(link_name = "llvm.aarch64.neon.sqshrun.v2i32")
-		_vqshrun_n_s64 :: proc(a: int64x2_t, n: int32_t) -> uint32x2_t ---
-		@(link_name = "llvm.aarch64.neon.rshrn.v8i8")
-		_vrshrn_n_s16 :: proc(a: int16x8_t, n: int32_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.rshrn.v4i16")
-		_vrshrn_n_s32 :: proc(a: int32x4_t, n: int32_t) -> int16x4_t ---
-		@(link_name = "llvm.aarch64.neon.rshrn.v2i32")
-		_vrshrn_n_s64 :: proc(a: int64x2_t, n: int32_t) -> int32x2_t ---
-		@(link_name = "llvm.aarch64.neon.sqrshrn.v8i8")
-		_vqrshrn_n_s16 :: proc(a: int16x8_t, n: int32_t) -> int8x8_t ---
-		@(link_name = "llvm.aarch64.neon.uqrshrn.v8i8")
-		_vqrshrn_n_u16 :: proc(a: uint16x8_t, n: int32_t) -> uint8x8_t ---
-		@(link_name = "llvm.aarch64.neon.sqrshrn.v4i16")
-		_vqrshrn_n_s32 :: proc(a: int32x4_t, n: int32_t) -> int16x4_t ---
-		@(link_name = "llvm.aarch64.neon.uqrshrn.v4i16")
-		_vqrshrn_n_u32 :: proc(a: uint32x4_t, n: int32_t) -> uint16x4_t ---
-		@(link_name = "llvm.aarch64.neon.sqrshrn.v2i32")
-		_vqrshrn_n_s64 :: proc(a: int64x2_t, n: int32_t) -> int32x2_t ---
-		@(link_name = "llvm.aarch64.neon.uqrshrn.v2i32")
-		_vqrshrn_n_u64 :: proc(a: uint64x2_t, n: int32_t) -> uint32x2_t ---
-		@(link_name = "llvm.aarch64.neon.sqrshrun.v8i8")
-		_vqrshrun_n_s16 :: proc(a: int16x8_t, n: int32_t) -> uint8x8_t ---
-		@(link_name = "llvm.aarch64.neon.sqrshrun.v4i16")
-		_vqrshrun_n_s32 :: proc(a: int32x4_t, n: int32_t) -> uint16x4_t ---
-		@(link_name = "llvm.aarch64.neon.sqrshrun.v2i32")
-		_vqrshrun_n_s64 :: proc(a: int64x2_t, n: int32_t) -> uint32x2_t ---
-	}
+
+@(private, default_calling_convention = "none")
+foreign _ {
+	@(link_name = "llvm.aarch64.neon.sqneg.v1i64")
+	_vqneg_s64 :: proc(a: int64x1_t) -> int64x1_t ---
+	@(link_name = "llvm.aarch64.neon.sqneg.v2i64")
+	_vqnegq_s64 :: proc(a: int64x2_t) -> int64x2_t ---
+	@(link_name = "llvm.aarch64.neon.tbl1.v8i8")
+	_vqtbl1 :: proc(t: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.tbl1.v16i8")
+	_vqtbl1q :: proc(t: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
+	@(link_name = "llvm.aarch64.neon.tbl2.v8i8")
+	_vqtbl2 :: proc(t0, t1: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.tbl2.v16i8")
+	_vqtbl2q :: proc(t0, t1: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
+	@(link_name = "llvm.aarch64.neon.tbl3.v8i8")
+	_vqtbl3 :: proc(t0, t1, t2: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.tbl3.v16i8")
+	_vqtbl3q :: proc(t0, t1, t2: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
+	@(link_name = "llvm.aarch64.neon.tbl4.v8i8")
+	_vqtbl4 :: proc(t0, t1, t2, t3: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.tbl4.v16i8")
+	_vqtbl4q :: proc(t0, t1, t2, t3: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
+	@(link_name = "llvm.aarch64.neon.tbx1.v8i8")
+	_vqtbx1 :: proc(v: int8x8_t, t: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.tbx1.v16i8")
+	_vqtbx1q :: proc(v: int8x16_t, t: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
+	@(link_name = "llvm.aarch64.neon.tbx2.v8i8")
+	_vqtbx2 :: proc(v: int8x8_t, t0, t1: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.tbx2.v16i8")
+	_vqtbx2q :: proc(v: int8x16_t, t0, t1: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
+	@(link_name = "llvm.aarch64.neon.tbx3.v8i8")
+	_vqtbx3 :: proc(v: int8x8_t, t0, t1, t2: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.tbx3.v16i8")
+	_vqtbx3q :: proc(v: int8x16_t, t0, t1, t2: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
+	@(link_name = "llvm.aarch64.neon.tbx4.v8i8")
+	_vqtbx4 :: proc(v: int8x8_t, t0, t1, t2, t3: int8x16_t, idx: uint8x8_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.tbx4.v16i8")
+	_vqtbx4q :: proc(v: int8x16_t, t0, t1, t2, t3: int8x16_t, idx: uint8x16_t) -> int8x16_t ---
+	@(link_name = "llvm.aarch64.neon.srshl.i64")
+	_vrshld_s64 :: proc(a: int64_t, b: int64_t) -> int64_t ---
+	@(link_name = "llvm.aarch64.neon.urshl.i64")
+	_vrshld_u64 :: proc(a: uint64_t, b: int64_t) -> uint64_t ---
+	@(link_name = "llvm.aarch64.neon.sqshl.i64")
+	_vqshld_s64 :: proc(a: int64_t, b: int64_t) -> int64_t ---
+	@(link_name = "llvm.aarch64.neon.uqshl.i64")
+	_vqshld_u64 :: proc(a: uint64_t, b: int64_t) -> uint64_t ---
+	@(link_name = "llvm.aarch64.neon.sqrshl.i32")
+	_vqrshls_s32 :: proc(a: int32_t, b: int32_t) -> int32_t ---
+	@(link_name = "llvm.aarch64.neon.uqrshl.i32")
+	_vqrshls_u32 :: proc(a: uint32_t, b: int32_t) -> uint32_t ---
+	@(link_name = "llvm.aarch64.neon.sqrshl.i64")
+	_vqrshld_s64 :: proc(a: int64_t, b: int64_t) -> int64_t ---
+	@(link_name = "llvm.aarch64.neon.uqrshl.i64")
+	_vqrshld_u64 :: proc(a: uint64_t, b: int64_t) -> uint64_t ---
+	@(link_name = "llvm.aarch64.neon.vsli.v8i8")
+	_vsli_n_s8 :: proc(a: int8x8_t, b: int8x8_t, n: int32_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.vsli.v4i16")
+	_vsli_n_s16 :: proc(a: int16x4_t, b: int16x4_t, n: int32_t) -> int16x4_t ---
+	@(link_name = "llvm.aarch64.neon.vsli.v2i32")
+	_vsli_n_s32 :: proc(a: int32x2_t, b: int32x2_t, n: int32_t) -> int32x2_t ---
+	@(link_name = "llvm.aarch64.neon.vsli.v1i64")
+	_vsli_n_s64 :: proc(a: int64x1_t, b: int64x1_t, n: int32_t) -> int64x1_t ---
+	@(link_name = "llvm.aarch64.neon.vsli.v16i8")
+	_vsliq_n_s8 :: proc(a: int8x16_t, b: int8x16_t, n: int32_t) -> int8x16_t ---
+	@(link_name = "llvm.aarch64.neon.vsli.v8i16")
+	_vsliq_n_s16 :: proc(a: int16x8_t, b: int16x8_t, n: int32_t) -> int16x8_t ---
+	@(link_name = "llvm.aarch64.neon.vsli.v4i32")
+	_vsliq_n_s32 :: proc(a: int32x4_t, b: int32x4_t, n: int32_t) -> int32x4_t ---
+	@(link_name = "llvm.aarch64.neon.vsli.v2i64")
+	_vsliq_n_s64 :: proc(a: int64x2_t, b: int64x2_t, n: int32_t) -> int64x2_t ---
+	@(link_name = "llvm.aarch64.neon.sqshrn.v8i8")
+	_vqshrn_n_s16 :: proc(a: int16x8_t, n: int32_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.uqshrn.v8i8")
+	_vqshrn_n_u16 :: proc(a: uint16x8_t, n: int32_t) -> uint8x8_t ---
+	@(link_name = "llvm.aarch64.neon.sqshrn.v4i16")
+	_vqshrn_n_s32 :: proc(a: int32x4_t, n: int32_t) -> int16x4_t ---
+	@(link_name = "llvm.aarch64.neon.uqshrn.v4i16")
+	_vqshrn_n_u32 :: proc(a: uint32x4_t, n: int32_t) -> uint16x4_t ---
+	@(link_name = "llvm.aarch64.neon.sqshrn.v2i32")
+	_vqshrn_n_s64 :: proc(a: int64x2_t, n: int32_t) -> int32x2_t ---
+	@(link_name = "llvm.aarch64.neon.uqshrn.v2i32")
+	_vqshrn_n_u64 :: proc(a: uint64x2_t, n: int32_t) -> uint32x2_t ---
+	@(link_name = "llvm.aarch64.neon.sqshrn.i32")
+	_vqshrnd_n_s64 :: proc(a: int64_t, n: int32_t) -> int32_t ---
+	@(link_name = "llvm.aarch64.neon.uqshrn.i32")
+	_vqshrnd_n_u64 :: proc(a: uint64_t, n: int32_t) -> uint32_t ---
+	@(link_name = "llvm.aarch64.neon.sqshrun.v8i8")
+	_vqshrun_n_s16 :: proc(a: int16x8_t, n: int32_t) -> uint8x8_t ---
+	@(link_name = "llvm.aarch64.neon.sqshrun.v4i16")
+	_vqshrun_n_s32 :: proc(a: int32x4_t, n: int32_t) -> uint16x4_t ---
+	@(link_name = "llvm.aarch64.neon.sqshrun.v2i32")
+	_vqshrun_n_s64 :: proc(a: int64x2_t, n: int32_t) -> uint32x2_t ---
+	@(link_name = "llvm.aarch64.neon.rshrn.v8i8")
+	_vrshrn_n_s16 :: proc(a: int16x8_t, n: int32_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.rshrn.v4i16")
+	_vrshrn_n_s32 :: proc(a: int32x4_t, n: int32_t) -> int16x4_t ---
+	@(link_name = "llvm.aarch64.neon.rshrn.v2i32")
+	_vrshrn_n_s64 :: proc(a: int64x2_t, n: int32_t) -> int32x2_t ---
+	@(link_name = "llvm.aarch64.neon.sqrshrn.v8i8")
+	_vqrshrn_n_s16 :: proc(a: int16x8_t, n: int32_t) -> int8x8_t ---
+	@(link_name = "llvm.aarch64.neon.uqrshrn.v8i8")
+	_vqrshrn_n_u16 :: proc(a: uint16x8_t, n: int32_t) -> uint8x8_t ---
+	@(link_name = "llvm.aarch64.neon.sqrshrn.v4i16")
+	_vqrshrn_n_s32 :: proc(a: int32x4_t, n: int32_t) -> int16x4_t ---
+	@(link_name = "llvm.aarch64.neon.uqrshrn.v4i16")
+	_vqrshrn_n_u32 :: proc(a: uint32x4_t, n: int32_t) -> uint16x4_t ---
+	@(link_name = "llvm.aarch64.neon.sqrshrn.v2i32")
+	_vqrshrn_n_s64 :: proc(a: int64x2_t, n: int32_t) -> int32x2_t ---
+	@(link_name = "llvm.aarch64.neon.uqrshrn.v2i32")
+	_vqrshrn_n_u64 :: proc(a: uint64x2_t, n: int32_t) -> uint32x2_t ---
+	@(link_name = "llvm.aarch64.neon.sqrshrun.v8i8")
+	_vqrshrun_n_s16 :: proc(a: int16x8_t, n: int32_t) -> uint8x8_t ---
+	@(link_name = "llvm.aarch64.neon.sqrshrun.v4i16")
+	_vqrshrun_n_s32 :: proc(a: int32x4_t, n: int32_t) -> uint16x4_t ---
+	@(link_name = "llvm.aarch64.neon.sqrshrun.v2i32")
+	_vqrshrun_n_s64 :: proc(a: int64x2_t, n: int32_t) -> uint32x2_t ---
 }

@@ -2,9 +2,7 @@ package libc
 
 import "core:c"
 
-when ODIN_OS == .Windows {
-	foreign import libc "system:libucrt.lib"
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	foreign import libc "system:System"
 } else {
 	foreign import libc "system:c"
@@ -46,71 +44,36 @@ Locale_Category :: enum c.int {
 	TIME     = LC_TIME,
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LSETLOCALE :: "__setlocale50"
-} else {
-	@(private) LSETLOCALE :: "setlocale"
+@(private) LSETLOCALE :: "setlocale"
+
+lconv :: struct {
+	decimal_point:       cstring,
+	thousand_sep:        cstring,
+	grouping:            cstring,
+	int_curr_symbol:     cstring,
+	currency_symbol:     cstring,
+	mon_decimal_points:  cstring,
+	mon_thousands_sep:   cstring,
+	mon_grouping:        cstring,
+	positive_sign:       cstring,
+	negative_sign:       cstring,
+	int_frac_digits:     c.char,
+	frac_digits:         c.char,
+	p_cs_precedes:       c.char,
+	p_sep_by_space:      c.char,
+	n_cs_precedes:       c.char,
+	n_sep_by_space:      c.char,
+	p_sign_posn:         c.char,
+	n_sign_posn:         c.char,
+	_int_p_cs_precedes:  c.char,
+	_int_n_cs_precedes:  c.char,
+	_int_p_sep_by_space: c.char,
+	_int_n_sep_by_space: c.char,
+	_int_p_sign_posn:    c.char,
+	_int_n_sign_posn:    c.char,
 }
 
-when ODIN_OS == .Windows {
-	lconv :: struct {
-		decimal_point:        cstring,
-		thousand_sep:         cstring,
-		grouping:             cstring,
-		int_curr_symbol:      cstring,
-		currency_symbol:      cstring,
-		mon_decimal_points:   cstring,
-		mon_thousands_sep:    cstring,
-		mon_grouping:         cstring,
-		positive_sign:        cstring,
-		negative_sign:        cstring,
-		int_frac_digits:      c.char,
-		frac_digits:          c.char,
-		p_cs_precedes:        c.char,
-		p_sep_by_space:       c.char,
-		n_cs_precedes:        c.char,
-		n_sep_by_space:       c.char,
-		p_sign_posn:          c.char,
-		n_sign_posn:          c.char,
-		_W_decimal_point:     cstring16,
-		_W_thousands_sep:     cstring16,
-		_W_int_curr_symbol:   cstring16,
-		_W_currency_symbol:   cstring16,
-		_W_mon_decimal_point: cstring16,
-		_W_mon_thousands_sep: cstring16,
-		_W_positive_sign:     cstring16,
-		_W_negative_sign:     cstring16,
-	}
-} else {
-	lconv :: struct {
-		decimal_point:       cstring,
-		thousand_sep:        cstring,
-		grouping:            cstring,
-		int_curr_symbol:     cstring,
-		currency_symbol:     cstring,
-		mon_decimal_points:  cstring,
-		mon_thousands_sep:   cstring,
-		mon_grouping:        cstring,
-		positive_sign:       cstring,
-		negative_sign:       cstring,
-		int_frac_digits:     c.char,
-		frac_digits:         c.char,
-		p_cs_precedes:       c.char,
-		p_sep_by_space:      c.char,
-		n_cs_precedes:       c.char,
-		n_sep_by_space:      c.char,
-		p_sign_posn:         c.char,
-		n_sign_posn:         c.char,
-		_int_p_cs_precedes:  c.char,
-		_int_n_cs_precedes:  c.char,
-		_int_p_sep_by_space: c.char,
-		_int_n_sep_by_space: c.char,
-		_int_p_sign_posn:    c.char,
-		_int_n_sign_posn:    c.char,
-	}
-}
-
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD  || ODIN_OS == .OpenBSD || ODIN_OS == .Windows {
+when ODIN_OS == .Darwin {
 
 	LC_ALL      :: 0
 	LC_COLLATE  :: 1
@@ -120,7 +83,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD  || ODIN_OS
 	LC_NUMERIC  :: 4
 	LC_TIME     :: 5
 
-} else when ODIN_OS == .Linux {
+} else {
 
 	LC_CTYPE    :: 0
 	LC_NUMERIC  :: 1

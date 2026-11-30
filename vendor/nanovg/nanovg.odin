@@ -1,5 +1,4 @@
 // An Odin-native source port of [[ nanovg ; https://github.com/memononen/nanovg ]].
-#+build windows, linux, darwin
 package nanovg
 
 // TODO rename structs to old nanovg style!

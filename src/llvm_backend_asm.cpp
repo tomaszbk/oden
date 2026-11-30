@@ -1023,9 +1023,6 @@ struct lbAsmGenerate_amd64 : lbAsmGenerate {
 		case Asm_amd64::M_LIDT:
 		case Asm_amd64::M_SGDT:
 		case Asm_amd64::M_SIDT:
-			if (build_context.metrics.arch == TargetArch_i386) {
-				return 'l';
-			}
 			return 'q';
 		}
 
@@ -1141,134 +1138,6 @@ struct lbAsmGenerate_amd64 : lbAsmGenerate {
 			write_cstr("%");
 			write_string(rn);
 			emitted = true;
-		}
-	}
-};
-
-struct lbAsmGenerate_riscv64 : lbAsmGenerate {
-	bool reverse_operand_order() override {
-		return false;
-	}
-
-	u32 default_operand_write_flags() override {
-		return WriteOperandFlag_NONE;
-	}
-
-	// LLVM inline-asm constraint class letters for RISC-V.
-	char const *class_letter(AsmRegClass rc) override {
-		switch (rc) {
-		case AsmRegClass_Integer: return "r";  // GPR
-		case AsmRegClass_Float:   return "f";  // FPR (single/double share the FLEN file)
-		case AsmRegClass_Vector:  return "vr"; // RVV vector register
-		case AsmRegClass_Mask:    return "vm"; // RVV mask register (v0)
-		default:
-			GB_PANIC("asm: unknown reg class");
-			return "r";
-		}
-	}
-
-	bool is_indirect_control_transfer(AstAsmInstruction *instr) override {
-		return false;
-	}
-
-	// RISC-V immediates are bare integers (no '$' prefix); no scale/log2 forms exist.
-	void write_constant_operand(Ast *op, u32 flags) override {
-		GB_ASSERT(op->tav.mode == Addressing_Constant);
-		op->tav.set_value(exact_value_to_integer(op->tav.value()));
-		ExactValue ev = op->tav.value();
-		GB_ASSERT(ev.kind != ExactValue_Invalid);
-		switch (ev.kind) {
-		case ExactValue_Integer: {
-			GB_ASSERT((flags & (WriteOperandFlag_IsScale|WriteOperandFlag_IsScaleLog2)) == 0);
-			i64 val = exact_value_to_i64(ev);
-			if (flags & WriteOperandFlag_Negate) {
-				val = -val;
-			}
-			this->write_i64(val);
-			break;
-		}
-		case ExactValue_Float:
-			error(op, "Floating-point literals that cannot be represented as an integer are not supported within asm operands");
-			break;
-		default:
-			GB_PANIC("Unsupported asm immediate literal %s", expr_to_string(op));
-			break;
-		}
-	}
-
-	// Bare registers, bare immediates, no sub-register width modifiers.
-	void write_operand(Slice<i32> const &op_number, Ast *op, u32 flags) override {
-		if (op->tav.mode == Addressing_Constant) {
-			this->write_constant_operand(op, flags);
-			return;
-		}
-		if (this->write_procedure_operand(op)) {
-			return;
-		}
-		if (flags & WriteOperandFlag_Negate) {
-			flags &= ~WriteOperandFlag_Negate;
-			write_cstr("-");
-		}
-		switch (op->kind) {
-		case_ast_node(i, Ident, op);
-			Entity *e = entity_of_node(op);
-			auto *ed = entity_op(e);
-			// x-registers are always XLEN-wide with no named sub-registers, so a
-			// width-view is just the same register: emit the source operand number.
-			i32 idx = (ed->view_of >= 0) ? op_number[ed->view_of] : op_number[ed->total_index];
-			GB_ASSERT(idx >= 0);
-			asm_string = gb_string_append_fmt(asm_string, "$%d", idx);
-		case_end;
-		case_ast_node(mem_op, AsmMemoryOperand, op);
-			this->write_memory_operand(op_number, mem_op, flags&~WriteOperandFlag_PrintPrefixes);
-		case_end;
-		case_ast_node(bl, BasicLit, op);
-			GB_PANIC("NOTE(bill): this should have been handled above");
-		case_end;
-		case_ast_node(label, AsmLabelDecl, op);
-			this->write_label(&label->name->Ident);
-		case_end;
-		case_ast_node(reg, AsmRegister, op);
-			this->write_string(reg->name.string); // bare (zero, a0, fa0)
-		case_end;
-		default:
-			GB_PANIC("TODO(bill): write_operand for '%s'", expr_to_string(op));
-			break;
-		}
-	}
-
-	// RISC-V addressing is `offset(base)`: signed 12-bit displacement + one base reg.
-	void write_memory_operand(Slice<i32> const &op_number, AstAsmMemoryOperand *mem_op, u32 flags) override {
-		GB_ASSERT_MSG(mem_op->segment_override == nullptr, "asm: RISC-V has no segment overrides");
-		GB_ASSERT_MSG(mem_op->classify.index == nullptr && mem_op->classify.scale == nullptr, "asm: RISC-V memory operands have no index/scale");
-
-		auto const &cl = mem_op->classify;
-		i64 disp = this->memory_displacement(mem_op);
-		if (cl.label != nullptr) {
-			this->write_operand(op_number, cl.label, flags&~WriteOperandFlag_PrintPrefixes);
-		} else if (disp != 0 || cl.base == nullptr) {
-			write_i64(disp);
-		}
-		write_cstr("(");
-		if (cl.base != nullptr) {
-			this->write_operand(op_number, cl.base, flags&~WriteOperandFlag_PrintPrefixes);
-		} else {
-			write_cstr("zero"); // x0 always reads zero: `16(zero)` is the absolute address 16
-		}
-		write_cstr(")");
-	}
-
-	// No condition-flags register, so no flag output can exist.
-	String flag_output_cc_suffix(String const &pin_flag) override {
-		return {};
-	}
-
-	// Mnemonics are spelled with '.' (fmadd.s, fmv.w.x); Odin identifiers use '_'.
-	void write_instruction_mnemonic(AstAsmInstruction *instr) override {
-		String name = instr->name->Ident.token.string;
-		for (isize i = 0; i < name.len; i++) {
-			char c = cast(char)name.text[i];
-			write_char(c == '_' ? '.' : c);
 		}
 	}
 };
@@ -1925,14 +1794,11 @@ gb_internal lbValue lb_emit_asm_template_call(lbProcedure *p, Entity *entity, Ar
 
 	lbAsmGenerate_amd64   generator_amd64   = {};
 	lbAsmGenerate_arm64   generator_arm64 = {};
-	lbAsmGenerate_riscv64 generator_riscv64 = {};
 	lbAsmGenerate *generator = nullptr;
 	if (build_context.metrics.arch == TargetArch_amd64) {
 		generator = &generator_amd64;
 	} else if (build_context.metrics.arch == TargetArch_arm64) {
 		generator = &generator_arm64;
-	} else if (build_context.metrics.arch == TargetArch_riscv64) {
-		generator = &generator_riscv64;
 	} else {
 		compiler_error("Architecture does not support asm templates, yet");
 	}

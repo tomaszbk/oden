@@ -1,4 +1,4 @@
-#+build i386, amd64
+#+build linux
 package simd_x86
 
 import "core:simd"
@@ -71,21 +71,19 @@ _mm_inserti_si64 :: #force_inline proc "c" (a, b: __m128i, $LEN, $IDX: i32) -> _
 	return llvm_insertqi(a, b, cast(u8)LEN, cast(u8)IDX)
 }
 
-when ODIN_ARCH == .amd64 {
-	// Non-temporal store of the lower (64-bit) floating-point element from `a` into `mem_addr`.
-	// Writes data to a memory location without polluting the caches.
-	// @(enable_target_feature="sse4a")
-	// _mm_stream_sd :: asm (mem_addr: ^f64, a: __m128d) {
-	// 	movntsd [mem_addr], a
-	// }
+// Non-temporal store of the lower (64-bit) floating-point element from `a` into `mem_addr`.
+// Writes data to a memory location without polluting the caches.
+// @(enable_target_feature="sse4a")
+// _mm_stream_sd :: asm (mem_addr: ^f64, a: __m128d) {
+// 	movntsd [mem_addr], a
+// }
 
-	// Non-temporal store of the lower (32-bit) floating-point element from `a` into `mem_addr`.
-	// Writes data to a memory location without polluting the caches.
-	// @(enable_target_feature="sse4a")
-	// _mm_stream_ss :: asm (mem_addr: ^f32, a: __m128) {
-	// 	movntss [mem_addr], a
-	// }
-}
+// Non-temporal store of the lower (32-bit) floating-point element from `a` into `mem_addr`.
+// Writes data to a memory location without polluting the caches.
+// @(enable_target_feature="sse4a")
+// _mm_stream_ss :: asm (mem_addr: ^f32, a: __m128) {
+// 	movntss [mem_addr], a
+// }
 
 @(private="file", default_calling_convention="none")
 foreign _ {

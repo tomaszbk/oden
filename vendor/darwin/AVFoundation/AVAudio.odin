@@ -1391,19 +1391,7 @@ foreign lib {
 	@(objc_type=AudioPlayerDelegate, objc_selector="audioPlayerDecodeErrorDidOccur:error:", objc_name="audioPlayerDecodeErrorDidOccur")
 	AudioPlayerDelegate_audioPlayerDecodeErrorDidOccur :: proc(self: ^AudioPlayerDelegate, player: ^AudioPlayer, error: ^NS.Error) ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=AudioPlayerDelegate, objc_selector="audioPlayerBeginInterruption:", objc_name="audioPlayerBeginInterruption")
-		AudioPlayerDelegate_audioPlayerBeginInterruption :: proc(self: ^AudioPlayerDelegate, player: ^AudioPlayer) ---
 
-		@(objc_type=AudioPlayerDelegate, objc_selector="audioPlayerEndInterruption:withOptions:", objc_name="audioPlayerEndInterruption_withOptions")
-		AudioPlayerDelegate_audioPlayerEndInterruption_withOptions :: proc(self: ^AudioPlayerDelegate, player: ^AudioPlayer, flags: NS.UInteger) ---
-
-		@(objc_type=AudioPlayerDelegate, objc_selector="audioPlayerEndInterruption:withFlags:", objc_name="audioPlayerEndInterruption_withFlags")
-		AudioPlayerDelegate_audioPlayerEndInterruption_withFlags :: proc(self: ^AudioPlayerDelegate, player: ^AudioPlayer, flags: NS.UInteger) ---
-
-		@(objc_type=AudioPlayerDelegate, objc_selector="audioPlayerEndInterruption:", objc_name="audioPlayerEndInterruption_")
-		AudioPlayerDelegate_audioPlayerEndInterruption_ :: proc(self: ^AudioPlayerDelegate, player: ^AudioPlayer) ---
-	}
 }
 
 
@@ -1612,19 +1600,7 @@ foreign lib {
 	@(objc_type=AudioRecorderDelegate, objc_selector="audioRecorderEncodeErrorDidOccur:error:", objc_name="audioRecorderEncodeErrorDidOccur")
 	AudioRecorderDelegate_audioRecorderEncodeErrorDidOccur :: proc(self: ^AudioRecorderDelegate, recorder: ^AudioRecorder, error: ^NS.Error) ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=AudioRecorderDelegate, objc_selector="audioRecorderBeginInterruption:", objc_name="audioRecorderBeginInterruption")
-		AudioRecorderDelegate_audioRecorderBeginInterruption :: proc(self: ^AudioRecorderDelegate, recorder: ^AudioRecorder) ---
 
-		@(objc_type=AudioRecorderDelegate, objc_selector="audioRecorderEndInterruption:withOptions:", objc_name="audioRecorderEndInterruption_withOptions")
-		AudioRecorderDelegate_audioRecorderEndInterruption_withOptions :: proc(self: ^AudioRecorderDelegate, recorder: ^AudioRecorder, flags: NS.UInteger) ---
-
-		@(objc_type=AudioRecorderDelegate, objc_selector="audioRecorderEndInterruption:withFlags:", objc_name="audioRecorderEndInterruption_withFlags")
-		AudioRecorderDelegate_audioRecorderEndInterruption_withFlags :: proc(self: ^AudioRecorderDelegate, recorder: ^AudioRecorder, flags: NS.UInteger) ---
-
-		@(objc_type=AudioRecorderDelegate, objc_selector="audioRecorderEndInterruption:", objc_name="audioRecorderEndInterruption_")
-		AudioRecorderDelegate_audioRecorderEndInterruption_ :: proc(self: ^AudioRecorderDelegate, recorder: ^AudioRecorder) ---
-	}
 }
 
 
@@ -2569,13 +2545,8 @@ foreign lib {
 	@(objc_type=AudioUnitComponent, objc_selector="iconURL", objc_name="iconURL")
 	AudioUnitComponent_iconURL :: proc(self: ^AudioUnitComponent) -> ^NS.URL ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=AudioUnitComponent, objc_selector="icon", objc_name="icon")
-		AudioUnitComponent_icon :: proc(self: ^AudioUnitComponent) -> ^NSImage ---
-	} else when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=AudioUnitComponent, objc_selector="icon", objc_name="icon")
-		AudioUnitComponent_icon :: proc(self: ^AudioUnitComponent) -> ^UIImage ---
-	}
+	@(objc_type=AudioUnitComponent, objc_selector="icon", objc_name="icon")
+	AudioUnitComponent_icon :: proc(self: ^AudioUnitComponent) -> ^NSImage ---
 
 	@(objc_type=AudioUnitComponent, objc_selector="passesAUVal", objc_name="passesAUVal")
 	AudioUnitComponent_passesAUVal :: proc(self: ^AudioUnitComponent) -> bool ---

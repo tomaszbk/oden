@@ -177,42 +177,27 @@ foreign lib {
 	@(objc_type=Player, objc_selector="setExternalPlaybackVideoGravity:", objc_name="setExternalPlaybackVideoGravity")
 	Player_setExternalPlaybackVideoGravity :: proc(self: ^Player, externalPlaybackVideoGravity: ^NS.String) ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=Player, objc_selector="allowsAirPlayVideo", objc_name="allowsAirPlayVideo")
-		Player_allowsAirPlayVideo :: proc(self: ^Player) -> bool ---
-	}
+
 
 	@(objc_type=Player, objc_selector="outputObscuredDueToInsufficientExternalProtection", objc_name="outputObscuredDueToInsufficientExternalProtection")
 	Player_outputObscuredDueToInsufficientExternalProtection :: proc(self: ^Player) -> bool ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=Player, objc_selector="setAllowsAirPlayVideo:", objc_name="setAllowsAirPlayVideo")
-		Player_setAllowsAirPlayVideo :: proc(self: ^Player, allowsAirPlayVideo: bool) ---
-	}
+
 
 	@(objc_type=Player, objc_selector="availableHDRModes", objc_name="availableHDRModes", objc_is_class_method=true)
 	Player_availableHDRModes :: proc() -> PlayerHDRMode ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=Player, objc_selector="isAirPlayVideoActive", objc_name="isAirPlayVideoActive")
-		Player_isAirPlayVideoActive :: proc(self: ^Player) -> bool ---
-	}
+
 
 	@(objc_type=Player, objc_selector="eligibleForHDRPlayback", objc_name="eligibleForHDRPlayback", objc_is_class_method=true)
 	Player_eligibleForHDRPlayback :: proc() -> bool ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=Player, objc_selector="usesAirPlayVideoWhileAirPlayScreenIsActive", objc_name="usesAirPlayVideoWhileAirPlayScreenIsActive")
-		Player_usesAirPlayVideoWhileAirPlayScreenIsActive :: proc(self: ^Player) -> bool ---
-	}
+
 
 	@(objc_type=Player, objc_selector="preferredVideoDecoderGPURegistryID", objc_name="preferredVideoDecoderGPURegistryID")
 	Player_preferredVideoDecoderGPURegistryID :: proc(self: ^Player) -> cffi.uint64_t ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=Player, objc_selector="setUsesAirPlayVideoWhileAirPlayScreenIsActive:", objc_name="setUsesAirPlayVideoWhileAirPlayScreenIsActive")
-		Player_setUsesAirPlayVideoWhileAirPlayScreenIsActive :: proc(self: ^Player, usesAirPlayVideoWhileAirPlayScreenIsActive: bool) ---
-	}
+
 
 	@(objc_type=Player, objc_selector="setPreferredVideoDecoderGPURegistryID:", objc_name="setPreferredVideoDecoderGPURegistryID")
 	Player_setPreferredVideoDecoderGPURegistryID :: proc(self: ^Player, preferredVideoDecoderGPURegistryID: cffi.uint64_t) ---
@@ -857,25 +842,23 @@ foreign lib {
 	@(objc_type=PlayerItem, objc_selector="selectedMediaOptionInMediaSelectionGroup:", objc_name="selectedMediaOptionInMediaSelectionGroup")
 	PlayerItem_selectedMediaOptionInMediaSelectionGroup :: proc(self: ^PlayerItem, mediaSelectionGroup: ^MediaSelectionGroup) -> ^MediaSelectionOptions ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=PlayerItem, objc_selector="requestContentAuthorizationAsynchronouslyWithTimeoutInterval:completionHandler:", objc_name="requestContentAuthorizationAsynchronouslyWithTimeoutInterval")
-		PlayerItem_requestContentAuthorizationAsynchronouslyWithTimeoutInterval :: proc(self: ^PlayerItem, timeoutInterval: NS.TimeInterval, handler: ^Objc_Block(proc "c" ())) ---
+	@(objc_type=PlayerItem, objc_selector="requestContentAuthorizationAsynchronouslyWithTimeoutInterval:completionHandler:", objc_name="requestContentAuthorizationAsynchronouslyWithTimeoutInterval")
+	PlayerItem_requestContentAuthorizationAsynchronouslyWithTimeoutInterval :: proc(self: ^PlayerItem, timeoutInterval: NS.TimeInterval, handler: ^Objc_Block(proc "c" ())) ---
 
-		@(objc_type=PlayerItem, objc_selector="cancelContentAuthorizationRequest", objc_name="cancelContentAuthorizationRequest")
-		PlayerItem_cancelContentAuthorizationRequest :: proc(self: ^PlayerItem) ---
+	@(objc_type=PlayerItem, objc_selector="cancelContentAuthorizationRequest", objc_name="cancelContentAuthorizationRequest")
+	PlayerItem_cancelContentAuthorizationRequest :: proc(self: ^PlayerItem) ---
 
-		@(objc_type=PlayerItem, objc_selector="isAuthorizationRequiredForPlayback", objc_name="isAuthorizationRequiredForPlayback")
-		PlayerItem_isAuthorizationRequiredForPlayback :: proc(self: ^PlayerItem) -> bool ---
+	@(objc_type=PlayerItem, objc_selector="isAuthorizationRequiredForPlayback", objc_name="isAuthorizationRequiredForPlayback")
+	PlayerItem_isAuthorizationRequiredForPlayback :: proc(self: ^PlayerItem) -> bool ---
 
-		@(objc_type=PlayerItem, objc_selector="isApplicationAuthorizedForPlayback", objc_name="isApplicationAuthorizedForPlayback")
-		PlayerItem_isApplicationAuthorizedForPlayback :: proc(self: ^PlayerItem) -> bool ---
+	@(objc_type=PlayerItem, objc_selector="isApplicationAuthorizedForPlayback", objc_name="isApplicationAuthorizedForPlayback")
+	PlayerItem_isApplicationAuthorizedForPlayback :: proc(self: ^PlayerItem) -> bool ---
 
-		@(objc_type=PlayerItem, objc_selector="isContentAuthorizedForPlayback", objc_name="isContentAuthorizedForPlayback")
-		PlayerItem_isContentAuthorizedForPlayback :: proc(self: ^PlayerItem) -> bool ---
+	@(objc_type=PlayerItem, objc_selector="isContentAuthorizedForPlayback", objc_name="isContentAuthorizedForPlayback")
+	PlayerItem_isContentAuthorizedForPlayback :: proc(self: ^PlayerItem) -> bool ---
 
-		@(objc_type=PlayerItem, objc_selector="contentAuthorizationRequestStatus", objc_name="contentAuthorizationRequestStatus")
-		PlayerItem_contentAuthorizationRequestStatus :: proc(self: ^PlayerItem) -> ContentAuthorizationStatus ---
-	}
+	@(objc_type=PlayerItem, objc_selector="contentAuthorizationRequestStatus", objc_name="contentAuthorizationRequestStatus")
+	PlayerItem_contentAuthorizationRequestStatus :: proc(self: ^PlayerItem) -> ContentAuthorizationStatus ---
 
 	@(objc_type=PlayerItem, objc_selector="automaticallyHandlesInterstitialEvents", objc_name="automaticallyHandlesInterstitialEvents")
 	PlayerItem_automaticallyHandlesInterstitialEvents :: proc(self: ^PlayerItem) -> bool ---
@@ -1336,10 +1319,8 @@ foreign lib {
 	@(objc_type=PlayerItemOutput, objc_selector="itemTimeForMachAbsoluteTime:", objc_name="itemTimeForMachAbsoluteTime")
 	PlayerItemOutput_itemTimeForMachAbsoluteTime :: proc(self: ^PlayerItemOutput, machAbsoluteTime: cffi.int64_t) -> CM.Time ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=PlayerItemOutput, objc_selector="itemTimeForCVTimeStamp:", objc_name="itemTimeForCVTimeStamp")
-		PlayerItemOutput_itemTimeForCVTimeStamp :: proc(self: ^PlayerItemOutput, timestamp: CVTimeStamp) -> CM.Time ---
-	}
+	@(objc_type=PlayerItemOutput, objc_selector="itemTimeForCVTimeStamp:", objc_name="itemTimeForCVTimeStamp")
+	PlayerItemOutput_itemTimeForCVTimeStamp :: proc(self: ^PlayerItemOutput, timestamp: CVTimeStamp) -> CM.Time ---
 
 	@(objc_type=PlayerItemOutput, objc_selector="suppressesPlayerRendering", objc_name="suppressesPlayerRendering")
 	PlayerItemOutput_suppressesPlayerRendering :: proc(self: ^PlayerItemOutput) -> bool ---
@@ -1471,13 +1452,11 @@ foreign lib {
 	@(objc_type=PlayerItemTrack, objc_selector="currentVideoFrameRate", objc_name="currentVideoFrameRate")
 	PlayerItemTrack_currentVideoFrameRate :: proc(self: ^PlayerItemTrack) -> cffi.float ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=PlayerItemTrack, objc_selector="videoFieldMode", objc_name="videoFieldMode")
-		PlayerItemTrack_videoFieldMode :: proc(self: ^PlayerItemTrack) -> ^NS.String ---
+	@(objc_type=PlayerItemTrack, objc_selector="videoFieldMode", objc_name="videoFieldMode")
+	PlayerItemTrack_videoFieldMode :: proc(self: ^PlayerItemTrack) -> ^NS.String ---
 
-		@(objc_type=PlayerItemTrack, objc_selector="setVideoFieldMode:", objc_name="setVideoFieldMode")
-		PlayerItemTrack_setVideoFieldMode :: proc(self: ^PlayerItemTrack, videoFieldMode: ^NS.String) ---
-	}
+	@(objc_type=PlayerItemTrack, objc_selector="setVideoFieldMode:", objc_name="setVideoFieldMode")
+	PlayerItemTrack_setVideoFieldMode :: proc(self: ^PlayerItemTrack, videoFieldMode: ^NS.String) ---
 }
 
 

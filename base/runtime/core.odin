@@ -44,26 +44,17 @@ Fast_Math_Flags :: intrinsics.Fast_Math_Flags
 
 /*
 enum u8 {
-	Invalid     = 0,
-	Odin        = 1,
-	Contextless = 2,
-	CDecl       = 3,
-	Std_Call    = 4,
-	Fast_Call   = 5,
-
-	None        = 6,
-	Naked       = 7,
-
-	_           = 8, // reserved
-
-	Win64       = 9,
-	SysV        = 10,
-
-	Preserve_None = 11,
-	Preserve_Most = 12,
-	Preserve_All  = 13,
-
-	Vector_Call   = 14,
+	Invalid       = 0,
+	Odin          = 1,
+	Contextless   = 2,
+	CDecl         = 3,
+	None          = 4,
+	Naked         = 5,
+	Inline_Asm    = 6,
+	SysV          = 7,
+	Preserve_None = 8,
+	Preserve_Most = 9,
+	Preserve_All  = 10,
 }
 */
 Calling_Convention :: type_of(ODIN_DEFAULT_CALLING_CONVENTION)
@@ -329,20 +320,7 @@ type_table: []^Type_Info
 
 args__: union #no_nil {[]cstring, []cstring16}
 
-when ODIN_OS == .Windows {
-	// NOTE(Jeroen): If we're a Windows DLL, fwdReason will be populated.
-	// This tells a DLL if it's first loaded, about to be unloaded, or a thread is joining/exiting.
 
-	DLL_Forward_Reason :: enum u32 {
-		Process_Detach = 0, // About to unload DLL
-		Process_Attach = 1, // Entry point
-		Thread_Attach  = 2,
-		Thread_Detach  = 3,
-	}
-	dll_forward_reason: DLL_Forward_Reason
-
-	dll_instance: rawptr
-}
 
 
 // This is safe to change. The log2 size of a cache-line. At minimum it has to
@@ -643,16 +621,16 @@ Raw_Quaternion256_Vector_Scalar :: struct {vector: [3]f64, scalar: f64}
 	// Defined internally by the compiler
 	Odin_OS_Type :: enum int {
 		Unknown,
-		Windows,
+
 		Darwin,
 		Linux,
-		FreeBSD,
-		OpenBSD,
-		NetBSD,
-		WASI,
-		JS,
-		Orca,
-		Freestanding,
+
+
+
+
+
+
+
 	}
 */
 Odin_OS_Type :: type_of(ODIN_OS)
@@ -662,12 +640,12 @@ Odin_OS_Type :: type_of(ODIN_OS)
 	Odin_Arch_Type :: enum int {
 		Unknown,
 		amd64,
-		i386,
-		arm32,
+
+
 		arm64,
-		wasm32,
-		wasm64p32,
-		riscv64,
+
+
+
 	}
 */
 Odin_Arch_Type :: type_of(ODIN_ARCH)
@@ -676,12 +654,12 @@ Odin_Arch_Types :: bit_set[Odin_Arch_Type]
 
 ALL_ODIN_ARCH_TYPES :: Odin_Arch_Types{
 	.amd64,
-	.i386,
-	.arm32,
+
+
 	.arm64,
-	.wasm32,
-	.wasm64p32,
-	.riscv64,
+
+
+
 }
 
 /*
@@ -709,33 +687,17 @@ Odin_Endian_Type :: type_of(ODIN_ENDIAN)
 Odin_OS_Types :: bit_set[Odin_OS_Type]
 
 ALL_ODIN_OS_TYPES :: Odin_OS_Types{
-	.Windows,
+
 	.Darwin,
 	.Linux,
-	.FreeBSD,
-	.OpenBSD,
-	.NetBSD,
-	.WASI,
-	.JS,
-	.Orca,
-	.Freestanding,
+
+
+
+
+
+
+
 }
-
-/*
-	// Defined internally by the compiler
-	Odin_Platform_Subtarget_Type :: enum int {
-		Default,
-		iPhone,
-		iPhoneSimulator
-		Android,
-	}
-*/
-Odin_Platform_Subtarget_Type :: type_of(ODIN_PLATFORM_SUBTARGET)
-
-Odin_Platform_Subtarget_Types :: bit_set[Odin_Platform_Subtarget_Type]
-
-@(builtin)
-ODIN_PLATFORM_SUBTARGET_IOS :: ODIN_PLATFORM_SUBTARGET == .iPhone || ODIN_PLATFORM_SUBTARGET == .iPhoneSimulator
 
 /*
 	// Defined internally by the compiler
@@ -972,50 +934,17 @@ default_assertion_failure_proc :: proc(prefix, message: string, loc: Source_Code
 }
 
 default_assertion_contextless_failure_proc :: proc "contextless" (prefix, message: string, loc: Source_Code_Location) -> ! {
-	when ODIN_OS == .Freestanding {
-		// Do nothing
-	} else {
-		when ODIN_OS != .Orca && !ODIN_DISABLE_ASSERT {
-			print_caller_location(loc)
-			print_string(" ")
-		}
-		print_string(prefix)
-		if len(message) > 0 {
-			print_string(": ")
-			print_string(message)
-		}
+	when !ODIN_DISABLE_ASSERT {
+		print_caller_location(loc)
+		print_string(" ")
+	}
+	print_string(prefix)
+	if len(message) > 0 {
+		print_string(": ")
+		print_string(message)
+	}
 
-		when ODIN_OS == .Orca {
-			assert_fail(
-				cstring(raw_data(loc.file_path)),
-				cstring(raw_data(loc.procedure)),
-				loc.line,
-				"",
-				cstring(raw_data(orca_stderr_buffer[:orca_stderr_buffer_idx])),
-			)
-		} else {
-			print_byte('\n')
-		}
-	}
-	when ODIN_CODEPAGE_MAGIC {
-		SetConsoleOutputCP(old_console_codepage)
-	}
+	print_byte('\n')
+
 	trap()
-}
-
-ODIN_CODEPAGE_MAGIC :: ODIN_OS == .Windows && #config(ODIN_CODEPAGE_MAGIC, !ODIN_BEDROCK)
-
-when ODIN_CODEPAGE_MAGIC {
-	@(private)
-	old_console_codepage: u32
-
-	@(private)
-	UTF_8 :: 65001
-}
-
-foreign import kernel32 "system:Kernel32.lib"
-@(default_calling_convention="system")
-foreign kernel32 {
-	GetConsoleOutputCP :: proc() -> u32 ---
-	SetConsoleOutputCP :: proc(codepage: u32) -> b32 ---
 }

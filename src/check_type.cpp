@@ -3390,15 +3390,9 @@ gb_internal Type *check_get_params(CheckerContext *ctx, Scope *scope, Ast *_para
 		bool detemine_type_from_operand = false;
 		Type *specialization = nullptr;
 
-		bool is_using = (p->flags&FieldFlag_using) != 0;
-
-
-		u64 feature_flags = check_feature_flags(ctx, param);
-
-		if (is_using && (feature_flags & OptInFeatureFlag_UsingStmt) == 0) {
-			ERROR_BLOCK();
-			error(param, "'using' has been disallowed as it is considered bad practice to use as a statement/procedure parameter outside of immediate refactoring");
-			error_line("\tIf you do require it for refactoring purposes or legacy code, it can be enabled on a per-file basis with '#+feature using-stmt'\n");
+		if (p->flags & FieldFlag_using) {
+			error(param, "'using' procedure parameters have been removed; qualify the member explicitly");
+			success = false;
 		}
 
 		if (type_expr == nullptr) {
@@ -3853,16 +3847,11 @@ gb_internal Type *check_get_params(CheckerContext *ctx, Scope *scope, Ast *_para
 
 					param->Constant.field_group_index = field_group_index;
 				} else {
-					// param = alloc_entity_param(scope, name->Ident.token, type, is_using, true);
-
 					param = &entities_to_use[entities_to_use_index++];
 					INTERNAL_ENTITY_INIT(param, Entity_Variable, scope, name->Ident.token, type);
 
 					param->state = EntityState_Resolved;
 					param->flags |= EntityFlag_Used|EntityFlag_Param|EntityFlag_Value;
-					if (is_using) {
-						param->flags |= EntityFlag_Using;
-					}
 
 					param->interned_name.store(name->Ident.interned);
 					param->interned_name_hash.store(name->Ident.hash);
@@ -3910,9 +3899,6 @@ gb_internal Type *check_get_params(CheckerContext *ctx, Scope *scope, Ast *_para
 
 			param->state = EntityState_Resolved; // NOTE(bill): This should have be resolved whilst determining it
 			add_entity(ctx, scope, name, param);
-			if (is_using) {
-				add_entity_use(ctx, name, param);
-			}
 			array_add(&variables, param);
 		}
 	}
@@ -4199,15 +4185,6 @@ gb_internal bool check_procedure_type(CheckerContext *ctx, Type *type, Ast *proc
 
 	TargetArchKind arch = build_context.metrics.arch;
 	switch (cc) {
-	case ProcCC_StdCall:
-	case ProcCC_FastCall:
-	case ProcCC_VectorCall:
-		if (arch != TargetArch_i386 && arch != TargetArch_amd64) {
-			error(proc_type_node, "Invalid procedure calling convention \"%s\" for target architecture, expected either i386 or amd64, got %.*s",
-			      proc_calling_convention_strings[cc], LIT(target_arch_names[arch]));
-		}
-		break;
-	case ProcCC_Win64:
 	case ProcCC_SysV:
 		if (arch != TargetArch_amd64) {
 			error(proc_type_node, "Invalid procedure calling convention \"%s\" for target architecture, expected amd64, got %.*s",
@@ -4311,7 +4288,7 @@ gb_internal bool check_procedure_type(CheckerContext *ctx, Type *type, Ast *proc
 				break;
 			case ProcCC_Odin:
 			case ProcCC_Contextless:
-			case ProcCC_VectorCall:
+
 				error(e->token, "Calling convention does not support #c_vararg");
 				break;
 			}

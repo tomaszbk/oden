@@ -1,4 +1,4 @@
-#+build i386, amd64
+#+build linux
 package simd_x86
 
 import "core:simd"
@@ -2449,16 +2449,14 @@ _mm256_mask_i64gather_ps :: #force_inline proc "c" (src: __m128, slice: ^f32, of
 	)
 }
 
-when ODIN_ARCH == .amd64 {
-	// Load 256-bits of integer data from memory into `dst` using a non-temporal memory hint.
-	// `mem_addr` must be aligned on a 32-byte boundary or a general-protection exception may be generated.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_stream_load_si256)
-	// @(enable_target_feature="avx,avx2")
-	// _mm256_stream_load_si256 :: asm (mem_addr: ^__m256i) -> (dst: __m256i) {
-	// 	vmovntdqa dst, [mem_addr]
-	// }
-}
+// Load 256-bits of integer data from memory into `dst` using a non-temporal memory hint.
+// `mem_addr` must be aligned on a 32-byte boundary or a general-protection exception may be generated.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_stream_load_si256)
+// @(enable_target_feature="avx,avx2")
+// _mm256_stream_load_si256 :: asm (mem_addr: ^__m256i) -> (dst: __m256i) {
+// 	vmovntdqa dst, [mem_addr]
+// }
 
 @(private="file", default_calling_convention="none")
 foreign _ {

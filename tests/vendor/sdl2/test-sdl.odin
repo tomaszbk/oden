@@ -14,11 +14,7 @@ test_sdl :: proc(t: ^testing.T) {
 	linked: SDL.version
 	SDL.GetVersion(&linked)
 	log.infof("VERSION SDL2 %v.%v.%v", linked.major, linked.minor, linked.patch)
-	when ODIN_OS == .Windows {
-		got      := [3]int{int(linked.major), int(linked.minor), int(linked.patch)}
-		bindings := [3]int{SDL.MAJOR_VERSION, SDL.MINOR_VERSION, SDL.PATCHLEVEL}
-		testing.expectf(t, got == bindings, "the SDL2 DLL is %v but the bindings are for %v", got, bindings)
-	}
+
 
 	// the version from SDL's header the bindings were made from
 	compiled: SDL.version

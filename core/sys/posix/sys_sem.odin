@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -64,13 +63,9 @@ semun :: struct #raw_union {
 	array: [^]c.ushort,
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LSEMCTL :: "__semctl50"
-} else {
-	@(private) LSEMCTL :: "semctl"
-}
+@(private) LSEMCTL :: "semctl"
 
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD {
+when ODIN_OS == .Darwin {
 
 	SEM_UNDO :: 0o10000
 
@@ -82,44 +77,15 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 	SETVAL  :: 8
 	SETALL  :: 9
 
-	when ODIN_OS == .Darwin {
-		semid_ds :: struct #max_field_align(4) {
-			sem_perm:  ipc_perm,     /* [PSX] operation permission structure */
-			sem_base:  c.int32_t,    /* 32 bit base ptr for semaphore set */
-			sem_nsems: c.ushort,     /* [PSX] number of semaphores in set */
-			sem_otime: time_t,       /* [PSX] last semop() */
-			sem_pad1:  c.int32_t,
-			sem_ctime: time_t,       /* [PSX] last time changed by semctl() */
-			sem_pad2:  c.int32_t,
-			sem_pad3:  [4]c.int32_t,
-		}
-	} else when ODIN_OS == .FreeBSD {
-		semid_ds :: struct {
-			sem_perm:  ipc_perm, /* [PSX] operation permission structure */
-			sem_base:  rawptr,   /* 32 bit base ptr for semaphore set */
-			sem_nsems: c.ushort, /* [PSX] number of semaphores in set */
-			sem_otime: time_t,   /* [PSX] last semop() */
-			sem_ctime: time_t,   /* [PSX] last time changed by semctl() */
-		}
-	} else when ODIN_OS == .NetBSD {
-		semid_ds :: struct {
-			sem_perm:  ipc_perm, /* [PSX] operation permission structure */
-			sem_nsems: c.ushort, /* [PSX] number of semaphores in set */
-			sem_otime: time_t,   /* [PSX] last semop() */
-			sem_ctime: time_t,   /* [PSX] last time changed by semctl() */
-			_sem_base: rawptr,   /* 32 bit base ptr for semaphore set */
-		}
-	} else when ODIN_OS == .OpenBSD {
-		semid_ds :: struct {
-			sem_perm:  ipc_perm, /* [PSX] operation permission structure */
-			sem_base:  rawptr,
-			sem_nsems: c.ushort, /* [PSX] number of semaphores in set */
-			sem_otime: time_t,   /* [PSX] last semop() */
-			sem_pad1:  c.long,
-			sem_ctime: time_t,   /* [PSX] last time changed by semctl() */
-			sem_pad2:  c.long,
-			sem_pad3:  [4]c.long,
-		}
+	semid_ds :: struct #max_field_align(4) {
+		sem_perm:  ipc_perm,     /* [PSX] operation permission structure */
+		sem_base:  c.int32_t,    /* 32 bit base ptr for semaphore set */
+		sem_nsems: c.ushort,     /* [PSX] number of semaphores in set */
+		sem_otime: time_t,       /* [PSX] last semop() */
+		sem_pad1:  c.int32_t,
+		sem_ctime: time_t,       /* [PSX] last time changed by semctl() */
+		sem_pad2:  c.int32_t,
+		sem_pad3:  [4]c.int32_t,
 	}
 
 	sembuf :: struct {
@@ -128,7 +94,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 		sem_flg: c.short,  /* [PSX] operation flags */
 	}
 
-} else when ODIN_OS == .Linux {
+} else {
 
 	SEM_UNDO :: 0x1000 // undo the operation on exit
 
@@ -141,26 +107,15 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 	SETVAL  :: 16
 	SETALL  :: 17
 
-	when ODIN_ARCH == .arm64 || ODIN_ARCH == .riscv64 {
-		semid_ds :: struct {
-			sem_perm:  ipc_perm,  // [PSX] operation permission structure
-			sem_otime: time_t,    // [PSX] last semop()
-			sem_ctime: time_t,    // [PSX] last time changed by semctl()
-			sem_nsems: c.ulong, // [PSX] number of semaphores in set
-			__glibc_reserved3: c.ulong,
-			__glibc_reserved4: c.ulong,
-		}
-	} else {
-		semid_ds :: struct {
-			sem_perm:  ipc_perm,  // [PSX] operation permission structure
-			sem_otime: time_t,    // [PSX] last semop()
-			__sem_otime_high: c.ulong,
-			sem_ctime: time_t,    // [PSX] last time changed by semctl()
-			__sem_ctime_high: c.ulong,
-			sem_nsems: c.ulong, // [PSX] number of semaphores in set
-			__glibc_reserved3: c.ulong,
-			__glibc_reserved4: c.ulong,
-		}
+	semid_ds :: struct {
+		sem_perm:  ipc_perm,  // [PSX] operation permission structure
+		sem_otime: time_t,    // [PSX] last semop()
+		__sem_otime_high: c.ulong,
+		sem_ctime: time_t,    // [PSX] last time changed by semctl()
+		__sem_ctime_high: c.ulong,
+		sem_nsems: c.ulong, // [PSX] number of semaphores in set
+		__glibc_reserved3: c.ulong,
+		__glibc_reserved4: c.ulong,
 	}
 
 	sembuf :: struct {

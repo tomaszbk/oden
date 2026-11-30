@@ -80,39 +80,24 @@ replace_environment_placeholders :: proc(path: string, allocator: runtime.Alloca
 	for len(path) > 0 {
 		switch path[0] {
 		case '%': // Windows
-			when ODIN_OS == .Windows {
-				for r, i in path[1:] {
-					if r == '%' {
-						env_key := path[1:i+1]
-						env_val := get_env(env_key, context.temp_allocator)
-						strings.write_string(&sb, env_val)
-						path = path[i+1:] // % is part of key, so skip 1 character extra
-					}
-				}
-			} else {
-				strings.write_rune(&sb, rune(path[0]))
-			}
+			strings.write_rune(&sb, rune(path[0]))
 
 		case '$': // Posix
-			when ODIN_OS != .Windows {
-				env_key := ""
-				dollar_loop: for r, i in path[1:] {
-					switch r {
-					case 'A'..='Z', 'a'..='z', '0'..='9', '_': // Part of key ident
-					case:
-						env_key = path[1:i+1]
-						break dollar_loop
-					}
+			env_key := ""
+			dollar_loop: for r, i in path[1:] {
+				switch r {
+				case 'A'..='Z', 'a'..='z', '0'..='9', '_': // Part of key ident
+				case:
+					env_key = path[1:i+1]
+					break dollar_loop
 				}
-				if len(env_key) > 0 {
-					env_val := get_env(env_key, context.temp_allocator)
-					strings.write_string(&sb, env_val)
-					path = path[len(env_key):]
-				}
-
-			} else {
-				strings.write_rune(&sb, rune(path[0]))
 			}
+			if len(env_key) > 0 {
+				env_val := get_env(env_key, context.temp_allocator)
+				strings.write_string(&sb, env_val)
+				path = path[len(env_key):]
+			}
+
 
 		case:
 			strings.write_rune(&sb, rune(path[0]))

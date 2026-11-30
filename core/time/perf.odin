@@ -93,11 +93,7 @@ when ODIN_ARCH == .amd64 {
 	}
 }
 
-when ODIN_OS == .WASI || ODIN_OS == .JS || ODIN_OS == .Orca {
-	_get_tsc_frequency :: proc "contextless" () -> (u64, bool) {
-		return 1_000_000_000, true
-	}
-} else when ODIN_OS != .Darwin && ODIN_OS != .Linux && ODIN_OS != .FreeBSD {
+when ODIN_OS != .Darwin && ODIN_OS != .Linux {
 	_get_tsc_frequency :: proc "contextless" () -> (u64, bool) {
 		return 0, false
 	}
@@ -115,11 +111,9 @@ which runs at a fixed rate, so this procedure returns true there.
 */
 @(require_results)
 has_invariant_tsc :: proc "contextless" () -> bool {
-	when ODIN_OS == .WASI || ODIN_OS == .JS || ODIN_OS == .Orca {
-		return true
-	} else when ODIN_ARCH == .amd64 {
+	when ODIN_ARCH == .amd64 {
 		return x86_has_invariant_tsc()
-	} else when ODIN_ARCH == .arm64 {
+	} else {
 		return true
 	}
 

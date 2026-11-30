@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -52,11 +51,7 @@ foreign lib {
 	msgsnd :: proc(msgid: FD, msgp: rawptr, msgsz: c.size_t, msgflg: IPC_Flags) -> result ---
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LMSGCTL :: "__msgctl50"
-} else {
-	@(private) LMSGCTL :: "msgctl"
-}
+@(private) LMSGCTL :: "msgctl"
 
 when ODIN_OS == .Darwin {
 
@@ -83,75 +78,7 @@ when ODIN_OS == .Darwin {
 		msg_pad4:   [4]c.int32_t,
 	}
 
-} else when ODIN_OS == .FreeBSD {
-
-	msgqnum_t :: distinct c.ulong
-	msglen_t  :: distinct c.ulong
-
-	MSG_NOERROR :: 0o10000
-
-	msqid_ds :: struct {
-		msg_perm:    ipc_perm,  /* [PSX] operation permission structure */
-		__msg_first: rawptr,
-		__msg_last:  rawptr,
-		msg_cbytes:  msglen_t,
-		msg_qnum:    msgqnum_t, /* [PSX] number of messages currently on queue */
-		msg_qbytes:  msglen_t,  /* [PSX] maximum number of bytes allowed on queue */
-		msg_lspid:   pid_t,     /* [PSX] process ID of last msgsnd() */
-		msg_lrpid:   pid_t,     /* [PSX] process ID of last msgrcv() */
-		msg_stime:   time_t,    /* [PSX] time of last msgsnd() */
-		msg_rtime:   time_t,    /* [PSX] time of last msgrcv() */
-		msg_ctime:   time_t,    /* [PSX] time of last change */
-	}
-
-} else when ODIN_OS == .NetBSD {
-
-	msgqnum_t :: distinct c.ulong
-	msglen_t  :: distinct c.size_t
-
-	MSG_NOERROR :: 0o10000
-
-	msqid_ds :: struct {
-		msg_perm:    ipc_perm,  /* [PSX] operation permission structure */
-		msg_qnum:    msgqnum_t, /* [PSX] number of messages currently on queue */
-		msg_qbytes:  msglen_t,  /* [PSX] maximum number of bytes allowed on queue */
-		msg_lspid:   pid_t,     /* [PSX] process ID of last msgsnd() */
-		msg_lrpid:   pid_t,     /* [PSX] process ID of last msgrcv() */
-		msg_stime:   time_t,    /* [PSX] time of last msgsnd() */
-		msg_rtime:   time_t,    /* [PSX] time of last msgrcv() */
-		msg_ctime:   time_t,    /* [PSX] time of last change */
-
-		_msg_first:  rawptr,
-		_msg_last:   rawptr,
-		_msg_cbytes: msglen_t,
-	}
-
-} else when ODIN_OS == .OpenBSD {
-
-	msgqnum_t :: distinct c.ulong
-	msglen_t  :: distinct c.ulong
-
-	MSG_NOERROR :: 0o10000
-
-	msqid_ds :: struct {
-		msg_perm:    ipc_perm,  /* [PSX] operation permission structure */
-		__msg_first: rawptr,
-		__msg_last:  rawptr,
-		msg_cbytes:  msglen_t,
-		msg_qnum:    msgqnum_t, /* [PSX] number of messages currently on queue */
-		msg_qbytes:  msglen_t,  /* [PSX] maximum number of bytes allowed on queue */
-		msg_lspid:   pid_t,     /* [PSX] process ID of last msgsnd() */
-		msg_lrpid:   pid_t,     /* [PSX] process ID of last msgrcv() */
-		msg_stime:   time_t,    /* [PSX] time of last msgsnd() */
-		msg_pad1:    c.long,
-		msg_rtime:   time_t,    /* [PSX] time of last msgrcv() */
-		msg_pad2:    c.long,
-		msg_ctime:   time_t,    /* [PSX] time of last change */
-		msg_pad3:    c.long,
-		msg_pad4:    [4]c.long,
-	}
-
-} else when ODIN_OS == .Linux {
+} else {
 
 	msgqnum_t :: distinct c.ulong
 	msglen_t  :: distinct c.ulong

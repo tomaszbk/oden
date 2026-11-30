@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 when ODIN_OS == .Darwin {
@@ -76,7 +75,7 @@ foreign lib {
 }
 
 // Bionic's `basename` is already the POSIX one.
-when ODIN_OS == .Linux && ODIN_PLATFORM_SUBTARGET != .Android {
+when ODIN_OS == .Linux {
 	@(private) LBASENAME :: "__xpg_basename"
 } else {
 	@(private) LBASENAME :: "basename"

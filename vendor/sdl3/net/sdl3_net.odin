@@ -4,11 +4,7 @@ import "core:c"
 
 import SDL "vendor:sdl3"
 
-when ODIN_OS == .Windows {
-	foreign import lib "SDL3_net.lib"
-} else {
-	foreign import lib "system:SDL3_net"
-}
+foreign import lib "system:SDL3_net"
 
 MAJOR_VERSION :: 3
 MINOR_VERSION :: 2

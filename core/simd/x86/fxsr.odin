@@ -1,4 +1,4 @@
-#+build i386, amd64
+#+build linux
 package simd_x86
 
 @(enable_target_feature="fxsr")
@@ -10,15 +10,13 @@ _fxrstor :: #force_inline proc "c" (mem_addr: rawptr) {
 	fxrstor(mem_addr)
 }
 
-when ODIN_ARCH == .amd64 {
-	@(enable_target_feature="fxsr")
-	_fxsave64 :: #force_inline proc "c" (mem_addr: rawptr) {
-		fxsave64(mem_addr)
-	}
-	@(enable_target_feature="fxsr")
-	_fxrstor64 :: #force_inline proc "c" (mem_addr: rawptr) {
-		fxrstor64(mem_addr)
-	}
+@(enable_target_feature="fxsr")
+_fxsave64 :: #force_inline proc "c" (mem_addr: rawptr) {
+	fxsave64(mem_addr)
+}
+@(enable_target_feature="fxsr")
+_fxrstor64 :: #force_inline proc "c" (mem_addr: rawptr) {
+	fxrstor64(mem_addr)
 }
 
 @(private, default_calling_convention="none")

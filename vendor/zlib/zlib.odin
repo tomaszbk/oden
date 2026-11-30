@@ -3,9 +3,7 @@ package vendor_zlib
 
 import "core:c"
 
-when ODIN_OS == .Windows {
-	foreign import zlib "libz.lib"
-} else when ODIN_OS == .Linux {
+when ODIN_OS == .Linux {
 	foreign import zlib "system:z"
 } else {
 	foreign import zlib "system:z"

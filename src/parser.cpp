@@ -113,10 +113,6 @@ gb_internal bool ast_file_vet_style(AstFile *f) {
 	return (ast_file_vet_flags(f) & VetFlag_Style) != 0;
 }
 
-gb_internal bool ast_file_vet_deprecated(AstFile *f) {
-	return (ast_file_vet_flags(f) & VetFlag_Deprecated) != 0;
-}
-
 gb_internal bool ast_file_vet_explicit_allocators(AstFile *f) {
 	return (ast_file_vet_flags(f) & VetFlag_ExplicitAllocators) != 0;
 }
@@ -461,9 +457,6 @@ gb_internal Ast *clone_ast(Ast *node, AstFile *f) {
 		break;
 	case Ast_BranchStmt:
 		n->BranchStmt.label = clone_ast(n->BranchStmt.label, f);
-		break;
-	case Ast_UsingStmt:
-		n->UsingStmt.list = clone_ast_array(n->UsingStmt.list, f);
 		break;
 
 	case Ast_BadDecl: break;
@@ -1273,15 +1266,6 @@ gb_internal Ast *ast_branch_stmt(AstFile *f, Token token, Ast *label) {
 	result->BranchStmt.label = label;
 	return result;
 }
-
-gb_internal Ast *ast_using_stmt(AstFile *f, Token token, Array<Ast *> const &list) {
-	Ast *result = alloc_ast_node(f, Ast_UsingStmt);
-	result->UsingStmt.token = token;
-	result->UsingStmt.list  = slice_from_array(list);
-	return result;
-}
-
-
 
 gb_internal Ast *ast_bad_decl(AstFile *f, Token begin, Token end) {
 	Ast *result = alloc_ast_node(f, Ast_BadDecl);
@@ -3081,11 +3065,10 @@ gb_internal Ast *parse_asm_template(AstFile *f) {
 	}
 
 	if (build_context.metrics.arch == TargetArch_amd64 ||
-	    build_context.metrics.arch == TargetArch_riscv64 ||
 	    build_context.metrics.arch == TargetArch_arm64) {
 	    	// okay
 	} else {
-		syntax_error(token, "asm templates are currently only supported on -target:*_amd64 or -target:*_riscv64 or -target:*_arm64");
+		syntax_error(token, "asm templates are currently only supported on -target:linux_amd64 or -target:darwin_arm64");
 	}
 
 	Ast *asm_template = alloc_ast_node(f, Ast_AsmTemplate);
@@ -3589,19 +3572,6 @@ gb_internal Ast *parse_operand(AstFile *f, bool lhs) {
 					gbString s = expr_to_string(align);
 					syntax_warning(tag, "#align requires parentheses around the expression");
 					error_line("\tSuggestion: #align(%s)", s);
-					gb_string_free(s);
-				}
-			} else if (tag.string == "field_align") {
-				if (min_field_align) {
-					syntax_error(tag, "Duplicate struct tag '#%.*s'", LIT(tag.string));
-				}
-				syntax_warning(tag, "#field_align has been deprecated in favour of #min_field_align");
-				min_field_align = parse_expr(f, true);
-				if (min_field_align && min_field_align->kind != Ast_ParenExpr) {
-					ERROR_BLOCK();
-					gbString s = expr_to_string(min_field_align);
-					syntax_warning(tag, "#field_align requires parentheses around the expression");
-					error_line("\tSuggestion: #min_field_align(%s)", s);
 					gb_string_free(s);
 				}
 			} else if (tag.string == "min_field_align") {
@@ -4777,28 +4747,17 @@ gb_internal ProcCallingConvention string_to_calling_convention(String const &s) 
 	if (s == "contextless") return ProcCC_Contextless;
 	if (s == "cdecl")       return ProcCC_CDecl;
 	if (s == "c")           return ProcCC_CDecl;
-	if (s == "stdcall")     return ProcCC_StdCall;
-	if (s == "std")         return ProcCC_StdCall;
-	if (s == "fastcall")    return ProcCC_FastCall;
-	if (s == "fast")        return ProcCC_FastCall;
 	if (s == "none")        return ProcCC_None;
 	if (s == "naked")       return ProcCC_Naked;
 
-	if (s == "win64")	return ProcCC_Win64;
 	if (s == "sysv")        return ProcCC_SysV;
 
 	if (s == "preserve/none") return ProcCC_PreserveNone;
 	if (s == "preserve/most") return ProcCC_PreserveMost;
 	if (s == "preserve/all")  return ProcCC_PreserveAll;
 
-	if (s == "vectorcall")    return ProcCC_VectorCall;
 
-	if (s == "system") {
-		if (build_context.metrics.os == TargetOs_windows) {
-			return ProcCC_StdCall;
-		}
-		return ProcCC_CDecl;
-	}
+	if (s == "system")     return ProcCC_CDecl;
 
 
 	return ProcCC_Invalid;
@@ -5915,12 +5874,7 @@ gb_internal Ast *parse_defer_stmt(AstFile *f) {
 }
 
 
-enum ImportDeclKind {
-	ImportDecl_Standard,
-	ImportDecl_Using,
-};
-
-gb_internal Ast *parse_import_decl(AstFile *f, ImportDeclKind kind) {
+gb_internal Ast *parse_import_decl(AstFile *f) {
 	CommentGroup *docs = f->lead_comment;
 	Token token = expect_token(f, Token_import);
 	Token import_name = {};
@@ -5947,11 +5901,7 @@ gb_internal Ast *parse_import_decl(AstFile *f, ImportDeclKind kind) {
 	}
 
 	if (f->in_when_statement) {
-		syntax_error(import_name, "Cannot use 'import' within a 'when' statement. Prefer using the file suffixes (e.g. foo_windows.odin) or '#+build' tags");
-	}
-
-	if (kind != ImportDecl_Standard) {
-		syntax_error(import_name, "'using import' is not allowed, please use the import name explicitly");
+		syntax_error(import_name, "Cannot use 'import' within a 'when' statement. Prefer using the file suffixes (e.g. foo_darwin.odin) or '#+build' tags");
 	}
 
 	if (file_path.string == "\".\"") {
@@ -6210,7 +6160,7 @@ gb_internal Ast *parse_stmt(AstFile *f) {
 		return parse_foreign_decl(f);
 
 	case Token_import:
-		return parse_import_decl(f, ImportDecl_Standard);
+		return parse_import_decl(f);
 
 
 	case Token_if:     return parse_if_stmt(f);
@@ -6237,10 +6187,6 @@ gb_internal Ast *parse_stmt(AstFile *f) {
 	case Token_using: {
 		CommentGroup *docs = f->lead_comment;
 		Token token = expect_token(f, Token_using);
-		if (f->curr_token.kind == Token_import) {
-			return parse_import_decl(f, ImportDecl_Using);
-		}
-
 		Ast *decl = nullptr;
 		Array<Ast *> list = parse_lhs_expr_list(f);
 		if (list.count == 0) {
@@ -6250,8 +6196,9 @@ gb_internal Ast *parse_stmt(AstFile *f) {
 		}
 
 		if (f->curr_token.kind != Token_Colon) {
+			syntax_error(token, "'using' statements have been removed; qualify the member explicitly");
 			expect_semicolon(f);
-			return ast_using_stmt(f, token, list);
+			return ast_bad_stmt(f, token, f->curr_token);
 		}
 		expect_token_after(f, Token_Colon, "identifier list");
 		decl = parse_value_decl(f, list, docs);
@@ -6904,41 +6851,11 @@ gb_internal bool is_build_flag_path_valid(String const &path) {
 	if (path.len == 0) {
 		return false;
 	}
-#if defined(GB_SYSTEM_WINDOWS)
-	isize start = 0;
-	if (string_starts_with(path, str_lit("\\\\?\\")) || string_starts_with(path, str_lit("//?/"))) {
-		start = 4;
-	}
-	isize drive_colon = -1;
-	if (path.len >= start+2 && gb_char_is_alpha(cast(char)path.text[start]) && path.text[start+1] == ':') {
-		drive_colon = start+1;
-	}
-	for (isize i = start; i < path.len; i++) {
-		u8 c = path.text[i];
-		if (c < 32 || c == '<' || c == '>' || c == '"' || c == '|' || c == '?' || c == '*') {
-			return false;
-		}
-		if (c == ':' && i != drive_colon) {
-			return false;
-		}
-	}
-	u8 *curr = path.text;
-	u8 *end = path.text + path.len;
-	while (curr < end) {
-		Rune r = 0;
-		isize width = utf8_decode(curr, end-curr, &r);
-		if ((r == GB_RUNE_INVALID && width == 1) || (r >= 0xd800 && r <= 0xdfff)) {
-			return false;
-		}
-		curr += width;
-	}
-#else
 	for (isize i = 0; i < path.len; i++) {
 		if (path.text[i] == 0) {
 			return false;
 		}
 	}
-#endif
 	return true;
 }
 
@@ -7028,16 +6945,6 @@ gb_internal bool determine_path_from_string(bool in_checker, Ast *node, String b
 	}
 
 	String spelled = original_string;
-#if defined(GB_SYSTEM_WINDOWS)
-	if (in_checker) {
-		spelled = copy_string(permanent_allocator(), original_string);
-		for (isize i = 0; i < spelled.len; i++) {
-			if (spelled.text[i] == '\\') {
-				spelled.text[i] = '/';
-			}
-		}
-	}
-#endif
 
 	bool is_absolute = is_import_path_absolute(spelled) || (spelled.len > 0 && spelled[0] == '\\');
 	if (is_absolute) {
@@ -7089,29 +6996,6 @@ gb_internal bool determine_path_from_string(bool in_checker, Ast *node, String b
 	}
 
 	if (collection_name.len > 0) {
-		// NOTE(bill): `base:runtime` == `core:runtime`
-		if (collection_name == "core") {
-			bool replace_with_base = false;
-			if (string_starts_with(file_str, str_lit("runtime"))) {
-				replace_with_base = true;
-			} else if (string_starts_with(file_str, str_lit("intrinsics"))) {
-				replace_with_base = true;
-			} if (string_starts_with(file_str, str_lit("builtin"))) {
-				replace_with_base = true;
-			}
-
-			if (replace_with_base) {
-				collection_name = str_lit("base");
-			}
-			if (replace_with_base) {
-				if (ast_file_vet_deprecated(node->file())) {
-					do_error(node, "import \"core:%.*s\" has been deprecated in favour of \"base:%.*s\"", LIT(file_str), LIT(file_str));
-				} else {
-					do_warning(ast_token(node), "import \"core:%.*s\" has been deprecated in favour of \"base:%.*s\"", LIT(file_str), LIT(file_str));
-				}
-			}
-		}
-
 		if (collection_name == "system") {
 			if (node->kind != Ast_ForeignImportDecl) {
 				do_error(node, "The library collection 'system' is restrict for 'foreign import'");
@@ -7259,15 +7143,13 @@ gb_internal void parse_setup_file_decls(Parser *p, AstFile *f, String const &bas
 				}
 
 				String fullpath = file_str;
-				if (!is_arch_wasm() || string_ends_with(fullpath, str_lit(".o"))) {
-					String foreign_path = {};
-					bool ok = determine_path_from_string(false, node, base_dir, file_str, &foreign_path);
-					if (!ok) {
-						decls[i] = ast_bad_decl(f, fp_token, fp_token);
-						goto end;
-					}
-					fullpath = foreign_path;
+				String foreign_path = {};
+				bool ok = determine_path_from_string(false, node, base_dir, file_str, &foreign_path);
+				if (!ok) {
+					decls[i] = ast_bad_decl(f, fp_token, fp_token);
+					goto end;
 				}
+				fullpath = foreign_path;
 				fl->fullpaths = slice_make<String>(permanent_allocator(), 1);
 				fl->fullpaths[0] = fullpath;
 			}
@@ -7365,50 +7247,18 @@ gb_internal bool parse_build_tag(Token token_for_pos, String s) {
 				continue;
 			}
 
-			Subtarget subtarget     = Subtarget_Invalid;
-			String    subtarget_str = {};
-
-			TargetOsKind   os   = get_target_os_from_string(p, &subtarget, &subtarget_str);
+			TargetOsKind   os   = get_target_os_from_string(p);
 			TargetArchKind arch = get_target_arch_from_string(p);
 			num_tokens += 1;
 
-			// Catches 'windows linux', which is an impossible combination.
-			// Also catches usage of more than two things within a comma separated group.
 			if (num_tokens > 2 || (this_kind_os_seen && os != TargetOs_Invalid) || (this_kind_arch_seen && arch != TargetArch_Invalid)) {
-				syntax_error(token_for_pos, "Invalid build tag: Missing ',' before '%.*s'. Format: '#+build linux, windows amd64, darwin'", LIT(p));
+				syntax_error(token_for_pos, "Invalid build tag: Missing ',' before '%.*s'. Format: '#+build linux amd64, darwin arm64'", LIT(p));
 				break;
 			}
 
-			bool is_ios_subtarget = false;
-			if (subtarget == Subtarget_Invalid) {
-				// Special case for pseudo subtarget
-				if (!str_eq_ignore_case(subtarget_str, "ios")) {
-					syntax_error(token_for_pos, "Invalid subtarget '%.*s'.", LIT(subtarget_str));
-					break;
-				}
-
-				is_ios_subtarget = true;
-			}
-
-
 			if (os != TargetOs_Invalid) {
 				this_kind_os_seen = true;
-
-				// NOTE: Only testing for 'default' and not 'generic' because the 'generic' nomenclature implies any subtarget.
-				bool is_explicit_default_subtarget = str_eq_ignore_case(subtarget_str, "default");
-				bool same_subtarget = (subtarget == Subtarget_Default && !is_explicit_default_subtarget) || (subtarget == selected_subtarget);
-
-				// Special case for iPhone or iPhoneSimulator
-				if (is_ios_subtarget && (selected_subtarget == Subtarget_iPhone || selected_subtarget == Subtarget_iPhoneSimulator)) {
-					same_subtarget = true;
-				}
-
-				GB_ASSERT(arch == TargetArch_Invalid);
-				if (is_notted) {
-					this_kind_correct = this_kind_correct && (os != build_context.metrics.os || !same_subtarget);
-				} else {
-					this_kind_correct = this_kind_correct && (os == build_context.metrics.os && same_subtarget);
-				}
+				this_kind_correct = this_kind_correct && ((os == build_context.metrics.os) != is_notted);
 			} else if (arch != TargetArch_Invalid) {
 				this_kind_arch_seen = true;
 
@@ -7621,7 +7471,6 @@ gb_internal u64 parse_feature_tag(Token token_for_pos, String s) {
 			error_line("\tExpected one of the following\n");
 			error_line("\tdynamic-literals\n");
 			error_line("\tglobal-context\n");
-			error_line("\tusing-stmt\n");
 			error_line("\tinteger-division-by-zero:trap\n");
 			error_line("\tinteger-division-by-zero:zero\n");
 			error_line("\tinteger-division-by-zero:self\n");

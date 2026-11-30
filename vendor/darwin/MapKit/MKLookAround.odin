@@ -83,13 +83,7 @@ foreign lib {
 	@(objc_type=LookAroundSnapshotOptions, objc_selector="setSize:", objc_name="setSize")
 	LookAroundSnapshotOptions_setSize :: proc(self: ^LookAroundSnapshotOptions, size: CG.Size) ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=LookAroundSnapshotOptions, objc_selector="traitCollection", objc_name="traitCollection")
-		LookAroundSnapshotOptions_traitCollection :: proc(self: ^LookAroundSnapshotOptions) -> ^UI_TraitCollection ---
 
-		@(objc_type=LookAroundSnapshotOptions, objc_selector="setTraitCollection:", objc_name="setTraitCollection")
-		LookAroundSnapshotOptions_setTraitCollection :: proc(self: ^LookAroundSnapshotOptions, traitCollection: ^UI_TraitCollection) ---
-	}
 }
 
 

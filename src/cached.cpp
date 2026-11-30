@@ -6,54 +6,6 @@ gb_internal GB_COMPARE_PROC(string_cmp) {
 
 gb_internal bool recursively_delete_directory(String const &path) {
 	gbAllocator ha = heap_allocator();
-#if defined(GB_SYSTEM_WINDOWS)
-	String pattern = concatenate_strings(ha, path, str_lit("\\*"));
-	String16 wpattern = string_to_win32_path(ha, pattern);
-	gb_free(ha, pattern.text);
-
-	WIN32_FIND_DATAW data = {};
-	HANDLE hfind = FindFirstFileW(cast(wchar_t *)wpattern.text, &data);
-	gb_free(ha, wpattern.text);
-	if (hfind == INVALID_HANDLE_VALUE) {
-		return false;
-	}
-
-	bool ok = true;
-	do {
-		String name = string16_to_string(ha, make_string16_c(cast(u16 *)data.cFileName));
-		if (name != "." && name != "..") {
-			String child = concatenate3_strings(ha, path, str_lit("\\"), name);
-			String16 wchild = string_to_win32_path(ha, child);
-			wchar_t *wc = cast(wchar_t *)wchild.text;
-			DWORD attributes = data.dwFileAttributes;
-			if ((attributes & FILE_ATTRIBUTE_DIRECTORY) && !(attributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
-				ok = recursively_delete_directory(child);
-			} else if (attributes & FILE_ATTRIBUTE_DIRECTORY) {
-				ok = RemoveDirectoryW(wc) != 0;
-			} else {
-				if (attributes & FILE_ATTRIBUTE_READONLY) {
-					SetFileAttributesW(wc, attributes & ~FILE_ATTRIBUTE_READONLY);
-				}
-				ok = DeleteFileW(wc) != 0;
-			}
-			gb_free(ha, wchild.text);
-			gb_free(ha, child.text);
-		}
-		gb_free(ha, name.text);
-	} while (ok && FindNextFileW(hfind, &data));
-	if (ok && GetLastError() != ERROR_NO_MORE_FILES) {
-		ok = false;
-	}
-	FindClose(hfind);
-	if (!ok) {
-		return false;
-	}
-
-	String16 wpath = string_to_win32_path(ha, path);
-	bool removed = RemoveDirectoryW(cast(wchar_t *)wpath.text) != 0;
-	gb_free(ha, wpath.text);
-	return removed;
-#else
 	char *cpath = alloc_cstring(ha, path);
 	DIR *dir = opendir(cpath);
 	if (dir == nullptr) {
@@ -89,7 +41,6 @@ gb_internal bool recursively_delete_directory(String const &path) {
 	}
 	gb_free(ha, cpath);
 	return ok;
-#endif
 }
 
 gb_internal bool try_clear_cache(Array<String> const &args) {
@@ -138,26 +89,15 @@ gb_internal u64 crc64_with_seed(void const *data, isize len, u64 seed) {
 }
 
 gb_internal bool check_if_exists_directory_otherwise_create(String const &str) {
-#if defined(GB_SYSTEM_WINDOWS)
-	String16 wstr = string_to_win32_path(permanent_allocator(), str);
-	wchar_t *wstr_c = alloc_wstring(permanent_allocator(), wstr);
-	return CreateDirectoryW(wstr_c, nullptr);
-#else
 	char const *str_c = alloc_cstring(permanent_allocator(), str);
 	if (!gb_file_exists(str_c)) {
 		int status = mkdir(str_c, S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
 		return status == 0;
 	}
 	return false;
-#endif
 }
 
 gb_internal bool cache_copy_file(String from, String to) {
-#if defined(GB_SYSTEM_WINDOWS)
-	String16 wfrom = string_to_win32_path(temporary_allocator(), from);
-	String16 wto   = string_to_win32_path(temporary_allocator(), to);
-	return CopyFileW(cast(wchar_t *)wfrom.text, cast(wchar_t *)wto.text, false) != 0;
-#else
 	char const *cfrom = alloc_cstring(temporary_allocator(), from);
 	char const *cto   = alloc_cstring(temporary_allocator(), to);
 	struct stat s;
@@ -202,7 +142,6 @@ gb_internal bool cache_copy_file(String from, String to) {
 	close(in);
 	close(out);
 	return ok;
-#endif
 }
 
 gb_internal bool cache_write_file(String path, void const *data, isize size) {
@@ -230,10 +169,6 @@ gb_internal Array<CacheOutput> cache_outputs(void) {
 	Path symbols = build_context.build_paths[BuildPath_Symbols];
 	if (build_context.ODIN_DEBUG && symbols.name.len > 0) {
 		array_add(&outputs, CacheOutput{path_to_string(temporary_allocator(), symbols), str_lit("symbols")});
-	}
-	if (build_context.metrics.os == TargetOs_windows && build_context.build_mode == BuildMode_DynamicLibrary) {
-		String import_lib = concatenate_strings(temporary_allocator(), remove_extension_from_path(output), str_lit(".lib"));
-		array_add(&outputs, CacheOutput{import_lib, str_lit("import_lib")});
 	}
 	return outputs;
 }
@@ -354,9 +289,7 @@ gb_internal bool try_copy_executable_from_cache(void) {
 }
 
 
-#if !defined(GB_SYSTEM_WINDOWS)
 extern char **environ;
-#endif
 
 gb_internal Array<String> cache_gather_files(Checker *c) {
 	Parser *p = c->parser;
@@ -367,18 +300,6 @@ gb_internal Array<String> cache_gather_files(Checker *c) {
 			array_add(&files, f->fullpath);
 		}
 	}
-
-	#if defined(GB_SYSTEM_WINDOWS)
-		if (build_context.has_resource) {
-			String res_path = {};
-			if (build_context.build_paths[BuildPath_RC].basename == "")  {
-				res_path = path_to_string(permanent_allocator(), build_context.build_paths[BuildPath_RES]);
-			} else {
-				res_path = path_to_string(permanent_allocator(), build_context.build_paths[BuildPath_RC]);
-			}
-			array_add(&files, res_path);
-		}
-	#endif
 
 	for (auto const &entry : c->info.load_file_cache) {
 		auto *cache = entry.value;
@@ -425,14 +346,13 @@ gb_internal bool cache_arg_is_output_name(String arg) {
 		end++;
 	}
 	String name = substring(arg, i, end);
-	return name == "out" || name == "pdb-name";
+	return name == "out";
 }
 
 gb_internal Array<String> cache_gather_args(Array<String> const &args) {
-	bool names_in_output = build_context.ODIN_DEBUG && build_context.metrics.os == TargetOs_windows;
 	auto res = array_make<String>(heap_allocator(), 0, args.count);
 	for (String const &arg : args) {
-		if (names_in_output || !cache_arg_is_output_name(arg)) {
+		if (!cache_arg_is_output_name(arg)) {
 			array_add(&res, arg);
 		}
 	}
@@ -442,21 +362,6 @@ gb_internal Array<String> cache_gather_args(Array<String> const &args) {
 gb_internal Array<String> cache_gather_envs() {
 	auto envs = array_make<String>(heap_allocator());
 	{
-	#if defined(GB_SYSTEM_WINDOWS)
-		wchar_t *strings = GetEnvironmentStringsW();
-		defer (FreeEnvironmentStringsW(strings));
-
-		wchar_t *curr_string = strings;
-		while (curr_string && *curr_string) {
-			String16 wstr = make_string16_c(cast(u16 *)curr_string);
-			curr_string += wstr.len+1;
-			String str = string16_to_string(temporary_allocator(), wstr);
-			if (string_starts_with(str, str_lit("CURR_DATE_TIME="))) {
-				continue;
-			}
-			array_add(&envs, str);
-		}
-	#else
 		char **curr_env = environ;
 		while (curr_env && *curr_env) {
 			String str = make_string_c(*curr_env++);
@@ -468,7 +373,6 @@ gb_internal Array<String> cache_gather_envs() {
 			}
 			array_add(&envs, str);
 		}
-	#endif
 	}
 	array_sort(envs, string_cmp);
 	return envs;

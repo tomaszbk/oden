@@ -1,4 +1,4 @@
-#+build i386, amd64
+#+build linux
 package simd_x86
 
 import "core:simd"
@@ -615,31 +615,29 @@ _mm_test_all_ones :: #force_inline proc "c" (a: __m128i) -> i32 {
 	return _mm_testc_si128(a, _mm_cmpeq_epi32(a, a))
 }
 
-when ODIN_ARCH == .amd64 {
-	// Load 128-bits of integer data from memory into `dst` using a non-temporal memory hint.
-	// `mem_addr` must be aligned on a 16-byte boundary or a general-protection exception may be generated.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_stream_load_si128)
-	// @(require_results, enable_target_feature="sse4.1")
-	// _mm_stream_load_si128 :: asm (mem_addr: ^__m128i) -> (dst: __m128i) {
-	// 	movntdqa dst, [mem_addr]
-	// }
+// Load 128-bits of integer data from memory into `dst` using a non-temporal memory hint.
+// `mem_addr` must be aligned on a 16-byte boundary or a general-protection exception may be generated.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_stream_load_si128)
+// @(require_results, enable_target_feature="sse4.1")
+// _mm_stream_load_si128 :: asm (mem_addr: ^__m128i) -> (dst: __m128i) {
+// 	movntdqa dst, [mem_addr]
+// }
 
-	// Extract a 64-bit integer from `a`, selected with `imm8`, and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_extract_epi64)
-	@(require_results, enable_target_feature="sse4.1")
-	_mm_extract_epi64 :: #force_inline proc "c" (a: __m128i, $IMM8: i32) -> i64 where 0 <= IMM8, IMM8 < 2 {
-		return simd.extract(a, IMM8)
-	}
+// Extract a 64-bit integer from `a`, selected with `imm8`, and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_extract_epi64)
+@(require_results, enable_target_feature="sse4.1")
+_mm_extract_epi64 :: #force_inline proc "c" (a: __m128i, $IMM8: i32) -> i64 where 0 <= IMM8, IMM8 < 2 {
+	return simd.extract(a, IMM8)
+}
 
-	// Copy `a` to `dst`, and insert the 64-bit integer `i` into `dst` at the location specified by `imm8`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_insert_epi64)
-	@(require_results, enable_target_feature="sse4.1")
-	_mm_insert_epi64 :: #force_inline proc "c" (a: __m128i, i: i64, $IMM8: i32) -> __m128i where 0 <= IMM8, IMM8 < 2 {
-		return simd.replace(a, IMM8, i)
-	}
+// Copy `a` to `dst`, and insert the 64-bit integer `i` into `dst` at the location specified by `imm8`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_insert_epi64)
+@(require_results, enable_target_feature="sse4.1")
+_mm_insert_epi64 :: #force_inline proc "c" (a: __m128i, i: i64, $IMM8: i32) -> __m128i where 0 <= IMM8, IMM8 < 2 {
+	return simd.replace(a, IMM8, i)
 }
 
 @(private="file", default_calling_convention="none")

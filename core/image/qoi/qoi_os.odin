@@ -1,4 +1,3 @@
-#+build !js
 package qoi
 
 import "base:runtime"

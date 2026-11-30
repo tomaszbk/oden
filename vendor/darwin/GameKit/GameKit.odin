@@ -435,12 +435,7 @@ SessionError :: enum cffi.int {
 	SystemError           = 30205,
 }
 
-when ODIN_PLATFORM_SUBTARGET_IOS {
-	PeerPickerConnectionType :: enum cffi.ulong {
-		Online = 1,
-		Nearby = 2,
-	}
-}
+
 
 VoiceChatPlayerState :: enum cffi.long {
 	Connected    = 0,

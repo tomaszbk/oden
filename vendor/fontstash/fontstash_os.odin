@@ -1,4 +1,3 @@
-#+build !js
 package fontstash
 
 import "core:log"

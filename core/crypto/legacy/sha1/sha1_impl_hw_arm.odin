@@ -1,4 +1,4 @@
-#+build arm64,arm32
+#+build darwin
 package sha1
 
 // Based on the public domain code by Jeffrey Walton, though

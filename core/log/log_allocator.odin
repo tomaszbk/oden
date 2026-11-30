@@ -1,4 +1,3 @@
-#+build !freestanding
 
 package log
 

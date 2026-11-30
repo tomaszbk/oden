@@ -1,5 +1,5 @@
 #+private
-#+build darwin, freebsd, openbsd, netbsd
+#+build darwin
 package spall
 
 import "core:sys/posix"
@@ -22,12 +22,7 @@ _write :: proc "contextless" (fd: uintptr, data: []byte) #no_bounds_check /* bou
 }
 
 // NOTE(tetra): "RAW" means: Not adjusted by NTP.
-when ODIN_OS == .Darwin {
-	CLOCK :: posix.Clock(4) // CLOCK_MONOTONIC_RAW
-} else {
-	// It looks like the BSDs don't have a CLOCK_MONOTONIC_RAW equivalent.
-	CLOCK :: posix.Clock.MONOTONIC
-}
+CLOCK :: posix.Clock(4) // CLOCK_MONOTONIC_RAW
 
 @(no_instrumentation)
 _tick_now :: proc "contextless" () -> (ns: i64) {

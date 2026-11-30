@@ -16,6 +16,8 @@
 *.bat
 *.pdb
 *.sh
+!/native/check.sh
+!/oden/run.sh
 
 !core/compress/lz4_vector_*.bin
 

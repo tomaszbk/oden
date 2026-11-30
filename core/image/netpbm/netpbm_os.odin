@@ -1,4 +1,3 @@
-#+build !js
 package netpbm
 
 import "base:runtime"

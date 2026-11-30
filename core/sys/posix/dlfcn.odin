@@ -1,19 +1,14 @@
-#+build darwin, linux, freebsd, openbsd, netbsd
 package posix
 
 import "core:c"
 
 when ODIN_OS == .Darwin {
 	foreign import lib "system:System"
-} else when ODIN_OS == .FreeBSD {
-	foreign import lib "system:dl"
-} else when ODIN_OS == .Linux {
+} else {
 	foreign import lib {
 		"system:c",
 		"system:dl",
 	}
-} else {
-	foreign import lib "system:c"
 }
 
 // dlfcn.h - dynamic linking
@@ -99,25 +94,7 @@ when ODIN_OS == .Darwin {
 
 	RTLD_LOCAL   :: RTLD_Flags{RTLD_Flag_Bits(log2(_RTLD_LOCAL))}
 
-} else when ODIN_OS == .FreeBSD || ODIN_OS == .OpenBSD {
-
-	RTLD_LAZY    :: 1
-	RTLD_NOW     :: 2
-	_RTLD_LOCAL  :: 0
-	RTLD_GLOBAL  :: 0x100
-
-	RTLD_LOCAL   :: RTLD_Flags{}
-
-} else when ODIN_OS == .NetBSD {
-
-	RTLD_LAZY    :: 0x1
-	RTLD_NOW     :: 0x2
-	_RTLD_LOCAL  :: 0x200
-	RTLD_GLOBAL  :: 0x100
-
-	RTLD_LOCAL   :: RTLD_Flags{RTLD_Flag_Bits(log2(_RTLD_LOCAL))}
-
-} else when ODIN_OS == .Linux {
+} else {
 
 	RTLD_LAZY    :: 0x001
 	RTLD_NOW     :: 0x002

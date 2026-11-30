@@ -1,4 +1,4 @@
-#+build arm64,arm32
+#+build darwin
 package aes_hw
 
 import "core:simd"

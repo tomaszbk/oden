@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -143,7 +142,7 @@ nl_item :: enum nl_item_t {
 	CRNCYSTR    = CRNCYSTR,
 }
 
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD {
+when ODIN_OS == .Darwin {
 
 	// NOTE: declared with `_t` so we can enumerate the real `nl_info`.
 	nl_item_t :: distinct c.int
@@ -212,145 +211,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD {
 
 	CRNCYSTR :: 56
 
-} else when ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD {
-
-	// NOTE: declared with `_t` so we can enumerate the real `nl_info`.
-	nl_item_t :: distinct c.int
-
-	CODESET    :: 51
-	D_T_FMT    :: 0
-	D_FMT      :: 1
-	T_FMT      :: 2
-	T_FMT_AMPM :: 3
-	AM_STR     :: 4
-	PM_STR     :: 5
-
-	DAY_1 :: 6
-	DAY_2 :: 7
-	DAY_3 :: 8
-	DAY_4 :: 9
-	DAY_5 :: 10
-	DAY_6 :: 11
-	DAY_7 :: 12
-
-	ABDAY_1 :: 13
-	ABDAY_2 :: 14
-	ABDAY_3 :: 15
-	ABDAY_4 :: 16
-	ABDAY_5 :: 17
-	ABDAY_6 :: 18
-	ABDAY_7 :: 19	
-
-	MON_1  :: 20
-	MON_2  :: 21
-	MON_3  :: 22
-	MON_4  :: 23
-	MON_5  :: 24
-	MON_6  :: 25
-	MON_7  :: 26
-	MON_8  :: 27
-	MON_9  :: 28
-	MON_10 :: 29
-	MON_11 :: 30
-	MON_12 :: 31
-
-	ABMON_1  :: 32
-	ABMON_2  :: 33
-	ABMON_3  :: 34
-	ABMON_4  :: 35
-	ABMON_5  :: 36
-	ABMON_6  :: 37
-	ABMON_7  :: 38
-	ABMON_8  :: 39
-	ABMON_9  :: 40
-	ABMON_10 :: 41
-	ABMON_11 :: 42
-	ABMON_12 :: 43
-
-	ERA         :: 52
-	ERA_D_FMT   :: 53
-	ERA_D_T_FMT :: 54
-	ERA_T_FMT   :: 55
-	ALT_DIGITS  :: 56
-
-	RADIXCHAR :: 44
-	THOUSEP   :: 45
-
-	YESEXPR :: 47
-	NOEXPR  :: 49
-
-	CRNCYSTR :: 50
-
-} else when ODIN_PLATFORM_SUBTARGET == .Android {
-
-	// NOTE: declared with `_t` so we can enumerate the real `nl_info`.
-	nl_item_t :: distinct c.int
-
-	CODESET    :: 1
-	D_T_FMT    :: 2
-	D_FMT      :: 3
-	T_FMT      :: 4
-	T_FMT_AMPM :: 5
-	AM_STR     :: 6
-	PM_STR     :: 7
-
-	DAY_1 :: 8
-	DAY_2 :: 9
-	DAY_3 :: 10
-	DAY_4 :: 11
-	DAY_5 :: 12
-	DAY_6 :: 13
-	DAY_7 :: 14
-
-	ABDAY_1 :: 15
-	ABDAY_2 :: 16
-	ABDAY_3 :: 17
-	ABDAY_4 :: 18
-	ABDAY_5 :: 19
-	ABDAY_6 :: 20
-	ABDAY_7 :: 21
-
-	MON_1  :: 22
-	MON_2  :: 23
-	MON_3  :: 24
-	MON_4  :: 25
-	MON_5  :: 26
-	MON_6  :: 27
-	MON_7  :: 28
-	MON_8  :: 29
-	MON_9  :: 30
-	MON_10 :: 31
-	MON_11 :: 32
-	MON_12 :: 33
-
-	ABMON_1  :: 34
-	ABMON_2  :: 35
-	ABMON_3  :: 36
-	ABMON_4  :: 37
-	ABMON_5  :: 38
-	ABMON_6  :: 39
-	ABMON_7  :: 40
-	ABMON_8  :: 41
-	ABMON_9  :: 42
-	ABMON_10 :: 43
-	ABMON_11 :: 44
-	ABMON_12 :: 45
-
-	ERA         :: 46
-	ERA_D_FMT   :: 47
-	ERA_D_T_FMT :: 48
-	ERA_T_FMT   :: 49
-	ALT_DIGITS  :: 50
-
-	RADIXCHAR :: 51
-	THOUSEP   :: 52
-
-	YESEXPR :: 53
-	NOEXPR  :: 54
-
-	CRNCYSTR :: 55
-
-} else when ODIN_OS == .Linux {
+} else {
 
 	// NOTE: declared with `_t` so we can enumerate the real `nl_info`.
 	nl_item_t :: distinct c.int
@@ -435,6 +296,4 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD {
 	YESEXPR :: 0x50_000
 	NOEXPR  :: 0x50_001
 
-} else {
-	#panic("posix is unimplemented for the current target")
 }

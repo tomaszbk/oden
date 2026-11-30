@@ -404,11 +404,7 @@ extract_each :: proc(path, out: string, overwrite := false) -> (got: [dynamic]Ex
 }
 
 windows_only :: proc(err: archive.Error) -> archive.Error {
-	when ODIN_OS == .Windows {
-		return err
-	} else {
-		return nil
-	}
+	return nil
 }
 
 case_insensitive :: proc(t: ^testing.T, base: string) -> bool {

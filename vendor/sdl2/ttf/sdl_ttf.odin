@@ -4,11 +4,7 @@ package sdl2_ttf
 import "core:c"
 import SDL ".."
 
-when ODIN_OS == .Windows {
-	foreign import lib "SDL2_ttf.lib"
-} else {
-	foreign import lib "system:SDL2_ttf"
-}
+foreign import lib "system:SDL2_ttf"
 
 bool :: SDL.bool
 

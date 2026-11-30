@@ -21,31 +21,15 @@ import "core:simd"
 // setting the microarchitecture at compile time will allow for better
 // code gen when applicable (eg: AVX).  This is somewhat redundant with
 // the default microarchitecture configurations.
-when ODIN_ARCH == .arm64 || ODIN_ARCH == .arm32 {
+when ODIN_ARCH == .arm64 {
 	@(private = "file")
 	TARGET_SIMD_FEATURES :: "neon"
-} else when ODIN_ARCH == .amd64 || ODIN_ARCH == .i386 {
+} else {
 	// Note: LLVM appears to be smart enough to use PSHUFB despite not
 	// explicitly using simd.u8x16 shuffles.
 	@(private = "file")
 	TARGET_SIMD_FEATURES :: "sse2,ssse3"
-} else when ODIN_ARCH == .riscv64 {
-	@(private = "file")
-	TARGET_SIMD_FEATURES :: "v"
-} else {
-	@(private = "file")
-	TARGET_SIMD_FEATURES :: ""
 }
-
-// Some targets lack runtime feature detection, and will flat out refuse
-// to load binaries that have unknown instructions.  This is distinct from
-// `simd.HAS_HARDWARE_SIMD` as actually good designs support runtime feature
-// detection and that constant establishes a baseline.
-//
-// See:
-// - https://github.com/WebAssembly/design/issues/1161
-@(private = "file")
-TARGET_IS_DESIGNED_BY_IDIOTS :: (ODIN_ARCH == .wasm64p32 || ODIN_ARCH == .wasm32) && !intrinsics.has_target_feature("simd128")
 
 @(private = "file")
 _ROT_7L: simd.u32x4 : {7, 7, 7, 7}
@@ -218,20 +202,14 @@ _store_simd128 :: #force_inline proc "contextless" (
 // is_performant returns true if and only if (⟺) the target and current host both support
 // "enough" 128-bit SIMD to make this implementation performant.
 is_performant :: proc "contextless" () -> bool {
-	when ODIN_ARCH == .arm64 || ODIN_ARCH == .arm32 || ODIN_ARCH == .amd64 || ODIN_ARCH == .i386 || ODIN_ARCH == .riscv64 {
-		when ODIN_ARCH == .arm64 || ODIN_ARCH == .arm32 {
+	when ODIN_ARCH == .arm64 || ODIN_ARCH == .amd64 {
+		when ODIN_ARCH == .arm64 {
 			req_features :: info.CPU_Features{.asimd}
-		} else when ODIN_ARCH == .amd64 || ODIN_ARCH == .i386 {
+		} else {
 			req_features :: info.CPU_Features{.sse2, .ssse3}
-		} else when ODIN_ARCH == .riscv64 {
-			req_features :: info.CPU_Features{.V}
 		}
 
 		return info.cpu_features() >= req_features
-	} else when ODIN_ARCH == .wasm64p32 || ODIN_ARCH == .wasm32 {
-		return intrinsics.has_target_feature("simd128")
-	} else {
-		return false
 	}
 }
 
@@ -265,7 +243,7 @@ stream_blocks :: proc(ctx: ^_chacha20.Context, dst, src: []byte, nr_blocks: int)
 	// may change in the future (ARMv7 is still relevant), and things
 	// like Cortex-A8/A9 does "pretend" 128-bit SIMD 64-bits at a time
 	// thus needs bemchmarking.
-	when ODIN_ARCH == .arm64 || ODIN_ARCH == .riscv64 {
+	when ODIN_ARCH == .arm64 {
 		for ; n >= 8; n = n - 8 {
 			v0, v1, v2, v3 := s0, s1, s2, s3
 
@@ -377,65 +355,63 @@ stream_blocks :: proc(ctx: ^_chacha20.Context, dst, src: []byte, nr_blocks: int)
 	// - i386 lacks the required number of registers
 	// - Generating code when runtime "hardware" SIMD support is impossible
 	//   to detect is pointless, since this will be emulated using GP regs.
-	when ODIN_ARCH != .i386 && !TARGET_IS_DESIGNED_BY_IDIOTS {
-		for ; n >= 4; n = n - 4 {
-			v0, v1, v2, v3 := s0, s1, s2, s3
+	for ; n >= 4; n = n - 4 {
+		v0, v1, v2, v3 := s0, s1, s2, s3
 
-			when ODIN_ENDIAN == .Little {
-				s7 := transmute(simd.u32x4)simd.add(transmute(simd.u64x2)s3, _VEC_ONE)
-			} else {
-				s7 := _increment_counter(ctx)
-			}
-			v4, v5, v6, v7 := s0, s1, s2, s7
+		when ODIN_ENDIAN == .Little {
+			s7 := transmute(simd.u32x4)simd.add(transmute(simd.u64x2)s3, _VEC_ONE)
+		} else {
+			s7 := _increment_counter(ctx)
+		}
+		v4, v5, v6, v7 := s0, s1, s2, s7
 
-			when ODIN_ENDIAN == .Little {
-				s11 := transmute(simd.u32x4)simd.add(transmute(simd.u64x2)s7, _VEC_ONE)
-			} else {
-				s11 := _increment_counter(ctx)
-			}
-			v8, v9, v10, v11 := s0, s1, s2, s11
+		when ODIN_ENDIAN == .Little {
+			s11 := transmute(simd.u32x4)simd.add(transmute(simd.u64x2)s7, _VEC_ONE)
+		} else {
+			s11 := _increment_counter(ctx)
+		}
+		v8, v9, v10, v11 := s0, s1, s2, s11
 
-			when ODIN_ENDIAN == .Little {
-				s15 := transmute(simd.u32x4)simd.add(transmute(simd.u64x2)s11, _VEC_ONE)
-			} else {
-				s15 := _increment_counter(ctx)
-			}
-			v12, v13, v14, v15 := s0, s1, s2, s15
+		when ODIN_ENDIAN == .Little {
+			s15 := transmute(simd.u32x4)simd.add(transmute(simd.u64x2)s11, _VEC_ONE)
+		} else {
+			s15 := _increment_counter(ctx)
+		}
+		v12, v13, v14, v15 := s0, s1, s2, s15
 
-			for i := _chacha20.ROUNDS; i > 0; i = i - 2 {
-				v0, v1, v2, v3 = _dq_round_simd128(v0, v1, v2, v3)
-				v4, v5, v6, v7 = _dq_round_simd128(v4, v5, v6, v7)
-				v8, v9, v10, v11 = _dq_round_simd128(v8, v9, v10, v11)
-				v12, v13, v14, v15 = _dq_round_simd128(v12, v13, v14, v15)
-			}
+		for i := _chacha20.ROUNDS; i > 0; i = i - 2 {
+			v0, v1, v2, v3 = _dq_round_simd128(v0, v1, v2, v3)
+			v4, v5, v6, v7 = _dq_round_simd128(v4, v5, v6, v7)
+			v8, v9, v10, v11 = _dq_round_simd128(v8, v9, v10, v11)
+			v12, v13, v14, v15 = _dq_round_simd128(v12, v13, v14, v15)
+		}
 
-			v0, v1, v2, v3 = _add_state_simd128(v0, v1, v2, v3, s0, s1, s2, s3)
-			v4, v5, v6, v7 = _add_state_simd128(v4, v5, v6, v7, s0, s1, s2, s7)
-			v8, v9, v10, v11 = _add_state_simd128(v8, v9, v10, v11, s0, s1, s2, s11)
-			v12, v13, v14, v15 = _add_state_simd128(v12, v13, v14, v15, s0, s1, s2, s15)
+		v0, v1, v2, v3 = _add_state_simd128(v0, v1, v2, v3, s0, s1, s2, s3)
+		v4, v5, v6, v7 = _add_state_simd128(v4, v5, v6, v7, s0, s1, s2, s7)
+		v8, v9, v10, v11 = _add_state_simd128(v8, v9, v10, v11, s0, s1, s2, s11)
+		v12, v13, v14, v15 = _add_state_simd128(v12, v13, v14, v15, s0, s1, s2, s15)
 
-			#no_bounds_check {
-				if src != nil {
-					v0, v1, v2, v3 = _xor_simd128(src_v, v0, v1, v2, v3)
-					v4, v5, v6, v7 = _xor_simd128(src_v[4:], v4, v5, v6, v7)
-					v8, v9, v10, v11 = _xor_simd128(src_v[8:], v8, v9, v10, v11)
-					v12, v13, v14, v15 = _xor_simd128(src_v[12:], v12, v13, v14, v15)
-					src_v = src_v[16:]
-				}
-
-				_store_simd128(dst_v, v0, v1, v2, v3)
-				_store_simd128(dst_v[4:], v4, v5, v6, v7)
-				_store_simd128(dst_v[8:], v8, v9, v10, v11)
-				_store_simd128(dst_v[12:], v12, v13, v14, v15)
-				dst_v = dst_v[16:]
+		#no_bounds_check {
+			if src != nil {
+				v0, v1, v2, v3 = _xor_simd128(src_v, v0, v1, v2, v3)
+				v4, v5, v6, v7 = _xor_simd128(src_v[4:], v4, v5, v6, v7)
+				v8, v9, v10, v11 = _xor_simd128(src_v[8:], v8, v9, v10, v11)
+				v12, v13, v14, v15 = _xor_simd128(src_v[12:], v12, v13, v14, v15)
+				src_v = src_v[16:]
 			}
 
-			when ODIN_ENDIAN == .Little {
-				// s15 holds the most current counter, so `s3 = s15 + 1`.
-				s3 = transmute(simd.u32x4)simd.add(transmute(simd.u64x2)s15, _VEC_ONE)
-			} else {
-				s3 = _increment_counter(ctx)
-			}
+			_store_simd128(dst_v, v0, v1, v2, v3)
+			_store_simd128(dst_v[4:], v4, v5, v6, v7)
+			_store_simd128(dst_v[8:], v8, v9, v10, v11)
+			_store_simd128(dst_v[12:], v12, v13, v14, v15)
+			dst_v = dst_v[16:]
+		}
+
+		when ODIN_ENDIAN == .Little {
+			// s15 holds the most current counter, so `s3 = s15 + 1`.
+			s3 = transmute(simd.u32x4)simd.add(transmute(simd.u64x2)s15, _VEC_ONE)
+		} else {
+			s3 = _increment_counter(ctx)
 		}
 	}
 

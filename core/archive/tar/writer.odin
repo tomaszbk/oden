@@ -836,19 +836,9 @@ _progress :: proc(tw: ^Writer, p: ^Pending_Entry, done: i64) -> (err: Error) {
 _entry_name :: proc(tw: ^Writer, path: string, directory: bool) -> (err: Error) {
 	clear(&tw.name)
 	name := path
-	when ODIN_OS == .Windows {
-		if len(name) >= 2 && name[1] == ':' {
-			name = name[2:]
-		}
-	}
+
 	append(&tw.name, name) or_return
-	when ODIN_OS == .Windows {
-		for &c in tw.name {
-			if c == '\\' {
-				c = '/'
-			}
-		}
-	}
+
 	start := 0
 	for start < len(tw.name) {
 		if tw.name[start] == '/' {

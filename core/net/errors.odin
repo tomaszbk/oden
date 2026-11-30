@@ -6,8 +6,6 @@ Retrieve a platform specific error code, for when the categorized cross-platform
 Platforms specific returns:
 - Darwin:  `posix.Errno`          (`core:sys/posix`)
 - Linux:   `linux.Errno`          (`core:sys/linux`)
-- FreeBSD: `freebsd.Errno`        (`core:sys/freebsd`)
-- Windows: `windows.System_Error` (`core:sys/windows`)
 */
 @(require_results)
 last_platform_error :: proc() -> i32 {

@@ -1,4 +1,3 @@
-#+build linux, windows, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "base:intrinsics"
@@ -6,9 +5,7 @@ import "base:intrinsics"
 import "core:c"
 import "core:c/libc"
 
-when ODIN_OS == .Windows {
-	foreign import lib "system:libucrt.lib"
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	foreign import lib "system:System"
 } else {
 	foreign import lib "system:c"
@@ -118,28 +115,3 @@ SIGILL  :: libc.SIGILL
 SIGINT  :: libc.SIGINT
 SIGSEGV :: libc.SIGSEGV
 SIGTERM :: libc.SIGTERM
-
-when ODIN_OS == .Windows {
-	SIGALRM   :: -1
-	SIGBUS    :: -1
-	SIGCHLD   :: -1
-	SIGCONT   :: -1
-	SIGHUP    :: -1
-	SIGKILL   :: -1
-	SIGPIPE   :: -1
-	SIGQUIT   :: -1
-	SIGSTOP   :: -1
-	SIGTSTP   :: -1
-	SIGTTIN   :: -1
-	SIGTTOU   :: -1
-	SIGUSR1   :: -1
-	SIGUSR2   :: -1
-	SIGPOLL   :: -1
-	SIGPROF   :: -1
-	SIGSYS    :: -1
-	SIGTRAP   :: -1
-	SIGURG    :: -1
-	SIGVTALRM :: -1
-	SIGXCPU   :: -1
-	SIGXFSZ   :: -1
-}

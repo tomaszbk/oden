@@ -1,5 +1,5 @@
 #+vet !using-stmt !using-param
-#+feature dynamic-literals using-stmt
+#+feature dynamic-literals
 package main
 
 import "core:fmt"
@@ -265,10 +265,10 @@ control_flow :: proc() {
 		// In Odin, the default case is denoted as a case without any expression.
 
 		#partial switch arch := ODIN_ARCH; arch {
-		case .i386:
-			fmt.println("32-bit")
 		case .amd64:
-			fmt.println("64-bit")
+			fmt.println("x86-64")
+		case .arm64:
+			fmt.println("ARM64")
 		case: // default
 			fmt.println("Unsupported architecture")
 		}
@@ -383,9 +383,7 @@ control_flow :: proc() {
 		*/
 
 		// Example
-		when ODIN_ARCH == .i386 {
-			fmt.println("32 bit")
-		} else when ODIN_ARCH == .amd64 {
+		when ODIN_ARCH == .amd64 {
 			fmt.println("64 bit")
 		} else {
 			fmt.println("Unknown architecture")
@@ -750,49 +748,11 @@ union_type :: proc() {
 	}
 }
 
-using_statement :: proc() {
-	// IMPORTANT NOTE: `using` as a statement is an opt-in feature which can be abled
-	// by adding `#+feature using-stmt` to be beginning of the file
-	//
-	// `using` as a struct field modifier remains available always
-
-	fmt.println("\n# using statement")
-	// using can be used to bring entities declared in a scope/namespace
-	// into the current scope. This can be applied to import names, struct
-	// fields, procedure fields, and struct values.
-
+embedded_fields :: proc() {
+	fmt.println("\n# embedded fields")
 	Vector3 :: struct{x, y, z: f32}
 	{
-		Entity :: struct {
-			position: Vector3,
-			orientation: quaternion128,
-		}
-
-		// It can be used like this:
-		foo0 :: proc(entity: ^Entity) {
-			fmt.println(entity.position.x, entity.position.y, entity.position.z)
-		}
-
-		// The entity members can be brought into the procedure scope by using it:
-		foo1 :: proc(entity: ^Entity) {
-			using entity
-			fmt.println(position.x, position.y, position.z)
-		}
-
-		// The using can be applied to the parameter directly:
-		foo2 :: proc(using entity: ^Entity) {
-			fmt.println(position.x, position.y, position.z)
-		}
-
-		// It can also be applied to sub-fields:
-		foo3 :: proc(entity: ^Entity) {
-			using entity.position
-			fmt.println(x, y, z)
-		}
-	}
-	{
-		// We can also apply the using statement to the struct fields directly,
-		// making all the fields of position appear as if they on Entity itself:
+		// Embedding position exposes its fields directly on Entity.
 		Entity :: struct {
 			using position: Vector3,
 			orientation: quaternion128,
@@ -1665,47 +1625,11 @@ where_clauses :: proc() {
 }
 
 
-when ODIN_OS == .Windows {
-	foreign import kernel32 "system:kernel32.lib"
-}
+
 
 foreign_system :: proc() {
 	fmt.println("\n#foreign system")
-	when ODIN_OS == .Windows {
-		// It is sometimes necessarily to interface with foreign code,
-		// such as a C library. In Odin, this is achieved through the
-		// foreign system. You can “import” a library into the code
-		// using the same semantics as a normal import declaration.
 
-		// This foreign import declaration will create a
-		// “foreign import name” which can then be used to associate
-		// entities within a foreign block.
-
-		foreign kernel32 {
-			ExitProcess :: proc "stdcall" (exit_code: u32) ---
-		}
-
-		// Foreign procedure declarations have the cdecl/c calling
-		// convention by default unless specified otherwise. Due to
-		// foreign procedures do not have a body declared within this
-		// code, you need append the --- symbol to the end to distinguish
-		// it as a procedure literal without a body and not a procedure type.
-
-		// The attributes system can be used to change specific properties
-		// of entities declared within a block:
-
-		@(default_calling_convention = "std")
-		foreign kernel32 {
-			@(link_name="GetLastError") get_last_error :: proc() -> i32 ---
-		}
-
-		// Example using the link_prefix attribute
-		@(default_calling_convention = "std")
-		@(link_prefix = "Get")
-		foreign kernel32 {
-			LastError :: proc() -> i32 ---
-		}
-	}
 }
 
 ranged_fields_for_array_compound_literals :: proc() {
@@ -2593,7 +2517,7 @@ main :: proc() {
 		explicit_procedure_overloading()
 		struct_type()
 		union_type()
-		using_statement()
+		embedded_fields()
 		implicit_context_system()
 		parametric_polymorphism()
 		threading_example()

@@ -96,7 +96,6 @@ gb_internal bool lb_can_inline_small_mem_copy(lbProcedure *p, lbValue len) {
 	}
 	switch (build_context.metrics.arch) {
 	case TargetArch_amd64:
-	case TargetArch_i386:
 	case TargetArch_arm64:
 		return true;
 	}
@@ -330,7 +329,7 @@ gb_internal lbProcedure *lb_create_procedure(lbModule *m, Entity *entity, bool i
 
 	{
 		TEMPORARY_ALLOCATOR_GUARD();
-		char *c_link_name = alloc_cstring(temporary_allocator(), lb_procedure_symbol_name(p->name, p->type));
+		char *c_link_name = alloc_cstring(temporary_allocator(), p->name);
 		// the compiler may have declared this intrinsic itself (e.g. `llvm.memset`), and a second
 		// declaration would be renamed and so no longer be the intrinsic
 		LLVMValueRef existing = nullptr;
@@ -420,11 +419,10 @@ gb_internal lbProcedure *lb_create_procedure(lbModule *m, Entity *entity, bool i
 	}
 
 	if (p->is_export) {
-		LLVMSetLinkage(p->value, LLVMDLLExportLinkage);
-		LLVMSetDLLStorageClass(p->value, LLVMDLLExportStorageClass);
+		LLVMSetLinkage(p->value, LLVMExternalLinkage);
+
 		LLVMSetVisibility(p->value, LLVMDefaultVisibility);
 
-		lb_set_wasm_export_attributes(p->value, p->name);
 	} else if (!p->is_foreign) {
 		if (USE_SEPARATE_MODULES) {
 			LLVMSetLinkage(p->value, LLVMExternalLinkage);
@@ -449,7 +447,6 @@ gb_internal lbProcedure *lb_create_procedure(lbModule *m, Entity *entity, bool i
 	}
 
 	if (p->is_foreign) {
-		lb_set_wasm_procedure_import_attributes(p->value, entity, p->name);
 	}
 
 	if (entity->Procedure.link_section.len > 0) {
@@ -2604,7 +2601,7 @@ gb_internal lbValue lb_build_builtin_simd_proc(lbProcedure *p, Ast *expr, TypeAn
 			if (elem_size == 1) {
 				use_hardware_runtime_swizzle = true;
 
-				if (build_context.metrics.arch == TargetArch_amd64 || build_context.metrics.arch == TargetArch_i386) {
+				if (build_context.metrics.arch == TargetArch_amd64) {
 					// x86/x86-64: Use pshufb intrinsics
 					switch (count) {
 					case 16:
@@ -2639,32 +2636,6 @@ gb_internal lbValue lb_build_builtin_simd_proc(lbProcedure *p, Ast *expr, TypeAn
 						use_hardware_runtime_swizzle = false;
 						break;
 					}
-				} else if (build_context.metrics.arch == TargetArch_arm32) {
-					// ARM32: Use NEON vtbl intrinsics with automatic table splitting
-					switch (count) {
-					case 8:
-						intrinsic_name = "llvm.arm.neon.vtbl1";
-						break;
-					case 16:
-						intrinsic_name = "llvm.arm.neon.vtbl2";
-						break;
-					case 24:
-						intrinsic_name = "llvm.arm.neon.vtbl3";
-						break;
-					case 32:
-						intrinsic_name = "llvm.arm.neon.vtbl4";
-						break;
-					default:
-						use_hardware_runtime_swizzle = false;
-						break;
-					}
-				} else if (build_context.metrics.arch == TargetArch_wasm32 || build_context.metrics.arch == TargetArch_wasm64p32) {
-					// WebAssembly: Use swizzle (only supports 16-byte vectors)
-					if (count == 16) {
-						intrinsic_name = "llvm.wasm.swizzle";
-					} else {
-						use_hardware_runtime_swizzle = false;
-					}
 				} else {
 					use_hardware_runtime_swizzle = false;
 				}
@@ -2675,7 +2646,7 @@ gb_internal lbValue lb_build_builtin_simd_proc(lbProcedure *p, Ast *expr, TypeAn
 
 				// Check if required target features are enabled
 				bool features_enabled = true;
-				if (build_context.metrics.arch == TargetArch_amd64 || build_context.metrics.arch == TargetArch_i386) {
+				if (build_context.metrics.arch == TargetArch_amd64) {
 					// x86/x86-64 feature checking
 					if (count == 16) {
 						// SSE/SSSE3 for 128-bit vectors
@@ -2697,7 +2668,7 @@ gb_internal lbValue lb_build_builtin_simd_proc(lbProcedure *p, Ast *expr, TypeAn
 							features_enabled = false;
 						}
 					}
-				} else if (build_context.metrics.arch == TargetArch_arm64 || build_context.metrics.arch == TargetArch_arm32) {
+				} else if (build_context.metrics.arch == TargetArch_arm64) {
 					// ARM/ARM64 feature checking - NEON is required for all table/swizzle ops
 					if (!check_target_feature_is_enabled(str_lit("neon"), nullptr)) {
 						features_enabled = false;
@@ -2706,7 +2677,7 @@ gb_internal lbValue lb_build_builtin_simd_proc(lbProcedure *p, Ast *expr, TypeAn
 
 				if (features_enabled) {
 					// Add target features to function attributes for LLVM instruction selection
-					if (build_context.metrics.arch == TargetArch_amd64 || build_context.metrics.arch == TargetArch_i386) {
+					if (build_context.metrics.arch == TargetArch_amd64) {
 						// x86/x86-64 function attributes
 						if (count == 16) {
 							// SSE/SSSE3 for 128-bit vectors
@@ -2726,18 +2697,12 @@ gb_internal lbValue lb_build_builtin_simd_proc(lbProcedure *p, Ast *expr, TypeAn
 						if (count >= 32) {
 							lb_add_attribute_to_proc_with_string(p->module, p->value, str_lit("min-legal-vector-width"), str_lit("256"));
 						}
-					} else if (build_context.metrics.arch == TargetArch_arm32) {
-						// ARM32 function attributes - enable NEON for swizzle instructions
-						lb_add_target_features_to_proc(p->module, p->value, str_lit("+neon"));
+
 					}
 
-					// Handle ARM's multi-swizzle intrinsics by splitting the src vector.
-					// tbl[N]/vtbl[N] only produce <16 x i8>/<8 x i8>, so we issue one call
-					// per output chunk and concat the results.
-					if ((build_context.metrics.arch == TargetArch_arm64 && count > 16) ||
-					    (build_context.metrics.arch == TargetArch_arm32 && count > 8)) {
-						bool is_arm64 = build_context.metrics.arch == TargetArch_arm64;
-						i64 lane = is_arm64 ? 16 : 8;
+					// Each NEON table lookup produces one 16-byte output chunk.
+					if (build_context.metrics.arch == TargetArch_arm64 && count > 16) {
+						constexpr i64 lane = 16;
 						int num_tables = cast(int)(count / lane);
 						GB_ASSERT_MSG(count % lane == 0, "ARM src size must be multiple of %lld bytes, got %lld bytes", lane, count);
 						GB_ASSERT_MSG(num_tables <= 4, "ARM NEON supports maximum 4 tables, got %d tables for %lld-byte vector", num_tables, count);
@@ -2759,17 +2724,14 @@ gb_internal lbValue lb_build_builtin_simd_proc(lbProcedure *p, Ast *expr, TypeAn
 							idx_parts[i] = LLVMBuildShuffleVector(p->builder, indices, LLVMGetUndef(LLVMTypeOf(indices)), shuffle_mask, "");
 						}
 
-						// One tbl/vtbl call per output chunk; same N tables, different indices.
-						// ARM64 tbl[N] is overloaded on result type; ARM32 vtbl[N] has fixed <8 x i8>.
+						// Each lookup uses the same tables and its own chunk of indices.
 						LLVMTypeRef overload_types[1] = { vN_type };
-						LLVMTypeRef *overloads_arg = is_arm64 ? overload_types : nullptr;
-						unsigned overloads_count   = is_arm64 ? 1 : 0;
 						LLVMValueRef out_parts[4];
 						for (int c = 0; c < num_tables; c++) {
 							LLVMValueRef args[5];
 							for (int i = 0; i < num_tables; i++) args[i] = src_parts[i];
 							args[num_tables] = idx_parts[c];
-							out_parts[c] = lb_call_intrinsic(p, intrinsic_name, args, num_tables + 1, overloads_arg, overloads_count);
+							out_parts[c] = lb_call_intrinsic(p, intrinsic_name, args, num_tables + 1, overload_types, 1);
 						}
 
 						// Concat out_parts[0..num_tables) into <count x i8> by pair-wise
@@ -2795,7 +2757,7 @@ gb_internal lbValue lb_build_builtin_simd_proc(lbProcedure *p, Ast *expr, TypeAn
 						}
 						res.value = acc;
 					} else {
-						// Single runtime swizzle case (x86, WebAssembly, ARM single-table)
+						// Single runtime swizzle on x86 or ARM
 						LLVMValueRef args[2] = { src, indices };
 						if (build_context.metrics.arch == TargetArch_arm64) {
 							// ARM64 tbl1 is overloaded on result type; others are fixed
@@ -3042,7 +3004,7 @@ gb_internal lbValue lb_build_builtin_simd_proc(lbProcedure *p, Ast *expr, TypeAn
 
 			// TODO(bill): Good optimizations for more than SSE
 			// e.g. AVX, ARM64, etc
-			if ((build_context.metrics.arch == TargetArch_i386 || build_context.metrics.arch == TargetArch_amd64)) {
+			if (build_context.metrics.arch == TargetArch_amd64) {
 				if (are_types_identical(elem, t_f32)) {
 					intrinsic_name = "llvm.x86.sse.rcp.ps";
 					default_width = 4;
@@ -3118,7 +3080,7 @@ gb_internal lbValue lb_build_builtin_simd_proc(lbProcedure *p, Ast *expr, TypeAn
 
 			// TODO(bill): Good optimizations for more than SSE
 			// e.g. AVX, ARM64, etc
-			if ((build_context.metrics.arch == TargetArch_i386 || build_context.metrics.arch == TargetArch_amd64)) {
+			if (build_context.metrics.arch == TargetArch_amd64) {
 				if (are_types_identical(elem, t_f32)) {
 					intrinsic_name = "llvm.x86.sse.rsqrt.ps";
 					default_width = 4;
@@ -3448,113 +3410,6 @@ gb_internal lbValue lb_build_builtin_simd_proc(lbProcedure *p, Ast *expr, TypeAn
 	return {};
 }
 
-
-// The arm64 targets with the AAPCS64 struct va_list, see t_c_va_list in checker.cpp
-gb_internal bool lb_is_aapcs64_va_list(void) {
-	if (build_context.metrics.arch != TargetArch_arm64) {
-		return false;
-	}
-	switch (build_context.metrics.os) {
-	case TargetOs_freestanding:
-	case TargetOs_linux:
-	case TargetOs_freebsd:
-	case TargetOs_netbsd:
-	case TargetOs_openbsd:
-		return true;
-	}
-	return false;
-}
-
-// LLVM's va_arg instruction only knows the Darwin char* va_list, so the AAPCS64 struct
-// form is walked by hand here, the same way clang does it (AAPCS64 section B.4).
-gb_internal lbValue lb_emit_aapcs64_va_arg(lbProcedure *p, lbValue list, Type *type) {
-	lbModule *m = p->module;
-	i64 size  = type_size_of(type);
-	i64 align = type_align_of(type);
-	bool is_fp = is_type_float(type);
-	// composites over 16 bytes are passed as a pointer to a copy
-	bool is_indirect = !is_fp && size > 16;
-	if (is_indirect) {
-		size  = 8;
-		align = 8;
-	}
-	i64 reg_size   = is_fp ? 16 : align_formula(size, 8);
-	i64 stack_size = align_formula(size, 8);
-
-	lbValue zero         = lb_const_int(m, t_i32, 0);
-	lbValue stack_ptr    = lb_emit_struct_ep(p, list, 0);
-	lbValue reg_top_ptr  = lb_emit_struct_ep(p, list, is_fp ? 2 : 1);
-	lbValue reg_offs_ptr = lb_emit_struct_ep(p, list, is_fp ? 4 : 3);
-
-	lbBlock *maybe_reg = lb_create_block(p, "va_arg.maybe_reg");
-	lbBlock *in_reg    = lb_create_block(p, "va_arg.in_reg");
-	lbBlock *on_stack  = lb_create_block(p, "va_arg.on_stack");
-	lbBlock *done      = lb_create_block(p, "va_arg.done");
-
-	// a non-negative offset means the registers of this class are used up
-	lbValue reg_offs = lb_emit_load(p, reg_offs_ptr);
-	lb_emit_if(p, lb_emit_comp(p, Token_GtEq, reg_offs, zero), on_stack, maybe_reg);
-
-	lb_start_block(p, maybe_reg);
-	if (!is_fp && align > 8) {
-		// a 16-byte aligned value starts in an even-numbered register
-		reg_offs = lb_emit_arith(p, Token_Add, reg_offs, lb_const_int(m, t_i32, align-1), t_i32);
-		reg_offs = lb_emit_arith(p, Token_And, reg_offs, lb_const_int(m, t_i32, cast(u64)-align), t_i32);
-	}
-	lbValue next_offs = lb_emit_arith(p, Token_Add, reg_offs, lb_const_int(m, t_i32, reg_size), t_i32);
-	lb_emit_store(p, reg_offs_ptr, next_offs);
-	lb_emit_if(p, lb_emit_comp(p, Token_LtEq, next_offs, zero), in_reg, on_stack);
-
-	lb_start_block(p, in_reg);
-	lbValue reg_top  = lb_emit_conv(p, lb_emit_load(p, reg_top_ptr), t_u8_ptr);
-	lbValue reg_addr = lb_emit_ptr_offset(p, reg_top, reg_offs);
-	lb_emit_jump(p, done);
-
-	lb_start_block(p, on_stack);
-	lbValue stack = lb_emit_conv(p, lb_emit_load(p, stack_ptr), t_uintptr);
-	if (align > 8) {
-		stack = lb_emit_arith(p, Token_Add, stack, lb_const_int(m, t_uintptr, align-1), t_uintptr);
-		stack = lb_emit_arith(p, Token_And, stack, lb_const_int(m, t_uintptr, cast(u64)-align), t_uintptr);
-	}
-	lbValue stack_addr = lb_emit_conv(p, stack, t_u8_ptr);
-	lbValue next_stack = lb_emit_arith(p, Token_Add, stack, lb_const_int(m, t_uintptr, stack_size), t_uintptr);
-	lb_emit_store(p, stack_ptr, lb_emit_conv(p, next_stack, t_rawptr));
-	lb_emit_jump(p, done);
-
-	lb_start_block(p, done);
-	LLVMValueRef addr = LLVMBuildPhi(p->builder, lb_type(m, t_u8_ptr), "");
-	LLVMValueRef      incoming_values[2] = {reg_addr.value, stack_addr.value};
-	LLVMBasicBlockRef incoming_blocks[2] = {in_reg->block, on_stack->block};
-	LLVMAddIncoming(addr, incoming_values, incoming_blocks, 2);
-
-	lbValue arg_ptr = {};
-	arg_ptr.value = addr;
-	arg_ptr.type  = alloc_type_pointer(type);
-	if (is_indirect) {
-		lbValue indirect_ptr = {};
-		indirect_ptr.value = addr;
-		indirect_ptr.type  = alloc_type_pointer(t_rawptr);
-		arg_ptr = lb_emit_conv(p, lb_emit_load(p, indirect_ptr), arg_ptr.type);
-	}
-	return lb_emit_load(p, arg_ptr);
-}
-
-gb_internal lbValue lb_emit_i386_va_arg(lbProcedure *p, lbValue list, Type *type) {
-	lbModule *m = p->module;
-	i64 slot_size = align_formula(type_size_of(type), 4);
-
-	lbValue ap_ptr = lb_emit_conv(p, list, alloc_type_pointer(t_uintptr));
-	lbValue ap = lb_emit_load(p, ap_ptr);
-	lbValue next_ap = lb_emit_arith(p, Token_Add, ap, lb_const_int(m, t_uintptr, slot_size), t_uintptr);
-	lb_emit_store(p, ap_ptr, next_ap);
-
-	lbValue arg_ptr = lb_emit_conv(p, ap, alloc_type_pointer(type));
-	lbValue value = {};
-	value.type  = type;
-	value.value = LLVMBuildLoad2(p->builder, lb_type(m, type), arg_ptr.value, "");
-	LLVMSetAlignment(value.value, 4);
-	return value;
-}
 
 gb_internal lbValue lb_build_builtin_proc(lbProcedure *p, Ast *expr, TypeAndValue const &tv, BuiltinProcId id) {
 	ast_node(ce, CallExpr, expr);
@@ -4189,8 +4044,7 @@ gb_internal lbValue lb_build_builtin_proc(lbProcedure *p, Ast *expr, TypeAndValu
 		}
 
 	case BuiltinProc_cpu_relax:
-		if (build_context.metrics.arch == TargetArch_i386 ||
-			build_context.metrics.arch == TargetArch_amd64) {
+		if (build_context.metrics.arch == TargetArch_amd64) {
 			LLVMTypeRef func_type = LLVMFunctionType(LLVMVoidTypeInContext(p->module->ctx), nullptr, 0, false);
 			LLVMValueRef the_asm = llvm_get_inline_asm(func_type, str_lit("pause"), {}, true);
 			GB_ASSERT(the_asm != nullptr);
@@ -4239,20 +4093,6 @@ gb_internal lbValue lb_build_builtin_proc(lbProcedure *p, Ast *expr, TypeAndValu
 				LLVMValueRef the_asm = llvm_get_inline_asm(func_type, str_lit("mrs $0, cntvct_el0"), str_lit("=r"), has_side_effects);
 				GB_ASSERT(the_asm != nullptr);
 				res.value = LLVMBuildCall2(p->builder, func_type, the_asm, nullptr, 0, "");
-			} else if (build_context.metrics.os == TargetOs_wasi || build_context.metrics.os == TargetOs_js || build_context.metrics.os == TargetOs_orca) {
-				res.value = lb_emit_runtime_call(p, "_read_cycle_counter", {}).value;
-			#if LLVM_VERSION_MAJOR > 19 || (LLVM_VERSION_MAJOR == 19 && LLVM_VERSION_MINOR >= 1)
-			} else if (build_context.metrics.arch == TargetArch_riscv64 && build_context.metrics.os == TargetOs_linux) {
-				// Linux in it's infinite wisdom decided that `rdcycle` should not be
-				// available to userland past Linux 6.6.  Some inline assembly with
-				// `rdtime` would also work, but LLVM issue #117701 suggests just
-				// using this intrinsic.
-				//
-				// Support for this was introduced in commit `b8ed69e`, and is present
-				// in LLVM tags 19.1.0-rc1.
-				char const *name = "llvm.readsteadycounter";
-				res.value = lb_call_intrinsic(p, name, nullptr, 0, nullptr, 0);
-			#endif
 			} else {
 				char const *name = "llvm.readcyclecounter";
 				res.value = lb_call_intrinsic(p, name, nullptr, 0, nullptr, 0);
@@ -4912,33 +4752,6 @@ gb_internal lbValue lb_build_builtin_proc(lbProcedure *p, Ast *expr, TypeAndValu
 			LLVMValueRef inline_asm = nullptr;
 
 			switch (build_context.metrics.arch) {
-			case TargetArch_riscv64:
-				{
-					GB_ASSERT(arg_count <= 7);
-
-					char asm_string[] = "ecall";
-					gbString constraints = gb_string_make(heap_allocator(), "={a0}");
-					for (unsigned i = 0; i < arg_count; i++) {
-						constraints = gb_string_appendc(constraints, ",{");
-						static char const *regs[] = {
-							"a7",
-							"a0",
-							"a1",
-							"a2",
-							"a3",
-							"a4",
-							"a5",
-							"a6"
-						};
-						constraints = gb_string_appendc(constraints, regs[i]);
-						constraints = gb_string_appendc(constraints, "}");
-					}
-
-					constraints = gb_string_appendc(constraints, ",~{memory}");
-
-					inline_asm = llvm_get_inline_asm(func_type, make_string_c(asm_string), make_string_c(constraints));
-				}
-				break;
 			case TargetArch_amd64:
 				{
 					GB_ASSERT(arg_count <= 7);
@@ -4973,33 +4786,6 @@ gb_internal lbValue lb_build_builtin_proc(lbProcedure *p, Ast *expr, TypeAndValu
 					// TODO:
 					//  * Figure out what Darwin does.
 					constraints = gb_string_appendc(constraints, ",~{rcx},~{r11},~{memory}");
-					inline_asm = llvm_get_inline_asm(func_type, make_string_c(asm_string), make_string_c(constraints));
-				}
-				break;
-			case TargetArch_i386:
-				{
-					GB_ASSERT(arg_count <= 7);
-
-					char asm_string[] = "int $$0x80";
-					gbString constraints = gb_string_make(heap_allocator(), "={eax}");
-
-					for (unsigned i = 0; i < gb_min(arg_count, 6); i++) {
-						constraints = gb_string_appendc(constraints, ",{");
-						static char const *regs[] = {
-							"eax",
-							"ebx",
-							"ecx",
-							"edx",
-							"esi",
-							"edi",
-							"ebp",
-						};
-						constraints = gb_string_appendc(constraints, regs[i]);
-						constraints = gb_string_appendc(constraints, "}");
-					}
-
-					constraints = gb_string_appendc(constraints, ",~{memory}");
-
 					inline_asm = llvm_get_inline_asm(func_type, make_string_c(asm_string), make_string_c(constraints));
 				}
 				break;
@@ -5052,33 +4838,6 @@ gb_internal lbValue lb_build_builtin_proc(lbProcedure *p, Ast *expr, TypeAndValu
 					}
 				}
 				break;
-			case TargetArch_arm32:
-				{
-					GB_ASSERT(arg_count <= 7);
-
-					char asm_string[] = "svc #0";
-					gbString constraints = gb_string_make(heap_allocator(), "={r0}");
-					for (unsigned i = 0; i < arg_count; i++) {
-						constraints = gb_string_appendc(constraints, ",{");
-						static char const *regs[] = {
-							"r7",
-							"r0",
-							"r1",
-							"r2",
-							"r3",
-							"r4",
-							"r5",
-							"r6",
-						};
-						constraints = gb_string_appendc(constraints, regs[i]);
-						constraints = gb_string_appendc(constraints, "}");
-					}
-
-					constraints = gb_string_appendc(constraints, ",~{memory}");
-
-					inline_asm = llvm_get_inline_asm(func_type, make_string_c(asm_string), make_string_c(constraints));
-				}
-				break;
 			default:
 				GB_PANIC("Unsupported platform");
 			}
@@ -5088,163 +4847,6 @@ gb_internal lbValue lb_build_builtin_proc(lbProcedure *p, Ast *expr, TypeAndValu
 			res.type = t_uintptr;
 			return res;
 		}
-	case BuiltinProc_syscall_bsd:
-		{
-			// This is a BSD-style syscall where errors are indicated by a high
-			// Carry Flag and a positive return value, allowing the kernel to
-			// return any value that fits into a machine word.
-			//
-			// This is unlike Linux, where errors are indicated by a negative
-			// return value, limiting what can be expressed in one result.
-			unsigned arg_count = cast(unsigned)ce->args.count;
-			LLVMValueRef *args = gb_alloc_array(permanent_allocator(), LLVMValueRef, arg_count);
-			for_array(i, ce->args) {
-				lbValue arg = lb_build_expr(p, ce->args[i]);
-				arg = lb_emit_conv(p, arg, t_uintptr);
-				args[i] = arg.value;
-			}
-
-			LLVMTypeRef llvm_uintptr = lb_type(p->module, t_uintptr);
-			LLVMTypeRef *llvm_arg_types = gb_alloc_array(permanent_allocator(), LLVMTypeRef, arg_count);
-			for (unsigned i = 0; i < arg_count; i++) {
-				llvm_arg_types[i] = llvm_uintptr;
-			}
-
-			LLVMTypeRef *results = gb_alloc_array(permanent_allocator(), LLVMTypeRef, 2);
-			results[0] = lb_type(p->module, t_uintptr);
-			results[1] = lb_type(p->module, t_bool);
-			LLVMTypeRef llvm_results = LLVMStructTypeInContext(p->module->ctx, results, 2, false);
-
-			LLVMTypeRef func_type = LLVMFunctionType(llvm_results, llvm_arg_types, arg_count, false);
-
-			LLVMValueRef inline_asm = nullptr;
-
-			switch (build_context.metrics.arch) {
-			case TargetArch_amd64:
-				{
-					GB_ASSERT(arg_count <= 7);
-
-					char asm_string[] = "syscall; setnb %cl";
-
-					// Using CL as an output; RCX doesn't need to get clobbered later.
-					gbString constraints = gb_string_make(heap_allocator(), "={rax},={cl}");
-					for (unsigned i = 0; i < arg_count; i++) {
-						constraints = gb_string_appendc(constraints, ",{");
-						static char const *regs[] = {
-							"rax",
-							"rdi",
-							"rsi",
-							"rdx",
-							"r10",
-							"r8",
-							"r9",
-						};
-						constraints = gb_string_appendc(constraints, regs[i]);
-						constraints = gb_string_appendc(constraints, "}");
-					}
-
-					// NOTE(Feoramund): If you're experiencing instability
-					// regarding syscalls during optimized builds, it is
-					// possible that the ABI has changed for your platform,
-					// or I've missed a register clobber.
-					//
-					// Documentation on this topic is sparse, but I was able to
-					// determine what registers were being clobbered by adding
-					// dummy values to them, setting a breakpoint after the
-					// syscall, and checking the state of the registers afterwards.
-					//
-					// Be advised that manually stepping through a debugger may
-					// cause the kernel to not return via sysret, which will
-					// preserve register state that normally would've been
-					// otherwise clobbered.
-					//
-					// It is also possible that some syscalls clobber different registers.
-
-					if (build_context.metrics.os == TargetOs_freebsd) {
-						// As a fix for CVE-2019-5595, FreeBSD started
-						// clobbering R8, R9, and R10, instead of restoring
-						// them.
-						//
-						// More info here:
-						//
-						// https://www.freebsd.org/security/advisories/FreeBSD-SA-19:01.syscall.asc
-						// https://github.com/freebsd/freebsd-src/blob/098dbd7ff7f3da9dda03802cdb2d8755f816eada/sys/amd64/amd64/exception.S#L605
-						// https://stackoverflow.com/q/66878250
-						constraints = gb_string_appendc(constraints, ",~{r8},~{r9},~{r10}");
-					}
-
-					// Both FreeBSD and NetBSD might clobber RDX.
-					//
-					// For NetBSD, it was clobbered during a call to sysctl.
-					//
-					// For FreeBSD, it's listed as "return value 2" in their
-					// AMD64 assembly, so there's no guarantee that it will persist.
-					constraints = gb_string_appendc(constraints, ",~{rdx},~{r11},~{cc},~{memory}");
-
-					inline_asm = llvm_get_inline_asm(func_type, make_string_c(asm_string), make_string_c(constraints));
-				}
-				break;
-			case TargetArch_arm64:
-				{
-					GB_ASSERT(arg_count <= 7);
-
-					char const *asm_string;
-					char const **regs;
-					gbString constraints;
-
-					if (build_context.metrics.os == TargetOs_netbsd) {
-						asm_string = "svc #0; cset x17, cc";
-						constraints = gb_string_make(heap_allocator(), "={x0},={x17}");
-						static char const *_regs[] = {
-							"x17",
-							"x0",
-							"x1",
-							"x2",
-							"x3",
-							"x4",
-							"x5",
-						};
-						regs = _regs;
-					} else {
-						// FreeBSD (tested), OpenBSD (untested).
-						asm_string = "svc #0; cset x8, cc";
-						constraints = gb_string_make(heap_allocator(), "={x0},={x8}");
-						static char const *_regs[] = {
-							"x8",
-							"x0",
-							"x1",
-							"x2",
-							"x3",
-							"x4",
-							"x5",
-						};
-						regs = _regs;
-
-						// FreeBSD clobbered x1 on a call to sysctl.
-						constraints = gb_string_appendc(constraints, ",~{x1}");
-					}
-
-					for (unsigned i = 0; i < arg_count; i++) {
-						constraints = gb_string_appendc(constraints, ",{");
-						constraints = gb_string_appendc(constraints, regs[i]);
-						constraints = gb_string_appendc(constraints, "}");
-					}
-
-					constraints = gb_string_appendc(constraints, ",~{cc},~{memory}");
-					inline_asm = llvm_get_inline_asm(func_type, make_string_c(asm_string), make_string_c(constraints));
-				}
-				break;
-			default:
-				GB_PANIC("Unsupported platform");
-			}
-
- 			lbValue res = {};
- 			res.value = LLVMBuildCall2(p->builder, func_type, inline_asm, args, arg_count, "");
-			res.type = make_optional_ok_type(t_uintptr, true);
-
-			return res;
-		}
-
 	case BuiltinProc_objc_send:
 		return lb_handle_objc_send(p, expr);
 
@@ -5300,17 +4902,7 @@ gb_internal lbValue lb_build_builtin_proc(lbProcedure *p, Ast *expr, TypeAndValu
 
 			lbValue value = {};
 			value.type = promoted;
-			bool is_win64 = build_context.metrics.os == TargetOs_windows && build_context.metrics.arch == TargetArch_amd64;
-			if (lb_is_aapcs64_va_list()) {
-				value = lb_emit_aapcs64_va_arg(p, ptr, promoted);
-			} else if (build_context.metrics.arch == TargetArch_i386) {
-				value = lb_emit_i386_va_arg(p, ptr, promoted);
-			} else if (is_win64 && LLVMGetTypeKind(llvm_type) == LLVMIntegerTypeKind && LLVMGetIntTypeWidth(llvm_type) < 64) {
-				LLVMValueRef slot = LLVMBuildVAArg(p->builder, ptr.value, lb_type(p->module, t_u64), "");
-				value.value = LLVMBuildTrunc(p->builder, slot, llvm_type, "");
-			} else {
-				value.value = LLVMBuildVAArg(p->builder, ptr.value, llvm_type, "");
-			}
+			value.value = LLVMBuildVAArg(p->builder, ptr.value, llvm_type, "");
 			value = lb_emit_conv(p, value, arg_type);
 			return lb_emit_transmute(p, value, type);
 		} break;
@@ -5387,73 +4979,6 @@ gb_internal lbValue lb_build_builtin_proc(lbProcedure *p, Ast *expr, TypeAndValu
 			return res;
 
 		}
-
-	case BuiltinProc_wasm_memory_grow:
-		{
-			char const *name = "llvm.wasm.memory.grow";
-			LLVMTypeRef types[1] = {
-				lb_type(p->module, t_i32),
-			};
-
-			LLVMValueRef args[2] = {};
-			args[0] = lb_emit_conv(p, lb_build_expr(p, ce->args[0]), t_uintptr).value;
-			args[1] = lb_emit_conv(p, lb_build_expr(p, ce->args[1]), t_uintptr).value;
-
-			lbValue res = {};
-			res.type = t_i32;
-			res.value = lb_call_intrinsic(p, name, args, gb_count_of(args), types, gb_count_of(types));
-			return lb_emit_conv(p, res, tv.type);
-		}
-	case BuiltinProc_wasm_memory_size:
-		{
-			char const *name = "llvm.wasm.memory.size";
-			LLVMTypeRef types[1] = {
-				lb_type(p->module, t_i32),
-			};
-
-			LLVMValueRef args[1] = {};
-			args[0] = lb_emit_conv(p, lb_build_expr(p, ce->args[0]), t_uintptr).value;
-
-			lbValue res = {};
-			res.type = t_i32;
-			res.value = lb_call_intrinsic(p, name, args, gb_count_of(args), types, gb_count_of(types));
-			return lb_emit_conv(p, res, tv.type);
-		}
-
-	case BuiltinProc_wasm_memory_atomic_wait32:
-		{
-			char const *name = "llvm.wasm.memory.atomic.wait32";
-
-			Type *t_u32_ptr = alloc_type_pointer(t_u32);
-
-			LLVMValueRef args[3] = {};
-			args[0] = lb_emit_conv(p, lb_build_expr(p, ce->args[0]), t_u32_ptr).value;
-			args[1] = lb_emit_conv(p, lb_build_expr(p, ce->args[1]), t_u32).value;
-			args[2] = lb_emit_conv(p, lb_build_expr(p, ce->args[2]), t_i64).value;
-
-			lbValue res = {};
-			res.type = tv.type;
-			res.value = lb_call_intrinsic(p, name, args, gb_count_of(args), nullptr, 0);
-			return res;
-		}
-
-	case BuiltinProc_wasm_memory_atomic_notify32:
-		{
-			char const *name = "llvm.wasm.memory.atomic.notify";
-
-			Type *t_u32_ptr = alloc_type_pointer(t_u32);
-
-			LLVMValueRef args[2] = {
-				lb_emit_conv(p, lb_build_expr(p, ce->args[0]), t_u32_ptr).value,
-				lb_emit_conv(p, lb_build_expr(p, ce->args[1]), t_u32).value
-			};
-
-			lbValue res = {};
-			res.type = tv.type;
-			res.value = lb_call_intrinsic(p, name, args, gb_count_of(args), nullptr, 0);
-			return res;
-		}
-
 
 	case BuiltinProc_x86_cpuid:
 		{

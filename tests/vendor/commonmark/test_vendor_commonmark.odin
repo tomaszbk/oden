@@ -1,4 +1,3 @@
-#+build windows
 package test_vendor_commonmark
 
 import "core:c/libc"

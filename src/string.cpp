@@ -557,31 +557,6 @@ gb_internal String concatenate4_strings(gbAllocator a, String const &x, String c
 	return make_string(data, len);
 }
 
-#if defined(GB_SYSTEM_WINDOWS)
-gb_internal String escape_char(gbAllocator a, String s, char cte) {
-	isize buf_len = s.len;
-	isize cte_count = 0;
-	for (isize j = 0; j < s.len; j++) {
-		if (s.text[j] == cte) {
-			cte_count++;
-		}
-	}
-
-	u8 *buf = gb_alloc_array(a, u8, buf_len+cte_count);
-	isize i = 0;
-	for (isize j = 0; j < s.len; j++) {
-		u8 c = s.text[j];
-
-		if (c == cte) {
-			buf[i++] = '\\';
-			buf[i++] = c;
-		} else {
-			buf[i++] = c;
-		}
-	}
-	return make_string(buf, i);
-}
-#endif
 
 gb_internal String string_join_and_quote(gbAllocator a, Array<String> strings) {
 	if (!strings.count) {
@@ -598,11 +573,7 @@ gb_internal String string_join_and_quote(gbAllocator a, Array<String> strings) {
 		if (i > 0) {
 			s = gb_string_append_fmt(s, " ");
 		}
-#if defined(GB_SYSTEM_WINDOWS)
-		s = gb_string_append_fmt(s, "\"%.*s\" ", LIT(escape_char(a, strings[i], '\\')));
-#else
 		s = gb_string_append_fmt(s, "\"%.*s\" ", LIT(strings[i]));
-#endif
 	}
 
 	return make_string(cast(u8 *) s, gb_string_length(s));
@@ -637,14 +608,7 @@ gb_internal String normalize_path(gbAllocator a, String const &path, String cons
 }
 
 
-#if defined(GB_SYSTEM_WINDOWS)
-	gb_internal int convert_multibyte_to_widechar(char const *multibyte_input, int input_length, wchar_t *output, int output_size) {
-		return MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, multibyte_input, input_length, output, output_size);
-	}
-	gb_internal int convert_widechar_to_multibyte(wchar_t const *widechar_input, int input_length, char *output, int output_size) {
-		return WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, widechar_input, input_length, output, output_size, nullptr, nullptr);
-	}
-#elif defined(GB_SYSTEM_UNIX) || defined(GB_SYSTEM_OSX)
+#if   defined(GB_SYSTEM_UNIX) || defined(GB_SYSTEM_OSX)
 	#include <wchar.h>
 
 	gb_internal void utf16_encode_surrogate_pair(Rune r, u16 *r1, u16 *r2) {
@@ -780,14 +744,6 @@ gb_internal String16 string_to_string16(gbAllocator a, String s) {
 	return make_string16(text, len);
 }
 
-#if defined(GB_SYSTEM_WINDOWS)
-gb_internal String16 string_to_win32_path(gbAllocator a, String s) {
-	String16 s16 = string_to_string16(a, s);
-	isize len = s16.len;
-	wchar_t *w = gb__win32_long_path(a, cast(wchar_t *)s16.text, &len);
-	return make_string16(cast(u16 *)w, len);
-}
-#endif
 
 
 gb_internal String string16_to_string(gbAllocator a, String16 s) {
@@ -820,19 +776,6 @@ gb_internal String string16_to_string(gbAllocator a, String16 s) {
 
 
 gb_internal String temporary_directory(gbAllocator allocator) {
-#if defined(GB_SYSTEM_WINDOWS)
-	DWORD n = GetTempPathW(0, nullptr);
-	if (n == 0) {
-		return String{0};
-	}
-	DWORD len = gb_max(MAX_PATH, n);
-	u16 *b = gb_alloc_array(heap_allocator(), u16, len+1);
-	defer (gb_free(heap_allocator(), b));
-	n = GetTempPathW(len, cast(wchar_t *)b);
-	b[n] = 0;
-	String16 s = make_string16(b, n);
-	return string16_to_string(allocator, s);
-#else
 	char const *tmp_env = gb_get_env("TMPDIR", allocator);
 	if (tmp_env) {
 		return make_string_c(tmp_env);
@@ -846,7 +789,6 @@ gb_internal String temporary_directory(gbAllocator allocator) {
 #endif
 
 	return copy_string(allocator, str_lit("/tmp"));
-#endif
 }
 
 

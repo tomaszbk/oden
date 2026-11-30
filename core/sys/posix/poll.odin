@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "base:intrinsics"
@@ -25,7 +24,7 @@ foreign lib {
 	poll :: proc(fds: [^]pollfd, nfds: nfds_t, timeout: c.int) -> c.int ---
 }
 
-when ODIN_OS == .Linux && ODIN_PLATFORM_SUBTARGET != .Android {
+when ODIN_OS == .Linux {
 	nfds_t :: c.ulong
 } else {
 	nfds_t :: c.uint
@@ -57,7 +56,7 @@ Poll_Event_Bits :: enum c.short {
 }
 Poll_Event :: bit_set[Poll_Event_Bits; c.short]
 
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD {
+when ODIN_OS == .Darwin {
 
 	pollfd :: struct {
 		fd:      FD,         /* [PSX] the following descriptor being polled */
@@ -78,7 +77,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 	POLLNVAL   :: 0x0020
 
 
-} else when ODIN_OS == .Linux {
+} else {
 
 	pollfd :: struct {
 		fd:      FD,         /* [PSX] the following descriptor being polled */

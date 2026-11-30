@@ -15,10 +15,8 @@ foreign lib {
 	@(objc_type=Controller, objc_selector="controllers", objc_name="controllers", objc_is_class_method=true)
 	Controller_controllers :: proc() -> ^NS.Array ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Controller, objc_selector="supportsHIDDevice:", objc_name="supportsHIDDevice", objc_is_class_method=true)
-		Controller_supportsHIDDevice :: proc(device: IOHIDDeviceRef) -> bool ---
-	}
+	@(objc_type=Controller, objc_selector="supportsHIDDevice:", objc_name="supportsHIDDevice", objc_is_class_method=true)
+	Controller_supportsHIDDevice :: proc(device: IOHIDDeviceRef) -> bool ---
 
 	@(objc_type=Controller, objc_selector="current", objc_name="current", objc_is_class_method=true)
 	Controller_current :: proc() -> ^Controller ---

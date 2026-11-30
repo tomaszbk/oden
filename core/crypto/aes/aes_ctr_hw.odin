@@ -1,4 +1,3 @@
-#+build amd64,arm64,arm32
 package aes
 
 import "base:intrinsics"

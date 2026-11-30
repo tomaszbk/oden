@@ -1,4 +1,3 @@
-#+build !windows
 package vendor_curl
 
 import "core:sys/posix"

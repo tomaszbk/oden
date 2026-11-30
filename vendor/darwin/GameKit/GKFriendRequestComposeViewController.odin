@@ -5,15 +5,10 @@ package darwin_GameKit
 import NS "core:sys/darwin/Foundation"
 import "base:intrinsics"
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	@(objc_class="GKFriendRequestComposeViewController", objc_superclass=UI_ViewController)
-	FriendRequestComposeViewController :: struct {
-		using _: UI_ViewController,
-		using _: ViewController,
-	}
-} else when ODIN_PLATFORM_SUBTARGET_IOS {
-	@(objc_class="GKFriendRequestComposeViewController", objc_superclass=UI_NavigationController)
-	FriendRequestComposeViewController :: struct { using _: UI_NavigationController}
+@(objc_class="GKFriendRequestComposeViewController", objc_superclass=UI_ViewController)
+FriendRequestComposeViewController :: struct {
+	using _: UI_ViewController,
+	using _: ViewController,
 }
 
 foreign lib {

@@ -35,19 +35,19 @@ From this directory (adjust `--odin` to your built compiler):
 
 ```sh
 # struct pairs (default), heavy run:
-python poly_stress.py all --odin ../../odin.exe --work ./_work \
+python poly_stress.py all --odin ../../oden --work ./_work \
     --kind struct --pairs 300 --procs 200 --threads 32 --iters 25
 
 # union pairs:
-python poly_stress.py all --odin ../../odin.exe --work ./_work --kind union --pairs 50
+python poly_stress.py all --odin ../../oden --work ./_work --kind union --pairs 50
 
 # specialization constraints ($V/Vec($T,$N)) — stresses the in-place memmove in
 # check_type_specialization_to_internal:
-python poly_stress.py all --odin ../../odin.exe --work ./_work --kind spec --pairs 120
+python poly_stress.py all --odin ../../oden --work ./_work --kind spec --pairs 120
 
 # generate a corpus once, then run against it repeatedly:
 python poly_stress.py gen --out ./_work/corpus --kind struct --pairs 300
-python poly_stress.py run --odin ../../odin.exe --corpus ./_work/corpus --work ./_work
+python poly_stress.py run --odin ../../oden --corpus ./_work/corpus --work ./_work
 ```
 
 `--work` is a scratch directory for the generated corpus and the emitted `.ll` output; it can be

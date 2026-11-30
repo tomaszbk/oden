@@ -1,19 +1,14 @@
-# Apple platform bindings
+# macOS bindings
 
-Bindings to Apple's Objective-C and C frameworks for macOS and iOS, generated from the SDK headers
-(see [`_gen/README.md`](_gen/README.md) for how they are produced and regenerated).
-
-Each framework is a single package for both platforms: declarations which only exist on one
-platform are behind `#+build darwin:default` (macOS) or `#+build darwin:ios` (iOS and the
-simulator), so a framework which does not exist on a platform, such as AppKit on iOS, is an empty
-package there.
+Bindings to Apple’s Objective-C and C frameworks for macOS. See
+[`_gen/README.md`](_gen/README.md) for SDK import instructions.
 
 ## Packages
 
 | Collection        | Packages |
 |-------------------|----------|
 | `core:sys/darwin` | `ObjectiveC`, `CoreFoundation`, `CoreGraphics`, `CoreText`, `DiskArbitration`, `FSEvents`, `Foundation`, `IOKit`, `Security` |
-| `vendor:darwin`   | `AppKit`, `AudioToolbox`, `AVFoundation`, `CloudKit`, `CoreHaptics`, `CoreLocation`, `CoreMedia`, `CoreVideo`, `EventKit`, `GameController`, `GameKit`, `LocalAuthentication`, `MapKit`, `Metal`, `MetalFX`, `MetalKit`, `ModelIO`, `QuartzCore`, `UIKit` |
+| `vendor:darwin`   | `AppKit`, `AudioToolbox`, `AVFoundation`, `CloudKit`, `CoreHaptics`, `CoreLocation`, `CoreMedia`, `CoreVideo`, `EventKit`, `GameController`, `GameKit`, `LocalAuthentication`, `MapKit`, `Metal`, `MetalFX`, `MetalKit`, `ModelIO`, `QuartzCore` |
 
 The conventional import names follow the Apple prefixes:
 
@@ -22,14 +17,13 @@ import ObjC "core:sys/darwin/ObjectiveC"
 import NS   "core:sys/darwin/Foundation"
 import CF   "core:sys/darwin/CoreFoundation"
 import CG   "core:sys/darwin/CoreGraphics"
-import UI   "vendor:darwin/UIKit"
 import CA   "vendor:darwin/QuartzCore"
 import MTL  "vendor:darwin/Metal"
 import MTK  "vendor:darwin/MetalKit"
 ```
 
 Foundation and AppKit share the `NS` prefix, and AppKit re-exports all of Foundation, as
-`#import <AppKit/AppKit.h>` does in Objective-C. Code using AppKit (macOS only) therefore imports it
+`#import <AppKit/AppKit.h>` does in Objective-C. Code using AppKit therefore imports it
 as `NS` instead of Foundation, and gets both `NS.Window` and `NS.String`:
 
 ```odin
@@ -62,7 +56,7 @@ desc->release()
 - **Options** (`NS_OPTIONS`) are `bit_set`s, e.g. `desc->setUsage({.ShaderRead, .RenderTarget})`.
   Members which are 0 or a combination of flags are constants named `<type>_<member>`, e.g.
   `MTL.TextureUsage_Unknown` (`{}`) or `MTL.Stages_All`. So are the values of multi-bit fields within
-  options, e.g. `UI.ViewAnimationOptions{.Repeat} | UI.ViewAnimationOptions_CurveEaseIn`; such a field
+  options, e.g. `NS.DataWritingOptions{.Atomic} | NS.DataWritingOptions_FileProtectionComplete`; such a field
   is read back through its mask, as in `opts & NS.DataWritingOptions_FileProtectionMask`, and replaced
   with `opts &~ Mask | Value`.
 - **Strings.** `NS.AT("literal")` makes a constant `NSString`, `NS.String.alloc()->initWithOdinString(str)`

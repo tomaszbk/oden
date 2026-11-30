@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -67,13 +66,8 @@ Glob_Result :: enum c.int {
 	NOSPACE = GLOB_NOSPACE,
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LGLOB     :: "__glob30"
-	@(private) LGLOBFREE :: "__globfree30"
-} else {
-	@(private) LGLOB     :: "glob" + INODE_SUFFIX
-	@(private) LGLOBFREE :: "globfree"
-}
+@(private) LGLOB     :: "glob" + INODE_SUFFIX
+@(private) LGLOBFREE :: "globfree"
 
 when ODIN_OS == .Darwin {
 
@@ -109,74 +103,7 @@ when ODIN_OS == .Darwin {
 	GLOB_NOMATCH :: -3
 	GLOB_NOSPACE :: -1
 
-} else when ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_PLATFORM_SUBTARGET == .Android {
-
-	// Bionic (Android) uses FreeBSD's glob.
-	glob_t :: struct {
-		gl_pathc:  c.size_t,                      /* [PSX] count of paths matched by pattern */
-		gl_matchc: c.size_t,                      /* count of paths matching pattern */
-		gl_offs:   c.size_t,                      /* [PSX] slots to reserve at the beginning of gl_pathv */
-		gl_flags:  Glob_Flags,                    /* copy of flags parameter to glob */
-		gl_pathv:  [^]cstring `fmt:"v,gl_pathc"`, /* [PSX] pointer to list of matched pathnames */
-
-		// Non-standard alternate file system access functions:
-
-		gl_errfunc:  proc "c" (cstring, c.int) -> c.int,
-
-		gl_closedir: proc "c" (dirp: DIR),
-		gl_readdir:  proc "c" (dirp: DIR) -> ^dirent,
-		gl_opendir:  proc "c" (path: cstring) -> DIR,
-		gl_lstat:    proc "c" (path: cstring, buf: ^stat_t) -> result,
-		gl_stat:     proc "c" (path: cstring, buf: ^stat_t) -> result,
-	}
-
-	GLOB_APPEND   :: 0x0001
-	GLOB_DOOFFS   :: 0x0002
-	GLOB_ERR      :: 0x0004
-	GLOB_MARK     :: 0x0008
-	GLOB_NOCHECK  :: 0x0010
-	GLOB_NOESCAPE :: 0x0100 when ODIN_OS == .NetBSD else 0x2000
-	GLOB_NOSORT   :: 0x0020
-
-	GLOB_ABORTED :: -2
-	GLOB_NOMATCH :: -3
-	GLOB_NOSPACE :: -1
-
-} else when ODIN_OS == .OpenBSD {
-
-	glob_t :: struct {
-		gl_pathc:  c.size_t,                      /* [PSX] count of paths matched by pattern */
-		gl_matchc: c.size_t,                      /* count of paths matching pattern */
-		gl_offs:   c.size_t,                      /* [PSX] slots to reserve at the beginning of gl_pathv */
-		gl_flags:  Glob_Flags,                    /* copy of flags parameter to glob */
-		gl_pathv:  [^]cstring `fmt:"v,gl_pathc"`, /* [PSX] pointer to list of matched pathnames */
-
-		gl_statv:  [^]stat_t,
-
-		// Non-standard alternate file system access functions:
-
-		gl_errfunc:  proc "c" (cstring, c.int) -> c.int,
-
-		gl_closedir: proc "c" (dirp: DIR),
-		gl_readdir:  proc "c" (dirp: DIR) -> ^dirent,
-		gl_opendir:  proc "c" (path: cstring) -> DIR,
-		gl_lstat:    proc "c" (path: cstring, buf: ^stat_t) -> result,
-		gl_stat:     proc "c" (path: cstring, buf: ^stat_t) -> result,
-	}
-
-	GLOB_APPEND   :: 0x0001
-	GLOB_DOOFFS   :: 0x0002
-	GLOB_ERR      :: 0x0004
-	GLOB_MARK     :: 0x0008
-	GLOB_NOCHECK  :: 0x0010
-	GLOB_NOESCAPE :: 0x1000
-	GLOB_NOSORT   :: 0x0020
-
-	GLOB_ABORTED :: -2
-	GLOB_NOMATCH :: -3
-	GLOB_NOSPACE :: -1
-
-} else when ODIN_OS == .Linux {
+} else {
 
 	glob_t :: struct {
 		gl_pathc:  c.size_t,                      /* [PSX] count of paths matched by pattern */

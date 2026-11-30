@@ -5,10 +5,6 @@
 #define HAS_VALGRIND
 #endif
 #endif
-#if defined(GB_SYSTEM_WINDOWS)
-	#pragma warning(push)
-	#pragma warning(disable: 4505)
-#endif
 
 #if defined(HAS_VALGRIND)
 #define ANNOTATE_LOCK_PRE(m, t) VALGRIND_HG_MUTEX_LOCK_PRE(m, t)
@@ -60,11 +56,7 @@ typedef struct TaskQueue {
 } TaskQueue;
 
 struct Thread {
-#if defined(GB_SYSTEM_WINDOWS)
-	void *win32_handle;
-#else
 	pthread_t posix_handle;
-#endif
 
 	isize idx;
 	isize stack_size;
@@ -265,58 +257,6 @@ gb_internal void semaphore_wait(Semaphore *s) {
 	}
 }
 
-#if defined(GB_SYSTEM_WINDOWS)
-	struct BlockingMutex {
-		SRWLOCK srwlock;
-	};
-	gb_internal void mutex_lock(BlockingMutex *m) {
-		AcquireSRWLockExclusive(&m->srwlock);
-	}
-	gb_internal bool mutex_try_lock(BlockingMutex *m) {
-		return !!TryAcquireSRWLockExclusive(&m->srwlock);
-	}
-	gb_internal void mutex_unlock(BlockingMutex *m) {
-		ReleaseSRWLockExclusive(&m->srwlock);
-	}
-
-	struct Condition {
-		CONDITION_VARIABLE cond;
-	};
-
-	gb_internal void condition_broadcast(Condition *c) {
-		WakeAllConditionVariable(&c->cond);
-	}
-	gb_internal void condition_signal(Condition *c) {
-		WakeConditionVariable(&c->cond);
-	}
-	gb_internal void condition_wait(Condition *c, BlockingMutex *m) {
-		SleepConditionVariableSRW(&c->cond, &m->srwlock, INFINITE, 0);
-	}
-
-	struct RwMutex {
-		SRWLOCK srwlock;
-	};
-
-	gb_internal void rw_mutex_lock(RwMutex *m) {
-		AcquireSRWLockExclusive(&m->srwlock);
-	}
-	gb_internal bool rw_mutex_try_lock(RwMutex *m) {
-		return !!TryAcquireSRWLockExclusive(&m->srwlock);
-	}
-	gb_internal void rw_mutex_unlock(RwMutex *m) {
-		ReleaseSRWLockExclusive(&m->srwlock);
-	}
-
-	gb_internal void rw_mutex_shared_lock(RwMutex *m) {
-		AcquireSRWLockShared(&m->srwlock);
-	}
-	gb_internal bool rw_mutex_try_shared_lock(RwMutex *m) {
-		return !!TryAcquireSRWLockShared(&m->srwlock);
-	}
-	gb_internal void rw_mutex_shared_unlock(RwMutex *m) {
-		ReleaseSRWLockShared(&m->srwlock);
-	}
-#else
 	enum Internal_Mutex_State : i32 {
 		Internal_Mutex_State_Unlocked = 0,
 		Internal_Mutex_State_Locked   = 1,
@@ -459,7 +399,6 @@ gb_internal void semaphore_wait(Semaphore *s) {
 	gb_internal void rw_mutex_shared_unlock(RwMutex *m) {
 		mutex_unlock(&m->mutex);
 	}
-#endif
 
 static const int RWLOCK_WRITER   = 1<<0;
 static const int RWLOCK_UPGRADED = 1<<1;
@@ -537,27 +476,12 @@ gb_internal void unpark_all(Parker *p) {
 
 gb_internal u32 thread_current_id(void) {
 	u32 thread_id;
-#if defined(GB_SYSTEM_WINDOWS)
-	#if defined(GB_ARCH_32_BIT) && defined(GB_CPU_X86)
-		thread_id = (cast(u32 *)__readfsdword(24))[9];
-	#elif defined(GB_ARCH_64_BIT) && defined(GB_CPU_X86)
-		thread_id = (cast(u32 *)__readgsqword(48))[18];
-	#else
-		thread_id = GetCurrentThreadId();
-	#endif
-
-#elif defined(GB_SYSTEM_OSX) && defined(GB_ARCH_64_BIT)
+#if   defined(GB_SYSTEM_OSX) && defined(GB_ARCH_64_BIT)
 	thread_id = pthread_mach_thread_np(pthread_self());
-#elif defined(GB_ARCH_32_BIT) && defined(GB_CPU_X86)
-	__asm__("mov %%gs:0x08,%0" : "=r"(thread_id));
 #elif defined(GB_ARCH_64_BIT) && defined(GB_CPU_X86)
 	__asm__("mov %%fs:0x10,%0" : "=r"(thread_id));
 #elif defined(GB_SYSTEM_LINUX)
 	thread_id = gettid();
-#elif defined(GB_SYSTEM_FREEBSD)
-	thread_id = pthread_getthreadid_np();
-#elif defined(GB_SYSTEM_NETBSD)
-	thread_id = (u32)_lwp_self();
 #else
 	#error Unsupported architecture for thread_current_id()
 #endif
@@ -567,9 +491,7 @@ gb_internal u32 thread_current_id(void) {
 
 
 gb_internal gb_inline void yield_thread(void) {
-#if defined(GB_SYSTEM_WINDOWS)
-	_mm_pause();
-#elif defined(GB_SYSTEM_OSX)
+#if   defined(GB_SYSTEM_OSX)
 	#if defined(GB_CPU_X86)
 	__asm__ volatile ("" : : : "memory");
 	#elif defined(GB_CPU_ARM)
@@ -579,29 +501,15 @@ gb_internal gb_inline void yield_thread(void) {
 	_mm_pause();
 #elif defined(GB_CPU_ARM)
 	__asm__ volatile ("yield" : : : "memory");
-#elif defined(GB_CPU_RISCV)
-	// I guess?
-	__asm__ volatile ("nop" : : : "memory");
 #else
 #error Unknown architecture
 #endif
 }
 
 gb_internal gb_inline void yield(void) {
-#if defined(GB_SYSTEM_WINDOWS)
-	YieldProcessor();
-#else
 	sched_yield();
-#endif
 }
 
-#if defined(GB_SYSTEM_WINDOWS)
-gb_internal DWORD __stdcall internal_thread_proc(void *arg) {
-	Thread *t = cast(Thread *)arg;
-	thread_pool_thread_proc(t);
-	return 0;
-}
-#else
 gb_internal void *internal_thread_proc(void *arg) {
 #if (GB_SYSTEM_LINUX)
 	// NOTE: Don't permit any signal delivery to threads on Linux.
@@ -614,7 +522,6 @@ gb_internal void *internal_thread_proc(void *arg) {
 	thread_pool_thread_proc(t);
 	return NULL;
 }
-#endif
 
 gb_internal TaskRingBuffer *task_ring_init(isize size) {
 	TaskRingBuffer *ring = gb_alloc_item(heap_allocator(), TaskRingBuffer);
@@ -632,11 +539,7 @@ gb_internal void thread_init_arenas(Thread *t);
 
 gb_internal void thread_init(ThreadPool *pool, Thread *t, isize idx) {
 	gb_zero_item(t);
-#if defined(GB_SYSTEM_WINDOWS)
-	t->win32_handle = INVALID_HANDLE_VALUE;
-#else
 	t->posix_handle = 0;
-#endif
 
 	// Size must be a power of 2
 	t->queue.ring = task_ring_init(1 << 14);
@@ -650,10 +553,6 @@ gb_internal void thread_init_and_start(ThreadPool *pool, Thread *t, isize idx) {
 	thread_init(pool, t, idx);
 	isize stack_size = 1 * 1024 * 1024; // 1 MiB (LLVM takes a lot of stack space)
 
-#if defined(GB_SYSTEM_WINDOWS)
-	t->win32_handle = CreateThread(NULL, stack_size, internal_thread_proc, t, 0, NULL);
-	GB_ASSERT_MSG(t->win32_handle != NULL, "CreateThread: GetLastError");
-#else
 	{
 		pthread_attr_t attr;
 		pthread_attr_init(&attr);
@@ -664,18 +563,11 @@ gb_internal void thread_init_and_start(ThreadPool *pool, Thread *t, isize idx) {
 		}
 		pthread_create(&t->posix_handle, &attr, internal_thread_proc, t);
 	}
-#endif
 }
 
 gb_internal void thread_join_and_destroy(Thread *t) {
-#if defined(GB_SYSTEM_WINDOWS)
-	WaitForSingleObject(t->win32_handle, INFINITE);
-	CloseHandle(t->win32_handle);
-	t->win32_handle = INVALID_HANDLE_VALUE;
-#else
 	pthread_join(t->posix_handle, NULL);
 	t->posix_handle = 0;
-#endif
 
 	thread_queue_destroy(&t->queue);
 }
@@ -701,31 +593,19 @@ gb_internal void thread_set_name(Thread *t, char const *name) {
 		} __except(1 /*EXCEPTION_EXECUTE_HANDLER*/) {
 		}
 
-#elif defined(GB_SYSTEM_WINDOWS) && !defined(GB_COMPILER_MSVC)
-	// IMPORTANT TODO(bill): Set thread name for GCC/Clang on windows
-	return;
 #elif defined(GB_SYSTEM_OSX)
 	// TODO(bill): Test if this works
 	pthread_setname_np(name);
-#elif defined(GB_SYSTEM_FREEBSD) || defined(GB_SYSTEM_OPENBSD)
-	pthread_set_name_np(t->posix_handle, name);
-#elif defined(GB_SYSTEM_NETBSD)
-	pthread_setname_np(t->posix_handle, "%s", (void*)name);
 #else
 	// TODO(bill): Test if this works
 	pthread_setname_np(t->posix_handle, name);
 #endif
 }
 
-#if defined(GB_SYSTEM_LINUX) || defined(GB_SYSTEM_NETBSD)
+#if defined(GB_SYSTEM_LINUX)
 
 #include <sys/syscall.h>
-#ifdef GB_SYSTEM_LINUX
-	#include <linux/futex.h>
-#else
-	#include <sys/futex.h>
-	#define SYS_futex SYS___futex
-#endif
+#include <linux/futex.h>
 
 gb_internal void futex_signal(Futex *addr) {
 	int ret = syscall(SYS_futex, addr, FUTEX_WAKE | FUTEX_PRIVATE_FLAG, 1, NULL, NULL, 0);
@@ -757,92 +637,6 @@ gb_internal void futex_wait(Futex *addr, Footex val) {
 			if (*addr != val) {
 				return;
 			}
-		}
-	}
-}
-
-#elif defined(GB_SYSTEM_FREEBSD)
-
-#include <sys/types.h>
-#include <sys/umtx.h>
-
-gb_internal void futex_signal(Futex *addr) {
-	_umtx_op(addr, UMTX_OP_WAKE, 1, 0, 0);
-}
-
-gb_internal void futex_broadcast(Futex *addr) {
-	_umtx_op(addr, UMTX_OP_WAKE, INT32_MAX, 0, 0);
-}
-
-gb_internal void futex_wait(Futex *addr, Footex val) {
-	for (;;) {
-		int ret = _umtx_op(addr, UMTX_OP_WAIT_UINT, val, 0, NULL);
-		if (ret == -1) {
-			if (errno == ETIMEDOUT || errno == EINTR) {
-				continue;
-			}
-
-			perror("Futex wait");
-			GB_PANIC("Failed in futex wait!\n");
-		} else if (ret == 0) {
-			if (*addr != val) {
-				return;
-			}
-		}
-	}
-}
-
-#elif defined(GB_SYSTEM_OPENBSD)
-
-#include <sys/futex.h>
-
-gb_internal void futex_signal(Futex *f) {
-	for (;;) {
-		int ret = futex((volatile uint32_t *)f, FUTEX_WAKE | FUTEX_PRIVATE_FLAG, 1, NULL, NULL);
-		if (ret == -1) {
-			if (errno == ETIMEDOUT || errno == EINTR) {
-				continue;
-			}
-
-			perror("Futex wake");
-			GB_PANIC("futex wake fail");
-		} else {
-			return;
-		}
-	}
-}
-
-
-gb_internal void futex_broadcast(Futex *f) {
-	for (;;) {
-		int ret = futex((volatile uint32_t *)f, FUTEX_WAKE | FUTEX_PRIVATE_FLAG, INT32_MAX, NULL, NULL);
-		if (ret == -1) {
-			if (errno == ETIMEDOUT || errno == EINTR) {
-				continue;
-			}
-
-			perror("Futex wake");
-			GB_PANIC("futex wake fail");
-		} else {
-			return;
-		}
-	}
-}
-
-gb_internal void futex_wait(Futex *f, Footex val) {
-	for (;;) {
-		int ret = futex((volatile uint32_t *)f, FUTEX_WAIT | FUTEX_PRIVATE_FLAG, val, NULL, NULL);
-		if (ret == -1) {
-			if (errno == EAGAIN) {
-				return;
-			}
-
-			if (errno == ETIMEDOUT || errno == EINTR) {
-				continue;
-			}
-
-			perror("Futex wait");
-			GB_PANIC("Failed in futex wait!\n");
 		}
 	}
 }
@@ -1014,27 +808,8 @@ gb_internal void futex_wait(Futex *f, Footex val) {
 	#endif
 }
 
-#elif defined(GB_SYSTEM_WINDOWS)
-
-gb_internal void futex_signal(Futex *f) {
-	WakeByAddressSingle(f);
-}
-
-gb_internal void futex_broadcast(Futex *f) {
-	WakeByAddressAll(f);
-}
-
-gb_internal void futex_wait(Futex *f, Footex val) {
-	do {
-		WaitOnAddress(f, (void *)&val, sizeof(val), INFINITE);
-	} while (f->load() == val);
-}
-
 #endif
 
-#if defined(GB_SYSTEM_WINDOWS)
-	#pragma warning(pop)
-#endif
 
 
 

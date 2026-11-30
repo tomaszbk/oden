@@ -11,15 +11,10 @@ Participant :: struct {
 }
 
 foreign lib {
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Participant, objc_selector="ABPersonInAddressBook:", objc_name="ABPersonInAddressBook")
-		Participant_ABPersonInAddressBook :: proc(self: ^Participant, addressBook: ^ABAddressBook) -> ^ABPerson ---
-	}
+	@(objc_type=Participant, objc_selector="ABPersonInAddressBook:", objc_name="ABPersonInAddressBook")
+	Participant_ABPersonInAddressBook :: proc(self: ^Participant, addressBook: ^ABAddressBook) -> ^ABPerson ---
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=Participant, objc_selector="ABRecordWithAddressBook:", objc_name="ABRecordWithAddressBook")
-		Participant_ABRecordWithAddressBook :: proc(self: ^Participant, addressBook: ABAddressBookRef) -> ABRecordRef ---
-	}
+
 
 	@(objc_type=Participant, objc_selector="URL", objc_name="URL")
 	Participant_URL :: proc(self: ^Participant) -> ^NS.URL ---

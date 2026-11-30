@@ -1,5 +1,3 @@
-#+build !js
-#+build !wasi
 package test_core_cert_store
 
 import "core:bytes"
@@ -13,7 +11,6 @@ import "core:strings"
 import "core:testing"
 import "core:time"
 
-NETWORK_WAIT :: 60 * time.Second when ODIN_PLATFORM_SUBTARGET == .Android else 0
 TEST_TIMEOUT :: 3 * time.Minute
 
 Site :: struct {
@@ -130,14 +127,7 @@ https_get :: proc(host, path: string, store: ^cert_store.Store) -> (resp: Respon
 }
 
 dial :: proc(host: string) -> (tcp: net.TCP_Socket, err: net.Network_Error) {
-	start := time.tick_now()
-	for {
-		tcp, err = net.dial_tcp_from_hostname_with_port_override(host, 443)
-		if err == nil || time.tick_since(start) >= NETWORK_WAIT {
-			return
-		}
-		time.sleep(time.Second)
-	}
+	return net.dial_tcp_from_hostname_with_port_override(host, 443)
 }
 
 parse_head :: proc(raw: []byte) -> (head: Head, ok: bool) {

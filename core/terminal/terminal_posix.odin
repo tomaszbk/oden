@@ -1,5 +1,4 @@
 #+private
-#+build linux, darwin, netbsd, openbsd, freebsd
 package terminal
 
 import "base:runtime"

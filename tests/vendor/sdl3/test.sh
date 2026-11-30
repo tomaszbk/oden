@@ -7,6 +7,7 @@
 set -u
 
 cd "$(dirname "$0")"
+: "${ODEN:=$(pwd)/../../../oden}"
 
 # Homebrew's libraries are not where the linker looks
 flags=""
@@ -20,7 +21,7 @@ for file in test-*.odin; do
 	echo "==== $file"
 	log="${file%.odin}.log"
 	# shellcheck disable=SC2086
-	odin test "$file" -file $flags -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true >"$log" 2>&1
+	"$ODEN" test "$file" -file $flags -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true >"$log" 2>&1
 	code=$?
 	cat "$log"
 	# A test that could not even start, for example because a shared library is missing, does not make `odin test` fail: it has to say it finished.

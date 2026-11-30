@@ -4,13 +4,6 @@ import "base:runtime"
 import "core:strings"
 import "core:strconv"
 
-#assert(
-	ODIN_ARCH == .amd64   || ODIN_ARCH == .i386      || \
-	ODIN_ARCH == .arm32   || ODIN_ARCH == .arm64     || \
-	ODIN_ARCH == .wasm32  || ODIN_ARCH == .wasm64p32 || \
-	ODIN_ARCH == .riscv64,
-	"This package is unsupported on this architecture.")
-
 /*
 Retrieves the number of physical and logical CPU cores
 
@@ -141,12 +134,8 @@ Returns:
 	ok:     `true` if this was a success and we should continue, `false` otherwise
 */
 iterate_gpus :: proc(it: ^GPU_Iterator, minimum_vram := i64(256 * 1024 * 1024)) -> (gpu: GPU, index: int, ok: bool) {
-	when ODIN_OS == .Windows {
-		return _iterate_gpus(it, minimum_vram)
-	} else {
-		// Not implemented on another OS, yet
-		return {}, 0, false
-	}
+	// Not implemented on another OS, yet
+	return {}, 0, false
 }
 
 GPU :: struct {

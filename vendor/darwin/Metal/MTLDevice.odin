@@ -327,16 +327,14 @@ foreign lib {
 	@(objc_type=Device, objc_selector="recommendedMaxWorkingSetSize", objc_name="recommendedMaxWorkingSetSize")
 	Device_recommendedMaxWorkingSetSize :: proc(self: ^Device) -> cffi.uint64_t ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Device, objc_selector="location", objc_name="location")
-		Device_location :: proc(self: ^Device) -> DeviceLocation ---
+	@(objc_type=Device, objc_selector="location", objc_name="location")
+	Device_location :: proc(self: ^Device) -> DeviceLocation ---
 
-		@(objc_type=Device, objc_selector="locationNumber", objc_name="locationNumber")
-		Device_locationNumber :: proc(self: ^Device) -> NS.UInteger ---
+	@(objc_type=Device, objc_selector="locationNumber", objc_name="locationNumber")
+	Device_locationNumber :: proc(self: ^Device) -> NS.UInteger ---
 
-		@(objc_type=Device, objc_selector="maxTransferRate", objc_name="maxTransferRate")
-		Device_maxTransferRate :: proc(self: ^Device) -> cffi.uint64_t ---
-	}
+	@(objc_type=Device, objc_selector="maxTransferRate", objc_name="maxTransferRate")
+	Device_maxTransferRate :: proc(self: ^Device) -> cffi.uint64_t ---
 
 	@(objc_type=Device, objc_selector="isDepth24Stencil8PixelFormatSupported", objc_name="isDepth24Stencil8PixelFormatSupported")
 	Device_isDepth24Stencil8PixelFormatSupported :: proc(self: ^Device) -> bool ---
@@ -383,16 +381,14 @@ foreign lib {
 	@(objc_type=Device, objc_selector="areProgrammableSamplePositionsSupported", objc_name="areProgrammableSamplePositionsSupported")
 	Device_areProgrammableSamplePositionsSupported :: proc(self: ^Device) -> bool ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Device, objc_selector="peerGroupID", objc_name="peerGroupID")
-		Device_peerGroupID :: proc(self: ^Device) -> cffi.uint64_t ---
+	@(objc_type=Device, objc_selector="peerGroupID", objc_name="peerGroupID")
+	Device_peerGroupID :: proc(self: ^Device) -> cffi.uint64_t ---
 
-		@(objc_type=Device, objc_selector="peerIndex", objc_name="peerIndex")
-		Device_peerIndex :: proc(self: ^Device) -> cffi.uint32_t ---
+	@(objc_type=Device, objc_selector="peerIndex", objc_name="peerIndex")
+	Device_peerIndex :: proc(self: ^Device) -> cffi.uint32_t ---
 
-		@(objc_type=Device, objc_selector="peerCount", objc_name="peerCount")
-		Device_peerCount :: proc(self: ^Device) -> cffi.uint32_t ---
-	}
+	@(objc_type=Device, objc_selector="peerCount", objc_name="peerCount")
+	Device_peerCount :: proc(self: ^Device) -> cffi.uint32_t ---
 
 	@(objc_type=Device, objc_selector="sparseTileSizeInBytes", objc_name="sparseTileSizeInBytes")
 	Device_sparseTileSizeInBytes :: proc(self: ^Device) -> NS.UInteger ---
@@ -427,13 +423,11 @@ foreign lib {
 	@(objc_type=Device, objc_selector="supportsPrimitiveMotionBlur", objc_name="supportsPrimitiveMotionBlur")
 	Device_supportsPrimitiveMotionBlur :: proc(self: ^Device) -> bool ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Device, objc_selector="shouldMaximizeConcurrentCompilation", objc_name="shouldMaximizeConcurrentCompilation")
-		Device_shouldMaximizeConcurrentCompilation :: proc(self: ^Device) -> bool ---
+	@(objc_type=Device, objc_selector="shouldMaximizeConcurrentCompilation", objc_name="shouldMaximizeConcurrentCompilation")
+	Device_shouldMaximizeConcurrentCompilation :: proc(self: ^Device) -> bool ---
 
-		@(objc_type=Device, objc_selector="setShouldMaximizeConcurrentCompilation:", objc_name="setShouldMaximizeConcurrentCompilation")
-		Device_setShouldMaximizeConcurrentCompilation :: proc(self: ^Device, shouldMaximizeConcurrentCompilation: bool) ---
-	}
+	@(objc_type=Device, objc_selector="setShouldMaximizeConcurrentCompilation:", objc_name="setShouldMaximizeConcurrentCompilation")
+	Device_setShouldMaximizeConcurrentCompilation :: proc(self: ^Device, shouldMaximizeConcurrentCompilation: bool) ---
 
 	@(objc_type=Device, objc_selector="maximumConcurrentCompilationTaskCount", objc_name="maximumConcurrentCompilationTaskCount")
 	Device_maximumConcurrentCompilationTaskCount :: proc(self: ^Device) -> NS.UInteger ---

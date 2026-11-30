@@ -15,11 +15,7 @@ test_sdl_ttf :: proc(t: ^testing.T) {
 	linked := TTF.Version()
 	major, minor, micro := SDL.VERSIONNUM_MAJOR(linked), SDL.VERSIONNUM_MINOR(linked), SDL.VERSIONNUM_MICRO(linked)
 	log.infof("VERSION SDL3_ttf %v.%v.%v", major, minor, micro)
-	when ODIN_OS == .Windows {
-		got      := [3]int{int(major), int(minor), int(micro)}
-		bindings := [3]int{TTF.MAJOR_VERSION, TTF.MINOR_VERSION, TTF.PATCHLEVEL}
-		testing.expectf(t, got == bindings, "the SDL3_ttf DLL is %v but the bindings are for %v", got, bindings)
-	}
+
 
 	// FreeType is only known once the library is initialized
 	testing.expect(t, TTF.Init(), "SDL3_ttf failed to initialize")

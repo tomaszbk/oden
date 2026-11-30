@@ -11,8 +11,7 @@ struct AsmRegW {
 };
 
 gb_internal u8 asm_reg_def_width_after(u8 prev, u8 w) {
-	bool x86 = build_context.metrics.arch == TargetArch_amd64 ||
-	           build_context.metrics.arch == TargetArch_i386; // TODO(bill): actually support x86 32-bit :P
+	bool x86 = build_context.metrics.arch == TargetArch_amd64;
 	if (x86 && w == 32) {
 		return 64;
 	}
@@ -34,7 +33,6 @@ gb_internal u16 asm_stack_pointer_bit(AsmCtx *asm_ctx) {
 	case TargetArch_amd64:
 		return asm_ctx->clobber_bit_for_reg_name(str_lit("rsp"));
 	case TargetArch_arm64:
-	case TargetArch_riscv64:
 		return asm_ctx->clobber_bit_for_reg_name(str_lit("sp"));
 	default:
 		return 0;

@@ -1584,28 +1584,26 @@ foreign lib {
 	@(link_name="AVAssetExportPresetAppleProRes4444LPCM")
 	AssetExportPresetAppleProRes4444LPCM: ^NS.String
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="AVAssetExportPresetAppleM4VCellular")
-		AssetExportPresetAppleM4VCellular: ^NS.String
+	@(link_name="AVAssetExportPresetAppleM4VCellular")
+	AssetExportPresetAppleM4VCellular: ^NS.String
 
-		@(link_name="AVAssetExportPresetAppleM4ViPod")
-		AssetExportPresetAppleM4ViPod: ^NS.String
+	@(link_name="AVAssetExportPresetAppleM4ViPod")
+	AssetExportPresetAppleM4ViPod: ^NS.String
 
-		@(link_name="AVAssetExportPresetAppleM4V480pSD")
-		AssetExportPresetAppleM4V480pSD: ^NS.String
+	@(link_name="AVAssetExportPresetAppleM4V480pSD")
+	AssetExportPresetAppleM4V480pSD: ^NS.String
 
-		@(link_name="AVAssetExportPresetAppleM4VAppleTV")
-		AssetExportPresetAppleM4VAppleTV: ^NS.String
+	@(link_name="AVAssetExportPresetAppleM4VAppleTV")
+	AssetExportPresetAppleM4VAppleTV: ^NS.String
 
-		@(link_name="AVAssetExportPresetAppleM4VWiFi")
-		AssetExportPresetAppleM4VWiFi: ^NS.String
+	@(link_name="AVAssetExportPresetAppleM4VWiFi")
+	AssetExportPresetAppleM4VWiFi: ^NS.String
 
-		@(link_name="AVAssetExportPresetAppleM4V720pHD")
-		AssetExportPresetAppleM4V720pHD: ^NS.String
+	@(link_name="AVAssetExportPresetAppleM4V720pHD")
+	AssetExportPresetAppleM4V720pHD: ^NS.String
 
-		@(link_name="AVAssetExportPresetAppleM4V1080pHD")
-		AssetExportPresetAppleM4V1080pHD: ^NS.String
-	}
+	@(link_name="AVAssetExportPresetAppleM4V1080pHD")
+	AssetExportPresetAppleM4V1080pHD: ^NS.String
 
 	@(link_name="AVAssetImageGeneratorApertureModeCleanAperture")
 	AssetImageGeneratorApertureModeCleanAperture: ^NS.String
@@ -1760,10 +1758,8 @@ foreign lib {
 	@(link_name="AVErrorFileTypeKey")
 	ErrorFileTypeKey: ^NS.String
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="AVErrorDiscontinuityFlagsKey")
-		ErrorDiscontinuityFlagsKey: ^NS.String
-	}
+	@(link_name="AVErrorDiscontinuityFlagsKey")
+	ErrorDiscontinuityFlagsKey: ^NS.String
 
 	@(link_name="AVMetadataCommonIdentifierTitle")
 	MetadataCommonIdentifierTitle: ^NS.String
@@ -2821,10 +2817,8 @@ foreign lib {
 	@(link_name="AVPlayerItemLegibleOutputTextStylingResolutionSourceAndRulesOnly")
 	PlayerItemLegibleOutputTextStylingResolutionSourceAndRulesOnly: ^NS.String
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="AVPlayerItemTrackVideoFieldModeDeinterlaceFields")
-		PlayerItemTrackVideoFieldModeDeinterlaceFields: ^NS.String
-	}
+	@(link_name="AVPlayerItemTrackVideoFieldModeDeinterlaceFields")
+	PlayerItemTrackVideoFieldModeDeinterlaceFields: ^NS.String
 
 	@(link_name="AVPlayerInterstitialEventNoCue")
 	PlayerInterstitialEventNoCue: ^NS.String
@@ -4012,186 +4006,92 @@ CaptionConversionValidatorStatus :: enum cffi.long {
 	Stopped    = 3,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	Error :: enum cffi.long {
-		Unknown                          = -11800,
-		OutOfMemory                      = -11801,
-		SessionNotRunning                = -11803,
-		DeviceAlreadyUsedByAnotherSession = -11804,
-		NoDataCaptured                   = -11805,
-		SessionConfigurationChanged      = -11806,
-		DiskFull                         = -11807,
-		DeviceWasDisconnected            = -11808,
-		MediaChanged                     = -11809,
-		MaximumDurationReached           = -11810,
-		MaximumFileSizeReached           = -11811,
-		MediaDiscontinuity               = -11812,
-		MaximumNumberOfSamplesForFileFormatReached = -11813,
-		DeviceNotConnected               = -11814,
-		DeviceInUseByAnotherApplication  = -11815,
-		DeviceLockedForConfigurationByAnotherProcess = -11817,
-		ExportFailed                     = -11820,
-		DecodeFailed                     = -11821,
-		InvalidSourceMedia               = -11822,
-		FileAlreadyExists                = -11823,
-		CompositionTrackSegmentsNotContiguous = -11824,
-		InvalidCompositionTrackSegmentDuration = -11825,
-		InvalidCompositionTrackSegmentSourceStartTime = -11826,
-		InvalidCompositionTrackSegmentSourceDuration = -11827,
-		FileFormatNotRecognized          = -11828,
-		FileFailedToParse                = -11829,
-		MaximumStillImageCaptureRequestsExceeded = -11830,
-		ContentIsProtected               = -11831,
-		NoImageAtTime                    = -11832,
-		DecoderNotFound                  = -11833,
-		EncoderNotFound                  = -11834,
-		ContentIsNotAuthorized           = -11835,
-		ApplicationIsNotAuthorized       = -11836,
-		OperationNotSupportedForAsset    = -11838,
-		DecoderTemporarilyUnavailable    = -11839,
-		EncoderTemporarilyUnavailable    = -11840,
-		InvalidVideoComposition          = -11841,
-		ReferenceForbiddenByReferencePolicy = -11842,
-		InvalidOutputURLPathExtension    = -11843,
-		ScreenCaptureFailed              = -11844,
-		DisplayWasDisabled               = -11845,
-		TorchLevelUnavailable            = -11846,
-		IncompatibleAsset                = -11848,
-		FailedToLoadMediaData            = -11849,
-		ServerIncorrectlyConfigured      = -11850,
-		ApplicationIsNotAuthorizedToUseDevice = -11852,
-		FailedToParse                    = -11853,
-		FileTypeDoesNotSupportSampleReferences = -11854,
-		UndecodableMediaData             = -11855,
-		AirPlayControllerRequiresInternet = -11856,
-		AirPlayReceiverRequiresInternet  = -11857,
-		VideoCompositorFailed            = -11858,
-		RecordingAlreadyInProgress       = -11859,
-		CreateContentKeyRequestFailed    = -11860,
-		UnsupportedOutputSettings        = -11861,
-		OperationNotAllowed              = -11862,
-		ContentIsUnavailable             = -11863,
-		FormatUnsupported                = -11864,
-		MalformedDepth                   = -11865,
-		ContentNotUpdated                = -11866,
-		NoLongerPlayable                 = -11867,
-		NoCompatibleAlternatesForExternalDisplay = -11868,
-		NoSourceTrack                    = -11869,
-		ExternalPlaybackNotSupportedForAsset = -11870,
-		OperationNotSupportedForPreset   = -11871,
-		SessionHardwareCostOverage       = -11872,
-		UnsupportedDeviceActiveFormat    = -11873,
-		IncorrectlyConfigured            = -11875,
-		SegmentStartedWithNonSyncSample  = -11876,
-		RosettaNotInstalled              = -11877,
-		OperationCancelled               = -11878,
-		ContentKeyRequestCancelled       = -11879,
-		InvalidSampleCursor              = -11880,
-		FailedToLoadSampleData           = -11881,
-		AirPlayReceiverTemporarilyUnavailable = -11882,
-		EncodeFailed                     = -11883,
-		SandboxExtensionDenied           = -11884,
-		ToneMappingFailed                = -11885,
-		MediaExtensionDisabled           = -11886,
-		MediaExtensionConflict           = -11887,
-		ContentKeyRequestPlaybackDestinationDoesNotSupportDeviceIdentifierRandomization = -11888,
-		ContentKeyInvalid                = -11889,
-		NoSmartFramingsEnabled           = -11890,
-		AutoWhiteBalanceNotLocked        = -11891,
-		FollowExternalSyncDeviceTimedOut = -11892,
-	}
-} else when ODIN_PLATFORM_SUBTARGET_IOS {
-	Error :: enum cffi.long {
-		Unknown                          = -11800,
-		OutOfMemory                      = -11801,
-		SessionNotRunning                = -11803,
-		DeviceAlreadyUsedByAnotherSession = -11804,
-		NoDataCaptured                   = -11805,
-		SessionConfigurationChanged      = -11806,
-		DiskFull                         = -11807,
-		DeviceWasDisconnected            = -11808,
-		MediaChanged                     = -11809,
-		MaximumDurationReached           = -11810,
-		MaximumFileSizeReached           = -11811,
-		MediaDiscontinuity               = -11812,
-		MaximumNumberOfSamplesForFileFormatReached = -11813,
-		DeviceNotConnected               = -11814,
-		DeviceInUseByAnotherApplication  = -11815,
-		DeviceLockedForConfigurationByAnotherProcess = -11817,
-		SessionWasInterrupted            = -11818,
-		MediaServicesWereReset           = -11819,
-		ExportFailed                     = -11820,
-		DecodeFailed                     = -11821,
-		InvalidSourceMedia               = -11822,
-		FileAlreadyExists                = -11823,
-		CompositionTrackSegmentsNotContiguous = -11824,
-		InvalidCompositionTrackSegmentDuration = -11825,
-		InvalidCompositionTrackSegmentSourceStartTime = -11826,
-		InvalidCompositionTrackSegmentSourceDuration = -11827,
-		FileFormatNotRecognized          = -11828,
-		FileFailedToParse                = -11829,
-		MaximumStillImageCaptureRequestsExceeded = -11830,
-		ContentIsProtected               = -11831,
-		NoImageAtTime                    = -11832,
-		DecoderNotFound                  = -11833,
-		EncoderNotFound                  = -11834,
-		ContentIsNotAuthorized           = -11835,
-		ApplicationIsNotAuthorized       = -11836,
-		DeviceIsNotAvailableInBackground = -11837,
-		OperationNotSupportedForAsset    = -11838,
-		DecoderTemporarilyUnavailable    = -11839,
-		EncoderTemporarilyUnavailable    = -11840,
-		InvalidVideoComposition          = -11841,
-		ReferenceForbiddenByReferencePolicy = -11842,
-		InvalidOutputURLPathExtension    = -11843,
-		ScreenCaptureFailed              = -11844,
-		DisplayWasDisabled               = -11845,
-		TorchLevelUnavailable            = -11846,
-		OperationInterrupted             = -11847,
-		IncompatibleAsset                = -11848,
-		FailedToLoadMediaData            = -11849,
-		ServerIncorrectlyConfigured      = -11850,
-		ApplicationIsNotAuthorizedToUseDevice = -11852,
-		FailedToParse                    = -11853,
-		FileTypeDoesNotSupportSampleReferences = -11854,
-		UndecodableMediaData             = -11855,
-		AirPlayControllerRequiresInternet = -11856,
-		AirPlayReceiverRequiresInternet  = -11857,
-		VideoCompositorFailed            = -11858,
-		RecordingAlreadyInProgress       = -11859,
-		CreateContentKeyRequestFailed    = -11860,
-		UnsupportedOutputSettings        = -11861,
-		OperationNotAllowed              = -11862,
-		ContentIsUnavailable             = -11863,
-		FormatUnsupported                = -11864,
-		MalformedDepth                   = -11865,
-		ContentNotUpdated                = -11866,
-		NoLongerPlayable                 = -11867,
-		NoCompatibleAlternatesForExternalDisplay = -11868,
-		NoSourceTrack                    = -11869,
-		ExternalPlaybackNotSupportedForAsset = -11870,
-		OperationNotSupportedForPreset   = -11871,
-		SessionHardwareCostOverage       = -11872,
-		UnsupportedDeviceActiveFormat    = -11873,
-		IncorrectlyConfigured            = -11875,
-		SegmentStartedWithNonSyncSample  = -11876,
-		RosettaNotInstalled              = -11877,
-		OperationCancelled               = -11878,
-		ContentKeyRequestCancelled       = -11879,
-		InvalidSampleCursor              = -11880,
-		FailedToLoadSampleData           = -11881,
-		AirPlayReceiverTemporarilyUnavailable = -11882,
-		EncodeFailed                     = -11883,
-		SandboxExtensionDenied           = -11884,
-		ToneMappingFailed                = -11885,
-		MediaExtensionDisabled           = -11886,
-		MediaExtensionConflict           = -11887,
-		ContentKeyRequestPlaybackDestinationDoesNotSupportDeviceIdentifierRandomization = -11888,
-		ContentKeyInvalid                = -11889,
-		NoSmartFramingsEnabled           = -11890,
-		AutoWhiteBalanceNotLocked        = -11891,
-		FollowExternalSyncDeviceTimedOut = -11892,
-	}
+Error :: enum cffi.long {
+	Unknown                          = -11800,
+	OutOfMemory                      = -11801,
+	SessionNotRunning                = -11803,
+	DeviceAlreadyUsedByAnotherSession = -11804,
+	NoDataCaptured                   = -11805,
+	SessionConfigurationChanged      = -11806,
+	DiskFull                         = -11807,
+	DeviceWasDisconnected            = -11808,
+	MediaChanged                     = -11809,
+	MaximumDurationReached           = -11810,
+	MaximumFileSizeReached           = -11811,
+	MediaDiscontinuity               = -11812,
+	MaximumNumberOfSamplesForFileFormatReached = -11813,
+	DeviceNotConnected               = -11814,
+	DeviceInUseByAnotherApplication  = -11815,
+	DeviceLockedForConfigurationByAnotherProcess = -11817,
+	ExportFailed                     = -11820,
+	DecodeFailed                     = -11821,
+	InvalidSourceMedia               = -11822,
+	FileAlreadyExists                = -11823,
+	CompositionTrackSegmentsNotContiguous = -11824,
+	InvalidCompositionTrackSegmentDuration = -11825,
+	InvalidCompositionTrackSegmentSourceStartTime = -11826,
+	InvalidCompositionTrackSegmentSourceDuration = -11827,
+	FileFormatNotRecognized          = -11828,
+	FileFailedToParse                = -11829,
+	MaximumStillImageCaptureRequestsExceeded = -11830,
+	ContentIsProtected               = -11831,
+	NoImageAtTime                    = -11832,
+	DecoderNotFound                  = -11833,
+	EncoderNotFound                  = -11834,
+	ContentIsNotAuthorized           = -11835,
+	ApplicationIsNotAuthorized       = -11836,
+	OperationNotSupportedForAsset    = -11838,
+	DecoderTemporarilyUnavailable    = -11839,
+	EncoderTemporarilyUnavailable    = -11840,
+	InvalidVideoComposition          = -11841,
+	ReferenceForbiddenByReferencePolicy = -11842,
+	InvalidOutputURLPathExtension    = -11843,
+	ScreenCaptureFailed              = -11844,
+	DisplayWasDisabled               = -11845,
+	TorchLevelUnavailable            = -11846,
+	IncompatibleAsset                = -11848,
+	FailedToLoadMediaData            = -11849,
+	ServerIncorrectlyConfigured      = -11850,
+	ApplicationIsNotAuthorizedToUseDevice = -11852,
+	FailedToParse                    = -11853,
+	FileTypeDoesNotSupportSampleReferences = -11854,
+	UndecodableMediaData             = -11855,
+	AirPlayControllerRequiresInternet = -11856,
+	AirPlayReceiverRequiresInternet  = -11857,
+	VideoCompositorFailed            = -11858,
+	RecordingAlreadyInProgress       = -11859,
+	CreateContentKeyRequestFailed    = -11860,
+	UnsupportedOutputSettings        = -11861,
+	OperationNotAllowed              = -11862,
+	ContentIsUnavailable             = -11863,
+	FormatUnsupported                = -11864,
+	MalformedDepth                   = -11865,
+	ContentNotUpdated                = -11866,
+	NoLongerPlayable                 = -11867,
+	NoCompatibleAlternatesForExternalDisplay = -11868,
+	NoSourceTrack                    = -11869,
+	ExternalPlaybackNotSupportedForAsset = -11870,
+	OperationNotSupportedForPreset   = -11871,
+	SessionHardwareCostOverage       = -11872,
+	UnsupportedDeviceActiveFormat    = -11873,
+	IncorrectlyConfigured            = -11875,
+	SegmentStartedWithNonSyncSample  = -11876,
+	RosettaNotInstalled              = -11877,
+	OperationCancelled               = -11878,
+	ContentKeyRequestCancelled       = -11879,
+	InvalidSampleCursor              = -11880,
+	FailedToLoadSampleData           = -11881,
+	AirPlayReceiverTemporarilyUnavailable = -11882,
+	EncodeFailed                     = -11883,
+	SandboxExtensionDenied           = -11884,
+	ToneMappingFailed                = -11885,
+	MediaExtensionDisabled           = -11886,
+	MediaExtensionConflict           = -11887,
+	ContentKeyRequestPlaybackDestinationDoesNotSupportDeviceIdentifierRandomization = -11888,
+	ContentKeyInvalid                = -11889,
+	NoSmartFramingsEnabled           = -11890,
+	AutoWhiteBalanceNotLocked        = -11891,
+	FollowExternalSyncDeviceTimedOut = -11892,
 }
 
 MovieWritingOption :: enum cffi.ulong {
@@ -4261,16 +4161,14 @@ VariantPreference :: enum cffi.ulong {
 VariantPreferences :: bit_set[VariantPreference; cffi.ulong]
 VariantPreferences_None :: VariantPreferences{}
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	ContentAuthorizationStatus :: enum cffi.long {
-		Unknown      = 0,
-		Completed    = 1,
-		Cancelled    = 2,
-		TimedOut     = 3,
-		Busy         = 4,
-		NotAvailable = 5,
-		NotPossible  = 6,
-	}
+ContentAuthorizationStatus :: enum cffi.long {
+	Unknown      = 0,
+	Completed    = 1,
+	Cancelled    = 2,
+	TimedOut     = 3,
+	Busy         = 4,
+	NotAvailable = 5,
+	NotPossible  = 6,
 }
 
 PlayerLooperStatus :: enum cffi.long {

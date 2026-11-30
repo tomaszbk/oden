@@ -158,12 +158,12 @@ Checks that a member path is safe to extract below a directory
 Inputs:
 - path: The member's path
 - windows: Also apply Windows' rules: `\` separates, and control and reserved characters,
-  reserved names, and trailing dots and spaces are refused (default: ODIN_OS == .Windows)
+  reserved names, and trailing dots and spaces are refused
 
 Returns:
 - err: `General_Error.Unsafe_Path` for an absolute path, a `..` or a NUL, `nil` otherwise
 */
-check_member_path :: proc(path: string, windows := ODIN_OS == .Windows) -> (err: Error) {
+check_member_path :: proc(path: string, windows := false) -> (err: Error) {
 	if len(path) > 0 && _is_separator(path[0], windows) {
 		return General_Error.Unsafe_Path
 	}
@@ -200,9 +200,7 @@ _extract_target :: proc(it: ^Extract_Iterator, t: ^Target, fi: File_Info, again:
 	_check_limits(it.options, it.total, fi) or_return
 	switch to in t.to {
 	case string:
-		when ODIN_OS != .JS {
-			return _extract_to_path(it, to, fi, again)
-		}
+		return _extract_to_path(it, to, fi, again)
 	case ^[dynamic]u8:
 		it.total += fi.size
 		return extract_current(&it.it, to, {password = it.options.password})

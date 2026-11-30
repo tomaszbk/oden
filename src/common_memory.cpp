@@ -222,54 +222,6 @@ gb_internal void platform_virtual_memory_protect(void *memory, isize size);
 gb_internal void *platform_virtual_memory_alloc_internal(isize total_size, bool commit);
 gb_internal bool  platform_virtual_memory_commit_internal(void *data, isize commit_amount);
 
-#if defined(GB_SYSTEM_WINDOWS)
-	gb_internal void platform_virtual_memory_init(void) {
-		global_platform_memory_block_sentinel.prev = &global_platform_memory_block_sentinel;	
-		global_platform_memory_block_sentinel.next = &global_platform_memory_block_sentinel;
-		
-		SYSTEM_INFO sys_info = {};
-		GetSystemInfo(&sys_info);
-		DEFAULT_PAGE_SIZE = gb_max(DEFAULT_PAGE_SIZE, cast(isize)sys_info.dwPageSize);
-		GB_ASSERT(gb_is_power_of_two(DEFAULT_PAGE_SIZE));
-	}
-
-	gb_internal void *platform_virtual_memory_alloc_internal(isize total_size, bool commit) {
-		DWORD flags = commit ? MEM_RESERVE|MEM_COMMIT : MEM_RESERVE;
-		void *mem = VirtualAlloc(0, total_size, flags, PAGE_READWRITE);
-		if (mem == nullptr) {
-			gb_printf_err("Out of Virtual memory, oh no...\n");
-			gb_printf_err("Requested: %lld bytes\n", cast(long long)total_size);
-			gb_printf_err("Total Usage: %lld bytes\n", cast(long long)global_platform_memory_total_usage);
-			GB_ASSERT_MSG(mem != nullptr, "Out of Virtual Memory, oh no...");
-		}
-		return mem;
-	}
-
-	gb_internal PlatformMemoryBlock *platform_virtual_memory_alloc(isize total_size, bool commit) {
-		PlatformMemoryBlock *pmblock = cast(PlatformMemoryBlock *)platform_virtual_memory_alloc_internal(total_size, commit);
-		global_platform_memory_total_usage.fetch_add(total_size);
-		return pmblock;
-	}
-	gb_internal void platform_virtual_memory_free(PlatformMemoryBlock *block) {
-		global_platform_memory_total_usage.fetch_sub(block->total_size);
-		GB_ASSERT(VirtualFree(block, 0, MEM_RELEASE));
-	}
-	gb_internal void platform_virtual_memory_protect(void *memory, isize size) {
-		DWORD old_protect = 0;
-		BOOL is_protected = VirtualProtect(memory, size, PAGE_NOACCESS, &old_protect);
-		GB_ASSERT(is_protected);
-	}
-
-	gb_internal bool platform_virtual_memory_commit_internal(void *data, isize commit_amount) {
-		void *res = VirtualAlloc(data, commit_amount, MEM_COMMIT, PAGE_READWRITE);
-		if (res == nullptr) {
-			GB_PANIC("Out of Virtual Memory, oh no...\n");
-			GB_ASSERT_MSG(res != nullptr, "Out of Virtual Memory, oh no...");
-			return false;
-		}
-		return true;
-	}
-#else
 	#if !defined(MAP_ANONYMOUS) && defined(MAP_ANON)
 	#define MAP_ANONYMOUS MAP_ANON
 	#endif
@@ -326,7 +278,6 @@ gb_internal bool  platform_virtual_memory_commit_internal(void *data, isize comm
 		}
 		return true;
 	}
-#endif
 
 gb_internal MemoryBlock *virtual_memory_alloc(isize size, bool commit) {
 	isize const page_size = DEFAULT_PAGE_SIZE; 

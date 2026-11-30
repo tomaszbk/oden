@@ -4,30 +4,15 @@ import "core:dynlib"
 import "core:strings"
 import "core:testing"
 
-when ODIN_OS == .Windows {
-	LIB :: "kernel32.dll"
-	Table :: struct {
-		__handle: dynlib.Library,
-		missing:  rawptr,
-		pid:      proc "system" () -> u32 `dynlib:"GetCurrentProcessId"`,
-	}
+when ODIN_OS == .Darwin {
+	LIB :: "/usr/lib/libSystem.B.dylib"
 } else {
-	when ODIN_OS == .Darwin {
-		LIB :: "/usr/lib/libSystem.B.dylib"
-	} else when ODIN_OS == .Linux {
-		LIB :: "libc.so.6"
-	} else when ODIN_OS == .FreeBSD {
-		LIB :: "libc.so.7"
-	} else when ODIN_OS == .NetBSD {
-		LIB :: "libc.so.12"
-	} else when ODIN_OS == .OpenBSD {
-		LIB :: "libc.so"
-	}
-	Table :: struct {
-		__handle: dynlib.Library,
-		missing:  rawptr,
-		pid:      proc "c" () -> i32 `dynlib:"getpid"`,
-	}
+	LIB :: "libc.so.6"
+}
+Table :: struct {
+	__handle: dynlib.Library,
+	missing:  rawptr,
+	pid:      proc "c" () -> i32 `dynlib:"getpid"`,
 }
 
 MISSING_LIB :: "odin_dynlib_test_missing." + dynlib.LIBRARY_FILE_EXTENSION

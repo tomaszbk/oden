@@ -154,10 +154,7 @@ foreign lib {
 	@(link_name="kCAAnimationPaced")
 	AnimationPaced: ^NS.String
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(link_name="kEAGLDrawablePropertyRetainedBacking")
-		kEAGLDrawablePropertyRetainedBacking: ^NS.String
-	}
+
 
 	@(link_name="kCAAnimationCubic")
 	AnimationCubic: ^NS.String
@@ -165,34 +162,22 @@ foreign lib {
 	@(link_name="kCAAnimationCubicPaced")
 	AnimationCubicPaced: ^NS.String
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(link_name="kEAGLDrawablePropertyColorFormat")
-		kEAGLDrawablePropertyColorFormat: ^NS.String
-	}
+
 
 	@(link_name="kCAAnimationRotateAuto")
 	AnimationRotateAuto: ^NS.String
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(link_name="kEAGLColorFormatRGBA8")
-		kEAGLColorFormatRGBA8: ^NS.String
-	}
+
 
 	@(link_name="kCAAnimationRotateAutoReverse")
 	AnimationRotateAutoReverse: ^NS.String
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(link_name="kEAGLColorFormatRGB565")
-		kEAGLColorFormatRGB565: ^NS.String
-	}
+
 
 	@(link_name="kCATransitionFade")
 	TransitionFade: ^NS.String
 
-	when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(link_name="kEAGLColorFormatSRGBA8")
-		kEAGLColorFormatSRGBA8: ^NS.String
-	}
+
 
 	@(link_name="kCATransitionMoveIn")
 	TransitionMoveIn: ^NS.String
@@ -398,111 +383,109 @@ foreign lib {
 	@(link_name="kCAValueFunctionTranslateZ")
 	ValueFunctionTranslateZ: ^NS.String
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		CGLSetCurrentContext :: proc(ctx: CGLContextObj) -> CGLError ---
+	CGLSetCurrentContext :: proc(ctx: CGLContextObj) -> CGLError ---
 
-		CGLGetCurrentContext :: proc() -> CGLContextObj ---
+	CGLGetCurrentContext :: proc() -> CGLContextObj ---
 
-		CGLGetShareGroup :: proc(ctx: CGLContextObj) -> CGLShareGroupObj ---
+	CGLGetShareGroup :: proc(ctx: CGLContextObj) -> CGLShareGroupObj ---
 
-		CGLGetDeviceFromGLRenderer :: proc(rendererID: GLint) -> cl_device_id ---
+	CGLGetDeviceFromGLRenderer :: proc(rendererID: GLint) -> cl_device_id ---
 
-		CGLTexImageIOSurface2D :: proc(ctx: CGLContextObj, target: GLenum, internal_format: GLenum, width: GLsizei, height: GLsizei, format: GLenum, type: GLenum, ioSurface: CG.IOSurfaceRef, plane: GLuint) -> CGLError ---
+	CGLTexImageIOSurface2D :: proc(ctx: CGLContextObj, target: GLenum, internal_format: GLenum, width: GLsizei, height: GLsizei, format: GLenum, type: GLenum, ioSurface: CG.IOSurfaceRef, plane: GLuint) -> CGLError ---
 
-		CGLChoosePixelFormat :: proc(attribs: ^CGLPixelFormatAttribute, pix: ^CGLPixelFormatObj, npix: ^GLint) -> CGLError ---
+	CGLChoosePixelFormat :: proc(attribs: ^CGLPixelFormatAttribute, pix: ^CGLPixelFormatObj, npix: ^GLint) -> CGLError ---
 
-		CGLDestroyPixelFormat :: proc(pix: CGLPixelFormatObj) -> CGLError ---
+	CGLDestroyPixelFormat :: proc(pix: CGLPixelFormatObj) -> CGLError ---
 
-		CGLDescribePixelFormat :: proc(pix: CGLPixelFormatObj, pix_num: GLint, attrib: CGLPixelFormatAttribute, value: ^GLint) -> CGLError ---
+	CGLDescribePixelFormat :: proc(pix: CGLPixelFormatObj, pix_num: GLint, attrib: CGLPixelFormatAttribute, value: ^GLint) -> CGLError ---
 
-		CGLReleasePixelFormat :: proc(pix: CGLPixelFormatObj) ---
+	CGLReleasePixelFormat :: proc(pix: CGLPixelFormatObj) ---
 
-		CGLRetainPixelFormat :: proc(pix: CGLPixelFormatObj) -> CGLPixelFormatObj ---
+	CGLRetainPixelFormat :: proc(pix: CGLPixelFormatObj) -> CGLPixelFormatObj ---
 
-		CGLGetPixelFormatRetainCount :: proc(pix: CGLPixelFormatObj) -> GLuint ---
+	CGLGetPixelFormatRetainCount :: proc(pix: CGLPixelFormatObj) -> GLuint ---
 
-		CGLQueryRendererInfo :: proc(display_mask: GLuint, rend: ^CGLRendererInfoObj, nrend: ^GLint) -> CGLError ---
+	CGLQueryRendererInfo :: proc(display_mask: GLuint, rend: ^CGLRendererInfoObj, nrend: ^GLint) -> CGLError ---
 
-		CGLDestroyRendererInfo :: proc(rend: CGLRendererInfoObj) -> CGLError ---
+	CGLDestroyRendererInfo :: proc(rend: CGLRendererInfoObj) -> CGLError ---
 
-		CGLDescribeRenderer :: proc(rend: CGLRendererInfoObj, rend_num: GLint, prop: CGLRendererProperty, value: ^GLint) -> CGLError ---
+	CGLDescribeRenderer :: proc(rend: CGLRendererInfoObj, rend_num: GLint, prop: CGLRendererProperty, value: ^GLint) -> CGLError ---
 
-		CGLCreateContext :: proc(pix: CGLPixelFormatObj, share: CGLContextObj, ctx: ^CGLContextObj) -> CGLError ---
+	CGLCreateContext :: proc(pix: CGLPixelFormatObj, share: CGLContextObj, ctx: ^CGLContextObj) -> CGLError ---
 
-		CGLDestroyContext :: proc(ctx: CGLContextObj) -> CGLError ---
+	CGLDestroyContext :: proc(ctx: CGLContextObj) -> CGLError ---
 
-		CGLCopyContext :: proc(src: CGLContextObj, dst: CGLContextObj, mask: GLbitfield) -> CGLError ---
+	CGLCopyContext :: proc(src: CGLContextObj, dst: CGLContextObj, mask: GLbitfield) -> CGLError ---
 
-		CGLRetainContext :: proc(ctx: CGLContextObj) -> CGLContextObj ---
+	CGLRetainContext :: proc(ctx: CGLContextObj) -> CGLContextObj ---
 
-		CGLReleaseContext :: proc(ctx: CGLContextObj) ---
+	CGLReleaseContext :: proc(ctx: CGLContextObj) ---
 
-		CGLGetContextRetainCount :: proc(ctx: CGLContextObj) -> GLuint ---
+	CGLGetContextRetainCount :: proc(ctx: CGLContextObj) -> GLuint ---
 
-		CGLGetPixelFormat :: proc(ctx: CGLContextObj) -> CGLPixelFormatObj ---
+	CGLGetPixelFormat :: proc(ctx: CGLContextObj) -> CGLPixelFormatObj ---
 
-		CGLCreatePBuffer :: proc(width: GLsizei, height: GLsizei, target: GLenum, internalFormat: GLenum, max_level: GLint, pbuffer: ^CGLPBufferObj) -> CGLError ---
+	CGLCreatePBuffer :: proc(width: GLsizei, height: GLsizei, target: GLenum, internalFormat: GLenum, max_level: GLint, pbuffer: ^CGLPBufferObj) -> CGLError ---
 
-		CGLDestroyPBuffer :: proc(pbuffer: CGLPBufferObj) -> CGLError ---
+	CGLDestroyPBuffer :: proc(pbuffer: CGLPBufferObj) -> CGLError ---
 
-		CGLDescribePBuffer :: proc(obj: CGLPBufferObj, width: ^GLsizei, height: ^GLsizei, target: ^GLenum, internalFormat: ^GLenum, mipmap: ^GLint) -> CGLError ---
+	CGLDescribePBuffer :: proc(obj: CGLPBufferObj, width: ^GLsizei, height: ^GLsizei, target: ^GLenum, internalFormat: ^GLenum, mipmap: ^GLint) -> CGLError ---
 
-		CGLTexImagePBuffer :: proc(ctx: CGLContextObj, pbuffer: CGLPBufferObj, source: GLenum) -> CGLError ---
+	CGLTexImagePBuffer :: proc(ctx: CGLContextObj, pbuffer: CGLPBufferObj, source: GLenum) -> CGLError ---
 
-		CGLRetainPBuffer :: proc(pbuffer: CGLPBufferObj) -> CGLPBufferObj ---
+	CGLRetainPBuffer :: proc(pbuffer: CGLPBufferObj) -> CGLPBufferObj ---
 
-		CGLReleasePBuffer :: proc(pbuffer: CGLPBufferObj) ---
+	CGLReleasePBuffer :: proc(pbuffer: CGLPBufferObj) ---
 
-		CGLGetPBufferRetainCount :: proc(pbuffer: CGLPBufferObj) -> GLuint ---
+	CGLGetPBufferRetainCount :: proc(pbuffer: CGLPBufferObj) -> GLuint ---
 
-		CGLSetOffScreen :: proc(ctx: CGLContextObj, width: GLsizei, height: GLsizei, rowbytes: GLint, baseaddr: rawptr) -> CGLError ---
+	CGLSetOffScreen :: proc(ctx: CGLContextObj, width: GLsizei, height: GLsizei, rowbytes: GLint, baseaddr: rawptr) -> CGLError ---
 
-		CGLGetOffScreen :: proc(ctx: CGLContextObj, width: ^GLsizei, height: ^GLsizei, rowbytes: ^GLint, baseaddr: ^rawptr) -> CGLError ---
+	CGLGetOffScreen :: proc(ctx: CGLContextObj, width: ^GLsizei, height: ^GLsizei, rowbytes: ^GLint, baseaddr: ^rawptr) -> CGLError ---
 
-		CGLSetFullScreen :: proc(ctx: CGLContextObj) -> CGLError ---
+	CGLSetFullScreen :: proc(ctx: CGLContextObj) -> CGLError ---
 
-		CGLSetFullScreenOnDisplay :: proc(ctx: CGLContextObj, display_mask: GLuint) -> CGLError ---
+	CGLSetFullScreenOnDisplay :: proc(ctx: CGLContextObj, display_mask: GLuint) -> CGLError ---
 
-		CGLSetPBuffer :: proc(ctx: CGLContextObj, pbuffer: CGLPBufferObj, face: GLenum, level: GLint, screen: GLint) -> CGLError ---
+	CGLSetPBuffer :: proc(ctx: CGLContextObj, pbuffer: CGLPBufferObj, face: GLenum, level: GLint, screen: GLint) -> CGLError ---
 
-		CGLGetPBuffer :: proc(ctx: CGLContextObj, pbuffer: ^CGLPBufferObj, face: ^GLenum, level: ^GLint, screen: ^GLint) -> CGLError ---
+	CGLGetPBuffer :: proc(ctx: CGLContextObj, pbuffer: ^CGLPBufferObj, face: ^GLenum, level: ^GLint, screen: ^GLint) -> CGLError ---
 
-		CGLClearDrawable :: proc(ctx: CGLContextObj) -> CGLError ---
+	CGLClearDrawable :: proc(ctx: CGLContextObj) -> CGLError ---
 
-		CGLFlushDrawable :: proc(ctx: CGLContextObj) -> CGLError ---
+	CGLFlushDrawable :: proc(ctx: CGLContextObj) -> CGLError ---
 
-		CGLEnable :: proc(ctx: CGLContextObj, pname: CGLContextEnable) -> CGLError ---
+	CGLEnable :: proc(ctx: CGLContextObj, pname: CGLContextEnable) -> CGLError ---
 
-		CGLDisable :: proc(ctx: CGLContextObj, pname: CGLContextEnable) -> CGLError ---
+	CGLDisable :: proc(ctx: CGLContextObj, pname: CGLContextEnable) -> CGLError ---
 
-		CGLIsEnabled :: proc(ctx: CGLContextObj, pname: CGLContextEnable, enable: ^GLint) -> CGLError ---
+	CGLIsEnabled :: proc(ctx: CGLContextObj, pname: CGLContextEnable, enable: ^GLint) -> CGLError ---
 
-		CGLSetParameter :: proc(ctx: CGLContextObj, pname: CGLContextParameter, params: ^GLint) -> CGLError ---
+	CGLSetParameter :: proc(ctx: CGLContextObj, pname: CGLContextParameter, params: ^GLint) -> CGLError ---
 
-		CGLGetParameter :: proc(ctx: CGLContextObj, pname: CGLContextParameter, params: ^GLint) -> CGLError ---
+	CGLGetParameter :: proc(ctx: CGLContextObj, pname: CGLContextParameter, params: ^GLint) -> CGLError ---
 
-		CGLSetVirtualScreen :: proc(ctx: CGLContextObj, screen: GLint) -> CGLError ---
+	CGLSetVirtualScreen :: proc(ctx: CGLContextObj, screen: GLint) -> CGLError ---
 
-		CGLGetVirtualScreen :: proc(ctx: CGLContextObj, screen: ^GLint) -> CGLError ---
+	CGLGetVirtualScreen :: proc(ctx: CGLContextObj, screen: ^GLint) -> CGLError ---
 
-		CGLUpdateContext :: proc(ctx: CGLContextObj) -> CGLError ---
+	CGLUpdateContext :: proc(ctx: CGLContextObj) -> CGLError ---
 
-		CGLSetGlobalOption :: proc(pname: CGLGlobalOption, params: ^GLint) -> CGLError ---
+	CGLSetGlobalOption :: proc(pname: CGLGlobalOption, params: ^GLint) -> CGLError ---
 
-		CGLGetGlobalOption :: proc(pname: CGLGlobalOption, params: ^GLint) -> CGLError ---
+	CGLGetGlobalOption :: proc(pname: CGLGlobalOption, params: ^GLint) -> CGLError ---
 
-		CGLSetOption :: proc(pname: CGLGlobalOption, param: GLint) -> CGLError ---
+	CGLSetOption :: proc(pname: CGLGlobalOption, param: GLint) -> CGLError ---
 
-		CGLGetOption :: proc(pname: CGLGlobalOption, param: ^GLint) -> CGLError ---
+	CGLGetOption :: proc(pname: CGLGlobalOption, param: ^GLint) -> CGLError ---
 
-		CGLLockContext :: proc(ctx: CGLContextObj) -> CGLError ---
+	CGLLockContext :: proc(ctx: CGLContextObj) -> CGLError ---
 
-		CGLUnlockContext :: proc(ctx: CGLContextObj) -> CGLError ---
+	CGLUnlockContext :: proc(ctx: CGLContextObj) -> CGLError ---
 
-		CGLGetVersion :: proc(majorvers: ^GLint, minorvers: ^GLint) ---
+	CGLGetVersion :: proc(majorvers: ^GLint, minorvers: ^GLint) ---
 
-		CGLErrorString :: proc(error: CGLError) -> cstring ---
-	}
+	CGLErrorString :: proc(error: CGLError) -> cstring ---
 
 	@(link_name="CACurrentMediaTime")
 	CurrentMediaTime :: proc() -> CF.TimeInterval ---
@@ -555,67 +538,65 @@ foreign lib {
 
 
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	GLRendererGenericID        :: 131584
-	GLRendererGenericFloatID   :: 132096
-	GLRendererAppleSWID        :: 132608
-	GLRendererATIRage128ID     :: 135168
-	GLRendererATIRadeonID      :: 135680
-	GLRendererATIRageProID     :: 136192
-	GLRendererATIRadeon8500ID  :: 136704
-	GLRendererATIRadeon9700ID  :: 137216
-	GLRendererATIRadeonX1000ID :: 137472
-	GLRendererATIRadeonX2000ID :: 137728
-	GLRendererATIRadeonX3000ID :: 137984
-	GLRendererATIRadeonX4000ID :: 138240
-	GLRendererGeForce2MXID     :: 139264
-	GLRendererGeForce3ID       :: 139776
-	GLRendererGeForceFXID      :: 140288
-	GLRendererGeForce8xxxID    :: 140800
-	GLRendererGeForceID        :: 141056
-	GLRendererVTBladeXP2ID     :: 143360
-	GLRendererIntel900ID       :: 147456
-	GLRendererIntelX3100ID     :: 147968
-	GLRendererIntelHDID        :: 148224
-	GLRendererIntelHD4000ID    :: 148480
-	GLRendererIntelHD5000ID    :: 148736
-	GLRendererMesa3DFXID       :: 262144
-	CGLContextObj :: distinct ^_CGLContextObject
-	CGLPixelFormatObj :: distinct ^_CGLPixelFormatObject
-	CGLRendererInfoObj :: distinct ^_CGLRendererInfoObject
-	CGLPBufferObj :: distinct ^_CGLPBufferObject
-	GLbitfield :: distinct cffi.uint32_t
-	GLboolean :: distinct cffi.uint8_t
-	GLbyte :: distinct cffi.int8_t
-	GLclampf :: distinct cffi.float
-	GLenum :: distinct cffi.uint32_t
-	GLfloat :: distinct cffi.float
-	GLint :: distinct cffi.int32_t
-	GLshort :: distinct cffi.int16_t
-	GLsizei :: distinct cffi.int32_t
-	GLubyte :: distinct cffi.uint8_t
-	GLuint :: distinct cffi.uint32_t
-	GLushort :: distinct cffi.uint16_t
-	GLchar :: distinct cffi.char
-	GLcharARB :: distinct cffi.char
-	GLhandleARB :: distinct rawptr
-	GLdouble :: distinct cffi.double
-	GLclampd :: distinct cffi.double
-	GLfixed :: distinct cffi.int32_t
-	GLhalf :: distinct cffi.uint16_t
-	GLhalfARB :: distinct cffi.uint16_t
-	GLint64 :: distinct cffi.int64_t
-	GLsync :: distinct ^__GLsync
-	GLuint64 :: distinct cffi.uint64_t
-	GLint64EXT :: distinct cffi.int64_t
-	GLuint64EXT :: distinct cffi.uint64_t
-	GLintptr :: distinct cffi.intptr_t
-	GLsizeiptr :: distinct cffi.intptr_t
-	GLintptrARB :: distinct cffi.intptr_t
-	GLsizeiptrARB :: distinct cffi.intptr_t
-	CGLShareGroupObj :: distinct ^CGLShareGroupRec
-	cl_device_id :: distinct ^_cl_device_id
-}
+GLRendererGenericID        :: 131584
+GLRendererGenericFloatID   :: 132096
+GLRendererAppleSWID        :: 132608
+GLRendererATIRage128ID     :: 135168
+GLRendererATIRadeonID      :: 135680
+GLRendererATIRageProID     :: 136192
+GLRendererATIRadeon8500ID  :: 136704
+GLRendererATIRadeon9700ID  :: 137216
+GLRendererATIRadeonX1000ID :: 137472
+GLRendererATIRadeonX2000ID :: 137728
+GLRendererATIRadeonX3000ID :: 137984
+GLRendererATIRadeonX4000ID :: 138240
+GLRendererGeForce2MXID     :: 139264
+GLRendererGeForce3ID       :: 139776
+GLRendererGeForceFXID      :: 140288
+GLRendererGeForce8xxxID    :: 140800
+GLRendererGeForceID        :: 141056
+GLRendererVTBladeXP2ID     :: 143360
+GLRendererIntel900ID       :: 147456
+GLRendererIntelX3100ID     :: 147968
+GLRendererIntelHDID        :: 148224
+GLRendererIntelHD4000ID    :: 148480
+GLRendererIntelHD5000ID    :: 148736
+GLRendererMesa3DFXID       :: 262144
+CGLContextObj :: distinct ^_CGLContextObject
+CGLPixelFormatObj :: distinct ^_CGLPixelFormatObject
+CGLRendererInfoObj :: distinct ^_CGLRendererInfoObject
+CGLPBufferObj :: distinct ^_CGLPBufferObject
+GLbitfield :: distinct cffi.uint32_t
+GLboolean :: distinct cffi.uint8_t
+GLbyte :: distinct cffi.int8_t
+GLclampf :: distinct cffi.float
+GLenum :: distinct cffi.uint32_t
+GLfloat :: distinct cffi.float
+GLint :: distinct cffi.int32_t
+GLshort :: distinct cffi.int16_t
+GLsizei :: distinct cffi.int32_t
+GLubyte :: distinct cffi.uint8_t
+GLuint :: distinct cffi.uint32_t
+GLushort :: distinct cffi.uint16_t
+GLchar :: distinct cffi.char
+GLcharARB :: distinct cffi.char
+GLhandleARB :: distinct rawptr
+GLdouble :: distinct cffi.double
+GLclampd :: distinct cffi.double
+GLfixed :: distinct cffi.int32_t
+GLhalf :: distinct cffi.uint16_t
+GLhalfARB :: distinct cffi.uint16_t
+GLint64 :: distinct cffi.int64_t
+GLsync :: distinct ^__GLsync
+GLuint64 :: distinct cffi.uint64_t
+GLint64EXT :: distinct cffi.int64_t
+GLuint64EXT :: distinct cffi.uint64_t
+GLintptr :: distinct cffi.intptr_t
+GLsizeiptr :: distinct cffi.intptr_t
+GLintptrARB :: distinct cffi.intptr_t
+GLsizeiptrARB :: distinct cffi.intptr_t
+CGLShareGroupObj :: distinct ^CGLShareGroupRec
+cl_device_id :: distinct ^_cl_device_id
 MediaTimingFillMode :: distinct ^NS.String
 LayerContentsGravity :: distinct ^NS.String
 LayerContentsFormat :: distinct ^NS.String
@@ -640,181 +621,173 @@ TextLayerTruncationMode :: distinct ^NS.String
 TextLayerAlignmentMode :: distinct ^NS.String
 ValueFunctionName :: distinct ^NS.String
 
-when ODIN_PLATFORM_SUBTARGET_IOS {
-	EAGLRenderingAPI :: enum cffi.ulong {
-		OpenGLES1 = 1,
-		OpenGLES2 = 2,
-		OpenGLES3 = 3,
-	}
+
+
+CGLPixelFormatAttribute :: enum cffi.uint {
+	AllRenderers                       = 1,
+	TripleBuffer                       = 3,
+	DoubleBuffer                       = 5,
+	ColorSize                          = 8,
+	AlphaSize                          = 11,
+	DepthSize                          = 12,
+	StencilSize                        = 13,
+	MinimumPolicy                      = 51,
+	MaximumPolicy                      = 52,
+	SampleBuffers                      = 55,
+	Samples                            = 56,
+	ColorFloat                         = 58,
+	Multisample                        = 59,
+	Supersample                        = 60,
+	SampleAlpha                        = 61,
+	RendererID                         = 70,
+	NoRecovery                         = 72,
+	Accelerated                        = 73,
+	ClosestPolicy                      = 74,
+	BackingStore                       = 76,
+	BackingVolatile                    = 77,
+	DisplayMask                        = 84,
+	AllowOfflineRenderers              = 96,
+	AcceleratedCompute                 = 97,
+	OpenGLProfile                      = 99,
+	SupportsAutomaticGraphicsSwitching = 101,
+	VirtualScreenCount                 = 128,
+	AuxBuffers                         = 7,
+	AccumSize                          = 14,
+	AuxDepthStencil                    = 57,
+	Stereo                             = 6,
+	OffScreen                          = 53,
+	Window                             = 80,
+	Compliant                          = 83,
+	PBuffer                            = 90,
+	RemotePBuffer                      = 91,
+	SingleRenderer                     = 71,
+	Robust                             = 75,
+	MPSafe                             = 78,
+	MultiScreen                        = 81,
+	FullScreen                         = 54,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	CGLPixelFormatAttribute :: enum cffi.uint {
-		AllRenderers                       = 1,
-		TripleBuffer                       = 3,
-		DoubleBuffer                       = 5,
-		ColorSize                          = 8,
-		AlphaSize                          = 11,
-		DepthSize                          = 12,
-		StencilSize                        = 13,
-		MinimumPolicy                      = 51,
-		MaximumPolicy                      = 52,
-		SampleBuffers                      = 55,
-		Samples                            = 56,
-		ColorFloat                         = 58,
-		Multisample                        = 59,
-		Supersample                        = 60,
-		SampleAlpha                        = 61,
-		RendererID                         = 70,
-		NoRecovery                         = 72,
-		Accelerated                        = 73,
-		ClosestPolicy                      = 74,
-		BackingStore                       = 76,
-		BackingVolatile                    = 77,
-		DisplayMask                        = 84,
-		AllowOfflineRenderers              = 96,
-		AcceleratedCompute                 = 97,
-		OpenGLProfile                      = 99,
-		SupportsAutomaticGraphicsSwitching = 101,
-		VirtualScreenCount                 = 128,
-		AuxBuffers                         = 7,
-		AccumSize                          = 14,
-		AuxDepthStencil                    = 57,
-		Stereo                             = 6,
-		OffScreen                          = 53,
-		Window                             = 80,
-		Compliant                          = 83,
-		PBuffer                            = 90,
-		RemotePBuffer                      = 91,
-		SingleRenderer                     = 71,
-		Robust                             = 75,
-		MPSafe                             = 78,
-		MultiScreen                        = 81,
-		FullScreen                         = 54,
-	}
+CGLRendererProperty :: enum cffi.uint {
+	OffScreen              = 53,
+	RendererID             = 70,
+	Accelerated            = 73,
+	BackingStore           = 76,
+	Window                 = 80,
+	Compliant              = 83,
+	DisplayMask            = 84,
+	BufferModes            = 100,
+	ColorModes             = 103,
+	AccumModes             = 104,
+	DepthModes             = 105,
+	StencilModes           = 106,
+	MaxAuxBuffers          = 107,
+	MaxSampleBuffers       = 108,
+	MaxSamples             = 109,
+	SampleModes            = 110,
+	SampleAlpha            = 111,
+	GPUVertProcCapable     = 122,
+	GPUFragProcCapable     = 123,
+	RendererCount          = 128,
+	Online                 = 129,
+	AcceleratedCompute     = 130,
+	VideoMemoryMegabytes   = 131,
+	TextureMemoryMegabytes = 132,
+	MajorGLVersion         = 133,
+	RegistryIDLow          = 140,
+	RegistryIDHigh         = 141,
+	Removable              = 142,
+	Robust                 = 75,
+	MPSafe                 = 78,
+	MultiScreen            = 81,
+	FullScreen             = 54,
+	VideoMemory            = 120,
+	TextureMemory          = 121,
+}
 
-	CGLRendererProperty :: enum cffi.uint {
-		OffScreen              = 53,
-		RendererID             = 70,
-		Accelerated            = 73,
-		BackingStore           = 76,
-		Window                 = 80,
-		Compliant              = 83,
-		DisplayMask            = 84,
-		BufferModes            = 100,
-		ColorModes             = 103,
-		AccumModes             = 104,
-		DepthModes             = 105,
-		StencilModes           = 106,
-		MaxAuxBuffers          = 107,
-		MaxSampleBuffers       = 108,
-		MaxSamples             = 109,
-		SampleModes            = 110,
-		SampleAlpha            = 111,
-		GPUVertProcCapable     = 122,
-		GPUFragProcCapable     = 123,
-		RendererCount          = 128,
-		Online                 = 129,
-		AcceleratedCompute     = 130,
-		VideoMemoryMegabytes   = 131,
-		TextureMemoryMegabytes = 132,
-		MajorGLVersion         = 133,
-		RegistryIDLow          = 140,
-		RegistryIDHigh         = 141,
-		Removable              = 142,
-		Robust                 = 75,
-		MPSafe                 = 78,
-		MultiScreen            = 81,
-		FullScreen             = 54,
-		VideoMemory            = 120,
-		TextureMemory          = 121,
-	}
+CGLContextEnable :: enum cffi.uint {
+	SwapRectangle           = 201,
+	SwapLimit               = 203,
+	Rasterization           = 221,
+	StateValidation         = 301,
+	SurfaceBackingSize      = 305,
+	DisplayListOptimization = 307,
+	MPEngine                = 313,
+	CrashOnRemovedFunctions = 316,
+}
 
-	CGLContextEnable :: enum cffi.uint {
-		SwapRectangle           = 201,
-		SwapLimit               = 203,
-		Rasterization           = 221,
-		StateValidation         = 301,
-		SurfaceBackingSize      = 305,
-		DisplayListOptimization = 307,
-		MPEngine                = 313,
-		CrashOnRemovedFunctions = 316,
-	}
+CGLGPURestartStatus :: enum cffi.uint {
+	None        = 0,
+	Caused      = 1,
+	Blacklisted = 2,
+	Denied      = 2,
+}
 
-	CGLGPURestartStatus :: enum cffi.uint {
-		None        = 0,
-		Caused      = 1,
-		Blacklisted = 2,
-		Denied      = 2,
-	}
+CGLContextParameter :: enum cffi.uint {
+	SwapRectangle                      = 200,
+	SwapInterval                       = 222,
+	DispatchTableSize                  = 224,
+	ClientStorage                      = 226,
+	SurfaceTexture                     = 228,
+	SurfaceOrder                       = 235,
+	SurfaceOpacity                     = 236,
+	SurfaceBackingSize                 = 304,
+	SurfaceSurfaceVolatile             = 306,
+	ReclaimResources                   = 308,
+	CurrentRendererID                  = 309,
+	GPUVertexProcessing                = 310,
+	GPUFragmentProcessing              = 311,
+	HasDrawable                        = 314,
+	MPSwapsInFlight                    = 315,
+	GPURestartStatus                   = 317,
+	AbortOnGPURestartStatusBlacklisted = 318,
+	AbortOnGPURestartStatusDenied      = 318,
+	SupportGPURestart                  = 319,
+	SupportSeparateAddressSpace        = 320,
+	ContextPriorityRequest             = 608,
+}
 
-	CGLContextParameter :: enum cffi.uint {
-		SwapRectangle                      = 200,
-		SwapInterval                       = 222,
-		DispatchTableSize                  = 224,
-		ClientStorage                      = 226,
-		SurfaceTexture                     = 228,
-		SurfaceOrder                       = 235,
-		SurfaceOpacity                     = 236,
-		SurfaceBackingSize                 = 304,
-		SurfaceSurfaceVolatile             = 306,
-		ReclaimResources                   = 308,
-		CurrentRendererID                  = 309,
-		GPUVertexProcessing                = 310,
-		GPUFragmentProcessing              = 311,
-		HasDrawable                        = 314,
-		MPSwapsInFlight                    = 315,
-		GPURestartStatus                   = 317,
-		AbortOnGPURestartStatusBlacklisted = 318,
-		AbortOnGPURestartStatusDenied      = 318,
-		SupportGPURestart                  = 319,
-		SupportSeparateAddressSpace        = 320,
-		ContextPriorityRequest             = 608,
-	}
+CGLCPContextPriorityRequest :: enum cffi.uint {
+	High   = 0,
+	Normal = 1,
+	Low    = 2,
+}
 
-	CGLCPContextPriorityRequest :: enum cffi.uint {
-		High   = 0,
-		Normal = 1,
-		Low    = 2,
-	}
+CGLGlobalOption :: enum cffi.uint {
+	FormatCacheSize  = 501,
+	ClearFormatCache = 502,
+	RetainRenderers  = 503,
+	UseBuildCache    = 506,
+	ResetLibrary     = 504,
+	UseErrorHandler  = 505,
+}
 
-	CGLGlobalOption :: enum cffi.uint {
-		FormatCacheSize  = 501,
-		ClearFormatCache = 502,
-		RetainRenderers  = 503,
-		UseBuildCache    = 506,
-		ResetLibrary     = 504,
-		UseErrorHandler  = 505,
-	}
+CGLOpenGLProfile :: enum cffi.uint {
+	Legacy    = 4096,
+	_3_2_Core = 12800,
+	GL3_Core  = 12800,
+	GL4_Core  = 16640,
+}
 
-	CGLOpenGLProfile :: enum cffi.uint {
-		Legacy    = 4096,
-		_3_2_Core = 12800,
-		GL3_Core  = 12800,
-		GL4_Core  = 16640,
-	}
-
-	CGLError :: enum cffi.uint {
-		NoError         = 0,
-		BadAttribute    = 10000,
-		BadProperty     = 10001,
-		BadPixelFormat  = 10002,
-		BadRendererInfo = 10003,
-		BadContext      = 10004,
-		BadDrawable     = 10005,
-		BadDisplay      = 10006,
-		BadState        = 10007,
-		BadValue        = 10008,
-		BadMatch        = 10009,
-		BadEnumeration  = 10010,
-		BadOffScreen    = 10011,
-		BadFullScreen   = 10012,
-		BadWindow       = 10013,
-		BadAddress      = 10014,
-		BadCodeModule   = 10015,
-		BadAlloc        = 10016,
-		BadConnection   = 10017,
-	}
+CGLError :: enum cffi.uint {
+	NoError         = 0,
+	BadAttribute    = 10000,
+	BadProperty     = 10001,
+	BadPixelFormat  = 10002,
+	BadRendererInfo = 10003,
+	BadContext      = 10004,
+	BadDrawable     = 10005,
+	BadDisplay      = 10006,
+	BadState        = 10007,
+	BadValue        = 10008,
+	BadMatch        = 10009,
+	BadEnumeration  = 10010,
+	BadOffScreen    = 10011,
+	BadFullScreen   = 10012,
+	BadWindow       = 10013,
+	BadAddress      = 10014,
+	BadCodeModule   = 10015,
+	BadAlloc        = 10016,
+	BadConnection   = 10017,
 }
 
 AutoresizingMaskFlag :: enum cffi.uint {
@@ -857,21 +830,19 @@ ConstraintAttribute :: enum cffi.int {
 	Height = 7,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	_CGLContextObject :: struct {}
+_CGLContextObject :: struct {}
 
-	_CGLPixelFormatObject :: struct {}
+_CGLPixelFormatObject :: struct {}
 
-	_CGLRendererInfoObject :: struct {}
+_CGLRendererInfoObject :: struct {}
 
-	_CGLPBufferObject :: struct {}
+_CGLPBufferObject :: struct {}
 
-	__GLsync :: struct {}
+__GLsync :: struct {}
 
-	CGLShareGroupRec :: struct {}
+CGLShareGroupRec :: struct {}
 
-	_cl_device_id :: struct {}
-}
+_cl_device_id :: struct {}
 
 Transform3D :: struct #align (8) {
 	m11: CG.Float,

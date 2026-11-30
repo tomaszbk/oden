@@ -2,13 +2,8 @@ package sdl2
 
 import "core:c"
 
-when ODIN_OS == .Windows {
-	@(ignore_duplicates)
-	foreign import lib "SDL2.lib"
-} else {
-	@(ignore_duplicates)
-	foreign import lib "system:SDL2"
-}
+@(ignore_duplicates)
+foreign import lib "system:SDL2"
 
 Joystick :: struct {}
 

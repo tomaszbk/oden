@@ -122,10 +122,8 @@ foreign lib {
 	@(objc_type=Object, objc_selector="classForCoder", objc_name="classForCoder")
 	Object_classForCoder :: proc(self: ^Object) -> Class ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Object, objc_selector="poseAsClass:", objc_name="poseAsClass", objc_is_class_method=true)
-		Object_poseAsClass :: proc(aClass: Class) ---
-	}
+	@(objc_type=Object, objc_selector="poseAsClass:", objc_name="poseAsClass", objc_is_class_method=true)
+	Object_poseAsClass :: proc(aClass: Class) ---
 
 	@(objc_type=Object, objc_selector="autoContentAccessingProxy", objc_name="autoContentAccessingProxy")
 	Object_autoContentAccessingProxy :: proc(self: ^Object) -> id ---
@@ -148,19 +146,17 @@ foreign lib {
 	@(objc_type=Object, objc_selector="cancelPreviousPerformRequestsWithTarget:", objc_name="cancelPreviousPerformRequestsWithTarget_", objc_is_class_method=true)
 	Object_cancelPreviousPerformRequestsWithTarget_ :: proc(aTarget: id) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Object, objc_selector="URL:resourceDataDidBecomeAvailable:", objc_name="URL_resourceDataDidBecomeAvailable")
-		Object_URL_resourceDataDidBecomeAvailable :: proc(self: ^Object, sender: ^URL, newBytes: ^Data) ---
+	@(objc_type=Object, objc_selector="URL:resourceDataDidBecomeAvailable:", objc_name="URL_resourceDataDidBecomeAvailable")
+	Object_URL_resourceDataDidBecomeAvailable :: proc(self: ^Object, sender: ^URL, newBytes: ^Data) ---
 
-		@(objc_type=Object, objc_selector="URLResourceDidFinishLoading:", objc_name="URLResourceDidFinishLoading")
-		Object_URLResourceDidFinishLoading :: proc(self: ^Object, sender: ^URL) ---
+	@(objc_type=Object, objc_selector="URLResourceDidFinishLoading:", objc_name="URLResourceDidFinishLoading")
+	Object_URLResourceDidFinishLoading :: proc(self: ^Object, sender: ^URL) ---
 
-		@(objc_type=Object, objc_selector="URLResourceDidCancelLoading:", objc_name="URLResourceDidCancelLoading")
-		Object_URLResourceDidCancelLoading :: proc(self: ^Object, sender: ^URL) ---
+	@(objc_type=Object, objc_selector="URLResourceDidCancelLoading:", objc_name="URLResourceDidCancelLoading")
+	Object_URLResourceDidCancelLoading :: proc(self: ^Object, sender: ^URL) ---
 
-		@(objc_type=Object, objc_selector="URL:resourceDidFailLoadingWithReason:", objc_name="URL_resourceDidFailLoadingWithReason")
-		Object_URL_resourceDidFailLoadingWithReason :: proc(self: ^Object, sender: ^URL, reason: ^String) ---
-	}
+	@(objc_type=Object, objc_selector="URL:resourceDidFailLoadingWithReason:", objc_name="URL_resourceDidFailLoadingWithReason")
+	Object_URL_resourceDidFailLoadingWithReason :: proc(self: ^Object, sender: ^URL, reason: ^String) ---
 
 	@(objc_type=Object, objc_selector="fileManager:shouldProceedAfterError:", objc_name="fileManager_shouldProceedAfterError")
 	Object_fileManager_shouldProceedAfterError :: proc(self: ^Object, fm: ^FileManager, errorInfo: ^Dictionary) -> bool ---
@@ -294,10 +290,8 @@ foreign lib {
 	@(objc_type=Object, objc_selector="setObservationInfo:", objc_name="setObservationInfo")
 	Object_setObservationInfo :: proc(self: ^Object, observationInfo: rawptr) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Object, objc_selector="setKeys:triggerChangeNotificationsForDependentKey:", objc_name="setKeys", objc_is_class_method=true)
-		Object_setKeys :: proc(keys: ^Array, dependentKey: ^String) ---
-	}
+	@(objc_type=Object, objc_selector="setKeys:triggerChangeNotificationsForDependentKey:", objc_name="setKeys", objc_is_class_method=true)
+	Object_setKeys :: proc(keys: ^Array, dependentKey: ^String) ---
 
 	@(objc_type=Object, objc_selector="setSharedObservers:", objc_name="setSharedObservers")
 	Object_setSharedObservers :: proc(self: ^Object, sharedObservers: ^KeyValueSharedObserversSnapshot) ---
@@ -329,152 +323,148 @@ foreign lib {
 	@(objc_type=Object, objc_selector="performSelectorInBackground:withObject:", objc_name="performSelectorInBackground")
 	Object_performSelectorInBackground :: proc(self: ^Object, aSelector: SEL, arg: id) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Object, objc_selector="replacementObjectForArchiver:", objc_name="replacementObjectForArchiver")
-		Object_replacementObjectForArchiver :: proc(self: ^Object, archiver: ^Archiver) -> id ---
+	@(objc_type=Object, objc_selector="replacementObjectForArchiver:", objc_name="replacementObjectForArchiver")
+	Object_replacementObjectForArchiver :: proc(self: ^Object, archiver: ^Archiver) -> id ---
 
-		@(objc_type=Object, objc_selector="classForArchiver", objc_name="classForArchiver")
-		Object_classForArchiver :: proc(self: ^Object) -> Class ---
+	@(objc_type=Object, objc_selector="classForArchiver", objc_name="classForArchiver")
+	Object_classForArchiver :: proc(self: ^Object) -> Class ---
 
-		@(objc_type=Object, objc_selector="replacementObjectForPortCoder:", objc_name="replacementObjectForPortCoder")
-		Object_replacementObjectForPortCoder :: proc(self: ^Object, coder: ^PortCoder) -> id ---
+	@(objc_type=Object, objc_selector="replacementObjectForPortCoder:", objc_name="replacementObjectForPortCoder")
+	Object_replacementObjectForPortCoder :: proc(self: ^Object, coder: ^PortCoder) -> id ---
 
-		@(objc_type=Object, objc_selector="classForPortCoder", objc_name="classForPortCoder")
-		Object_classForPortCoder :: proc(self: ^Object) -> Class ---
+	@(objc_type=Object, objc_selector="classForPortCoder", objc_name="classForPortCoder")
+	Object_classForPortCoder :: proc(self: ^Object) -> Class ---
 
-		@(objc_type=Object, objc_selector="inverseForRelationshipKey:", objc_name="inverseForRelationshipKey")
-		Object_inverseForRelationshipKey :: proc(self: ^Object, relationshipKey: ^String) -> ^String ---
+	@(objc_type=Object, objc_selector="inverseForRelationshipKey:", objc_name="inverseForRelationshipKey")
+	Object_inverseForRelationshipKey :: proc(self: ^Object, relationshipKey: ^String) -> ^String ---
 
-		@(objc_type=Object, objc_selector="classDescription", objc_name="classDescription")
-		Object_classDescription :: proc(self: ^Object) -> ^ClassDescription ---
+	@(objc_type=Object, objc_selector="classDescription", objc_name="classDescription")
+	Object_classDescription :: proc(self: ^Object) -> ^ClassDescription ---
 
-		@(objc_type=Object, objc_selector="attributeKeys", objc_name="attributeKeys")
-		Object_attributeKeys :: proc(self: ^Object) -> ^Array ---
+	@(objc_type=Object, objc_selector="attributeKeys", objc_name="attributeKeys")
+	Object_attributeKeys :: proc(self: ^Object) -> ^Array ---
 
-		@(objc_type=Object, objc_selector="toOneRelationshipKeys", objc_name="toOneRelationshipKeys")
-		Object_toOneRelationshipKeys :: proc(self: ^Object) -> ^Array ---
+	@(objc_type=Object, objc_selector="toOneRelationshipKeys", objc_name="toOneRelationshipKeys")
+	Object_toOneRelationshipKeys :: proc(self: ^Object) -> ^Array ---
 
-		@(objc_type=Object, objc_selector="toManyRelationshipKeys", objc_name="toManyRelationshipKeys")
-		Object_toManyRelationshipKeys :: proc(self: ^Object) -> ^Array ---
+	@(objc_type=Object, objc_selector="toManyRelationshipKeys", objc_name="toManyRelationshipKeys")
+	Object_toManyRelationshipKeys :: proc(self: ^Object) -> ^Array ---
 
-		@(objc_type=Object, objc_selector="scriptingValueForSpecifier:", objc_name="scriptingValueForSpecifier")
-		Object_scriptingValueForSpecifier :: proc(self: ^Object, objectSpecifier: ^ScriptObjectSpecifier) -> id ---
+	@(objc_type=Object, objc_selector="scriptingValueForSpecifier:", objc_name="scriptingValueForSpecifier")
+	Object_scriptingValueForSpecifier :: proc(self: ^Object, objectSpecifier: ^ScriptObjectSpecifier) -> id ---
 
-		@(objc_type=Object, objc_selector="copyScriptingValue:forKey:withProperties:", objc_name="copyScriptingValue")
-		Object_copyScriptingValue :: proc(self: ^Object, value: id, key: ^String, properties: ^Dictionary) -> id ---
+	@(objc_type=Object, objc_selector="copyScriptingValue:forKey:withProperties:", objc_name="copyScriptingValue")
+	Object_copyScriptingValue :: proc(self: ^Object, value: id, key: ^String, properties: ^Dictionary) -> id ---
 
-		@(objc_type=Object, objc_selector="newScriptingObjectOfClass:forValueForKey:withContentsValue:properties:", objc_name="newScriptingObjectOfClass")
-		Object_newScriptingObjectOfClass :: proc(self: ^Object, objectClass: Class, key: ^String, contentsValue: id, properties: ^Dictionary) -> id ---
+	@(objc_type=Object, objc_selector="newScriptingObjectOfClass:forValueForKey:withContentsValue:properties:", objc_name="newScriptingObjectOfClass")
+	Object_newScriptingObjectOfClass :: proc(self: ^Object, objectClass: Class, key: ^String, contentsValue: id, properties: ^Dictionary) -> id ---
 
-		@(objc_type=Object, objc_selector="scriptingProperties", objc_name="scriptingProperties")
-		Object_scriptingProperties :: proc(self: ^Object) -> ^Dictionary ---
+	@(objc_type=Object, objc_selector="scriptingProperties", objc_name="scriptingProperties")
+	Object_scriptingProperties :: proc(self: ^Object) -> ^Dictionary ---
 
-		@(objc_type=Object, objc_selector="setScriptingProperties:", objc_name="setScriptingProperties")
-		Object_setScriptingProperties :: proc(self: ^Object, scriptingProperties: ^Dictionary) ---
+	@(objc_type=Object, objc_selector="setScriptingProperties:", objc_name="setScriptingProperties")
+	Object_setScriptingProperties :: proc(self: ^Object, scriptingProperties: ^Dictionary) ---
 
-		@(objc_type=Object, objc_selector="classCode", objc_name="classCode")
-		Object_classCode :: proc(self: ^Object) -> CF.FourCharCode ---
+	@(objc_type=Object, objc_selector="classCode", objc_name="classCode")
+	Object_classCode :: proc(self: ^Object) -> CF.FourCharCode ---
 
-		@(objc_type=Object, objc_selector="className", objc_name="className")
-		Object_className :: proc(self: ^Object) -> ^String ---
+	@(objc_type=Object, objc_selector="className", objc_name="className")
+	Object_className :: proc(self: ^Object) -> ^String ---
 
-		@(objc_type=Object, objc_selector="valueAtIndex:inPropertyWithKey:", objc_name="valueAtIndex")
-		Object_valueAtIndex :: proc(self: ^Object, index: UInteger, key: ^String) -> id ---
+	@(objc_type=Object, objc_selector="valueAtIndex:inPropertyWithKey:", objc_name="valueAtIndex")
+	Object_valueAtIndex :: proc(self: ^Object, index: UInteger, key: ^String) -> id ---
 
-		@(objc_type=Object, objc_selector="valueWithName:inPropertyWithKey:", objc_name="valueWithName")
-		Object_valueWithName :: proc(self: ^Object, name: ^String, key: ^String) -> id ---
+	@(objc_type=Object, objc_selector="valueWithName:inPropertyWithKey:", objc_name="valueWithName")
+	Object_valueWithName :: proc(self: ^Object, name: ^String, key: ^String) -> id ---
 
-		@(objc_type=Object, objc_selector="valueWithUniqueID:inPropertyWithKey:", objc_name="valueWithUniqueID")
-		Object_valueWithUniqueID :: proc(self: ^Object, uniqueID: id, key: ^String) -> id ---
+	@(objc_type=Object, objc_selector="valueWithUniqueID:inPropertyWithKey:", objc_name="valueWithUniqueID")
+	Object_valueWithUniqueID :: proc(self: ^Object, uniqueID: id, key: ^String) -> id ---
 
-		@(objc_type=Object, objc_selector="insertValue:atIndex:inPropertyWithKey:", objc_name="insertValue_atIndex_inPropertyWithKey")
-		Object_insertValue_atIndex_inPropertyWithKey :: proc(self: ^Object, value: id, index: UInteger, key: ^String) ---
+	@(objc_type=Object, objc_selector="insertValue:atIndex:inPropertyWithKey:", objc_name="insertValue_atIndex_inPropertyWithKey")
+	Object_insertValue_atIndex_inPropertyWithKey :: proc(self: ^Object, value: id, index: UInteger, key: ^String) ---
 
-		@(objc_type=Object, objc_selector="removeValueAtIndex:fromPropertyWithKey:", objc_name="removeValueAtIndex")
-		Object_removeValueAtIndex :: proc(self: ^Object, index: UInteger, key: ^String) ---
+	@(objc_type=Object, objc_selector="removeValueAtIndex:fromPropertyWithKey:", objc_name="removeValueAtIndex")
+	Object_removeValueAtIndex :: proc(self: ^Object, index: UInteger, key: ^String) ---
 
-		@(objc_type=Object, objc_selector="replaceValueAtIndex:inPropertyWithKey:withValue:", objc_name="replaceValueAtIndex")
-		Object_replaceValueAtIndex :: proc(self: ^Object, index: UInteger, key: ^String, value: id) ---
+	@(objc_type=Object, objc_selector="replaceValueAtIndex:inPropertyWithKey:withValue:", objc_name="replaceValueAtIndex")
+	Object_replaceValueAtIndex :: proc(self: ^Object, index: UInteger, key: ^String, value: id) ---
 
-		@(objc_type=Object, objc_selector="insertValue:inPropertyWithKey:", objc_name="insertValue_inPropertyWithKey")
-		Object_insertValue_inPropertyWithKey :: proc(self: ^Object, value: id, key: ^String) ---
+	@(objc_type=Object, objc_selector="insertValue:inPropertyWithKey:", objc_name="insertValue_inPropertyWithKey")
+	Object_insertValue_inPropertyWithKey :: proc(self: ^Object, value: id, key: ^String) ---
 
-		@(objc_type=Object, objc_selector="coerceValue:forKey:", objc_name="coerceValue")
-		Object_coerceValue :: proc(self: ^Object, value: id, key: ^String) -> id ---
+	@(objc_type=Object, objc_selector="coerceValue:forKey:", objc_name="coerceValue")
+	Object_coerceValue :: proc(self: ^Object, value: id, key: ^String) -> id ---
 
-		@(objc_type=Object, objc_selector="indicesOfObjectsByEvaluatingObjectSpecifier:", objc_name="indicesOfObjectsByEvaluatingObjectSpecifier")
-		Object_indicesOfObjectsByEvaluatingObjectSpecifier :: proc(self: ^Object, specifier: ^ScriptObjectSpecifier) -> ^Array ---
+	@(objc_type=Object, objc_selector="indicesOfObjectsByEvaluatingObjectSpecifier:", objc_name="indicesOfObjectsByEvaluatingObjectSpecifier")
+	Object_indicesOfObjectsByEvaluatingObjectSpecifier :: proc(self: ^Object, specifier: ^ScriptObjectSpecifier) -> ^Array ---
 
-		@(objc_type=Object, objc_selector="objectSpecifier", objc_name="objectSpecifier")
-		Object_objectSpecifier :: proc(self: ^Object) -> ^ScriptObjectSpecifier ---
+	@(objc_type=Object, objc_selector="objectSpecifier", objc_name="objectSpecifier")
+	Object_objectSpecifier :: proc(self: ^Object) -> ^ScriptObjectSpecifier ---
 
-		@(objc_type=Object, objc_selector="isEqualTo:", objc_name="isEqualTo")
-		Object_isEqualTo :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="isEqualTo:", objc_name="isEqualTo")
+	Object_isEqualTo :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="isLessThanOrEqualTo:", objc_name="isLessThanOrEqualTo")
-		Object_isLessThanOrEqualTo :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="isLessThanOrEqualTo:", objc_name="isLessThanOrEqualTo")
+	Object_isLessThanOrEqualTo :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="isLessThan:", objc_name="isLessThan")
-		Object_isLessThan :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="isLessThan:", objc_name="isLessThan")
+	Object_isLessThan :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="isGreaterThanOrEqualTo:", objc_name="isGreaterThanOrEqualTo")
-		Object_isGreaterThanOrEqualTo :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="isGreaterThanOrEqualTo:", objc_name="isGreaterThanOrEqualTo")
+	Object_isGreaterThanOrEqualTo :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="isGreaterThan:", objc_name="isGreaterThan")
-		Object_isGreaterThan :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="isGreaterThan:", objc_name="isGreaterThan")
+	Object_isGreaterThan :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="isNotEqualTo:", objc_name="isNotEqualTo")
-		Object_isNotEqualTo :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="isNotEqualTo:", objc_name="isNotEqualTo")
+	Object_isNotEqualTo :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="doesContain:", objc_name="doesContain")
-		Object_doesContain :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="doesContain:", objc_name="doesContain")
+	Object_doesContain :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="isLike:", objc_name="isLike")
-		Object_isLike :: proc(self: ^Object, object: ^String) -> bool ---
+	@(objc_type=Object, objc_selector="isLike:", objc_name="isLike")
+	Object_isLike :: proc(self: ^Object, object: ^String) -> bool ---
 
-		@(objc_type=Object, objc_selector="isCaseInsensitiveLike:", objc_name="isCaseInsensitiveLike")
-		Object_isCaseInsensitiveLike :: proc(self: ^Object, object: ^String) -> bool ---
+	@(objc_type=Object, objc_selector="isCaseInsensitiveLike:", objc_name="isCaseInsensitiveLike")
+	Object_isCaseInsensitiveLike :: proc(self: ^Object, object: ^String) -> bool ---
 
-		@(objc_type=Object, objc_selector="scriptingIsEqualTo:", objc_name="scriptingIsEqualTo")
-		Object_scriptingIsEqualTo :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="scriptingIsEqualTo:", objc_name="scriptingIsEqualTo")
+	Object_scriptingIsEqualTo :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="scriptingIsLessThanOrEqualTo:", objc_name="scriptingIsLessThanOrEqualTo")
-		Object_scriptingIsLessThanOrEqualTo :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="scriptingIsLessThanOrEqualTo:", objc_name="scriptingIsLessThanOrEqualTo")
+	Object_scriptingIsLessThanOrEqualTo :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="scriptingIsLessThan:", objc_name="scriptingIsLessThan")
-		Object_scriptingIsLessThan :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="scriptingIsLessThan:", objc_name="scriptingIsLessThan")
+	Object_scriptingIsLessThan :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="scriptingIsGreaterThanOrEqualTo:", objc_name="scriptingIsGreaterThanOrEqualTo")
-		Object_scriptingIsGreaterThanOrEqualTo :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="scriptingIsGreaterThanOrEqualTo:", objc_name="scriptingIsGreaterThanOrEqualTo")
+	Object_scriptingIsGreaterThanOrEqualTo :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="scriptingIsGreaterThan:", objc_name="scriptingIsGreaterThan")
-		Object_scriptingIsGreaterThan :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="scriptingIsGreaterThan:", objc_name="scriptingIsGreaterThan")
+	Object_scriptingIsGreaterThan :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="scriptingBeginsWith:", objc_name="scriptingBeginsWith")
-		Object_scriptingBeginsWith :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="scriptingBeginsWith:", objc_name="scriptingBeginsWith")
+	Object_scriptingBeginsWith :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="scriptingEndsWith:", objc_name="scriptingEndsWith")
-		Object_scriptingEndsWith :: proc(self: ^Object, object: id) -> bool ---
+	@(objc_type=Object, objc_selector="scriptingEndsWith:", objc_name="scriptingEndsWith")
+	Object_scriptingEndsWith :: proc(self: ^Object, object: id) -> bool ---
 
-		@(objc_type=Object, objc_selector="scriptingContains:", objc_name="scriptingContains")
-		Object_scriptingContains :: proc(self: ^Object, object: id) -> bool ---
-	}
+	@(objc_type=Object, objc_selector="scriptingContains:", objc_name="scriptingContains")
+	Object_scriptingContains :: proc(self: ^Object, object: id) -> bool ---
 }
 
 
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	@(objc_type=Object, objc_name="URL")
-	Object_URL :: proc {
-		Object_URL_resourceDataDidBecomeAvailable,
-		Object_URL_resourceDidFailLoadingWithReason,
-	}
+@(objc_type=Object, objc_name="URL")
+Object_URL :: proc {
+	Object_URL_resourceDataDidBecomeAvailable,
+	Object_URL_resourceDidFailLoadingWithReason,
+}
 
-	@(objc_type=Object, objc_name="insertValue")
-	Object_insertValue :: proc {
-		Object_insertValue_atIndex_inPropertyWithKey,
-		Object_insertValue_inPropertyWithKey,
-	}
+@(objc_type=Object, objc_name="insertValue")
+Object_insertValue :: proc {
+	Object_insertValue_atIndex_inPropertyWithKey,
+	Object_insertValue_inPropertyWithKey,
 }
 
 @(objc_type=Object, objc_name="attemptRecoveryFromError")

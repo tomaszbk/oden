@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -165,13 +164,9 @@ MAdvice :: enum c.int {
 	WILLNEED   = POSIX_MADV_WILLNEED,
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LMSYNC :: "__msync13"
-} else {
-	@(private) LMSYNC :: "msync"
-}
+@(private) LMSYNC :: "msync"
 
-when ODIN_OS == .Darwin || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD || ODIN_OS == .Linux {
+when ODIN_OS == .Darwin || ODIN_OS == .Linux {
 
 	PROT_EXEC   :: 0x04
 	_PROT_NONE  :: 0x00
@@ -186,43 +181,13 @@ when ODIN_OS == .Darwin || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD || ODIN_OS 
 	when ODIN_OS == .Darwin {
 		MS_INVALIDATE :: 0x0002
 		_MS_SYNC      :: 0x0010
-	} else when ODIN_OS == .NetBSD || ODIN_OS == .Linux {
+	} else {
 		MS_INVALIDATE :: 0x0002
 		_MS_SYNC      :: 0x0004
-	} else when ODIN_OS == .OpenBSD {
-		MS_INVALIDATE :: 0x0004
-		_MS_SYNC      :: 0x0002
 	}
 
 	MS_ASYNC :: 0x0001
 	MS_SYNC  :: Sync_Flags{Sync_Flags_Bits(log2(_MS_SYNC))}
-
-	MCL_CURRENT :: 0x0001
-	MCL_FUTURE  :: 0x0002
-
-	MAP_FAILED :: rawptr(~uintptr(0))
-
-	POSIX_MADV_DONTNEED   :: 4
-	POSIX_MADV_NORMAL     :: 0
-	POSIX_MADV_RANDOM     :: 1
-	POSIX_MADV_SEQUENTIAL :: 2
-	POSIX_MADV_WILLNEED   :: 3
-
-} else when ODIN_OS == .FreeBSD {
-
-	PROT_EXEC   :: 0x04
-	_PROT_NONE  :: 0x00
-	PROT_READ   :: 0x01
-	PROT_WRITE  :: 0x02
-
-	MAP_FIXED     :: 0x0010
-	MAP_PRIVATE   :: 0x0002
-	MAP_SHARED    :: 0x0001
-	MAP_ANONYMOUS :: 0x1000
-
-	MS_ASYNC      :: 0x0001
-	MS_INVALIDATE :: 0x0002
-	MS_SYNC       :: Sync_Flags{}
 
 	MCL_CURRENT :: 0x0001
 	MCL_FUTURE  :: 0x0002

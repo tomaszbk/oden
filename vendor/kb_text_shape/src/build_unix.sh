@@ -1,21 +1,15 @@
-#!/bin/sh
-set -e
+#!/usr/bin/env sh
+set -eu
 
-cc=${CC:-cc}
-ar=${AR:-ar}
-ODIN_ROOT=${ODIN_ROOT:-$(cd "$(dirname "$0")/../../.." && pwd)}
+cd "$(dirname "$0")"
+case "$(uname -s)-$(uname -m)" in
+Darwin-arm64) lib=../lib/darwin ;;
+Linux-x86_64) lib=../lib ;;
+*) echo "Unsupported build host" >&2; exit 1 ;;
+esac
 
-cd "$ODIN_ROOT/vendor/kb_text_shape/src" || exit 1
-
-if [ "$(uname -s)" = 'Darwin' ]; then
-	# One universal (x86_64 + arm64) library, which is also shipped as lib/darwin/kb_text_shape.a
-	mkdir -p ../lib/darwin
-	$cc -arch x86_64 -c -O2 -fPIC kb_text_shape.c -o kb_text_shape-x86_64.o -mmacosx-version-min=10.12
-	$cc -arch arm64  -c -O2 -fPIC kb_text_shape.c -o kb_text_shape-arm64.o  -mmacosx-version-min=10.12
-	lipo -create kb_text_shape-x86_64.o kb_text_shape-arm64.o -output ../lib/darwin/kb_text_shape.a
-else
-	mkdir -p ../lib
-	$cc -O2 -fPIC -c kb_text_shape.c
-	$ar -rcs ../lib/kb_text_shape.a kb_text_shape.o
-fi
-rm ./*.o
+build=$(mktemp -d)
+trap 'rm -rf "$build"' EXIT
+mkdir -p "$lib"
+"${CC:-cc}" -c -O2 -fPIC kb_text_shape.c -o "$build/kb_text_shape.o"
+"${AR:-ar}" rcs "$lib/kb_text_shape.a" "$build/kb_text_shape.o"

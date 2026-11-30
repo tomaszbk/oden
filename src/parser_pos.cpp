@@ -93,7 +93,6 @@ gb_internal Token ast_token(Ast *node) {
 	case Ast_TypeSwitchStmt:     return node->TypeSwitchStmt.token;
 	case Ast_DeferStmt:          return node->DeferStmt.token;
 	case Ast_BranchStmt:         return node->BranchStmt.token;
-	case Ast_UsingStmt:          return node->UsingStmt.token;
 
 	case Ast_BadDecl:            return node->BadDecl.begin;
 	case Ast_Label:              return node->Label.token;
@@ -315,11 +314,6 @@ Token ast_end_token(Ast *node) {
 			return ast_end_token(node->BranchStmt.label);
 		}
 		return node->BranchStmt.token;
-	case Ast_UsingStmt:
-		if (node->UsingStmt.list.count > 0) {
-			return ast_end_token(node->UsingStmt.list[node->UsingStmt.list.count-1]);
-		}
-		return node->UsingStmt.token;
 
 	case Ast_BadDecl:            return node->BadDecl.end;
 	case Ast_Label:

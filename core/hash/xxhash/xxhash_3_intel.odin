@@ -1,4 +1,4 @@
-#+build amd64, i386
+#+build linux
 package xxhash
 
 import "base:intrinsics"

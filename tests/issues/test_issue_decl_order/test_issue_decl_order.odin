@@ -72,9 +72,5 @@ foreign lib {
 	@(link_name="odin_test_issue_decl_order_never_called")
 	never_called :: proc "c" () ---
 }
-when ODIN_OS == .Windows {
-	foreign import lib_ "system:kernel32.lib"
-} else {
-	foreign import lib_ "system:c"
-}
+foreign import lib_ "system:c"
 lib :: lib_

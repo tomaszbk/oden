@@ -1,4 +1,3 @@
-#+build !js
 package all
 
 // Imports every package
@@ -182,7 +181,6 @@ package all
 @(require) import "core:time/timezone"
 @(require) import "core:flags"
 
-@(require) import "core:sys/orca"
 @(require) import "core:sys/info"
 @(require) import "core:sys/llvm"
 

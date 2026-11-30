@@ -1,119 +1,59 @@
+import re
 import subprocess
-import tempfile
-import os
 import sys
 
-archs = [
-	("amd64",     "linux_amd64",   "x86_64-pc-linux-gnu", [], []),
-	("i386",      "linux_i386",    "i386-pc-linux-gnu",   [], []),
-	("arm32",     "linux_arm32",   "arm-linux-gnu",       [], []),
-	("arm64",     "linux_arm64",   "aarch64-linux-elf",   [], []),
-	("wasm32",    "js_wasm32",     "wasm32-js-js",        [], []),
-	("wasm64p32", "js_wasm64p32",  "wasm32-js-js",        [], []),
-	("riscv64",   "linux_riscv64", "riscv64-linux-gnu",   [], []),
-];
+targets = (
+    ("amd64", "x86_64-pc-linux-gnu"),
+    ("arm64", "arm64-apple-macosx"),
+)
 
-SEEKING_CPUS     = 0
-PARSING_CPUS     = 1
-PARSING_FEATURES = 2
+llc, featuregen = sys.argv[1:]
+tables = []
+for arch, triple in targets:
+    help_text = subprocess.check_output(
+        [llc, "-mtriple=" + triple, "-mcpu=help", "-o", "/dev/null"],
+        input="",
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+    cpu_help, feature_help = help_text.split("Available features for this target:", 1)
+    cpu_names = re.findall(r"^  (\S+)\s+- ", cpu_help, re.MULTILINE)
+    features = re.findall(r"^  (\S+)\s+- ", feature_help, re.MULTILINE)
+    entries = []
+    for cpu in cpu_names:
+        apple_m = re.fullmatch(r"apple-m(\d+)", cpu)
+        if arch == "arm64" and (apple_m is None or int(apple_m[1]) < 3):
+            continue
+        defaults = subprocess.check_output([featuregen, triple, cpu], text=True).splitlines()
+        if arch == "amd64" and "64bit" not in defaults:
+            continue
+        entries.append((cpu, defaults))
+    if arch == "amd64":
+        features = [feature for feature in features if feature not in ("16bit-mode", "32bit-mode")]
+    if not entries or not features:
+        raise RuntimeError(f"Missing LLVM CPU or feature data for {triple}")
+    tables.append((arch, entries, features))
 
-with tempfile.NamedTemporaryFile(suffix=".odin", delete=True) as temp_file:
-	temp_file.write(b"package main\n")
+print("// Generated with the featuregen script in `misc/featuregen`.")
+print('gb_global String target_microarch_list[TargetArch_COUNT] = {\n\tstr_lit(""),')
+for _, entries, _ in tables:
+    names = ",".join(cpu for cpu, _ in entries)
+    print(f'\tstr_lit("{names}"),')
+print("};\n")
 
-	for arch, target, triple, cpus, features in archs:
-		cmd = ["odin", "build", temp_file.name, "-file", "-use-single-module", "-build-mode:asm", "-out:temp", "-target-features:\"help\"", f"-target:\"{target}\""]
-		process = subprocess.Popen(cmd, stderr=subprocess.PIPE, text=True)
+print('gb_global String target_features_list[TargetArch_COUNT] = {\n\tstr_lit(""),')
+for _, _, features in tables:
+    print(f'\tstr_lit("{",".join(features)}"),')
+print("};\n")
 
-		state = SEEKING_CPUS
-		for line in process.stderr:
+print("gb_global int target_microarch_counts[TargetArch_COUNT] = {\n\t0,")
+for _, entries, _ in tables:
+    print(f"\t{len(entries)},")
+print("};\n")
 
-			if state == SEEKING_CPUS:
-				if line == "Available CPUs for this target:\n":
-					state = PARSING_CPUS
-			
-			elif state == PARSING_CPUS:
-				if line == "Available features for this target:\n":
-					state = PARSING_FEATURES
-					continue
-			
-				parts = line.split(" -", maxsplit=1)
-				if len(parts) < 2:
-					continue
-
-				cpu = parts[0].strip()
-				cpus.append(cpu)
-
-			elif state == PARSING_FEATURES:
-				if line == "\n" and len(features) > 0:
-					break
-
-				parts = line.split(" -", maxsplit=1)
-				if len(parts) < 2:
-					continue
-
-				feature = parts[0].strip()
-				features.append(feature)
-
-		process.wait()
-		if process.returncode != 0:
-			print(f"odin build returned with non-zero exit code {process.returncode}")
-			sys.exit(1)
-
-		os.remove("temp.S")
-
-def print_default_features(triple, microarch):
-	cmd = ["./featuregen", triple, microarch]
-	process = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True)
-	first = True
-	for line in process.stdout:
-		print("" if first else ",", line.strip(), sep="", end="")
-		first = False
-	process.wait()
-	if process.returncode != 0:
-		print(f"featuregen returned with non-zero exit code {process.returncode}")
-		sys.exit(1)
-
-print("// Generated with the featuregen script in `misc/featuregen`")
-print("gb_global String target_microarch_list[TargetArch_COUNT] = {")
-print("\t// TargetArch_Invalid:")
-print('\tstr_lit(""),')
-for arch, target, triple, cpus, features in archs:
-	print(f"\t// TargetArch_{arch}:")
-	cpus_str = ','.join(cpus)
-	print(f'\tstr_lit("{cpus_str}"),')
-print("};")
-
-print("")
-
-print("// Generated with the featuregen script in `misc/featuregen`")
-print("gb_global String target_features_list[TargetArch_COUNT] = {")
-print("\t// TargetArch_Invalid:")
-print('\tstr_lit(""),')
-for arch, target, triple, cpus, features in archs:
-	print(f"\t// TargetArch_{arch}:")
-	features_str = ','.join(features)
-	print(f'\tstr_lit("{features_str}"),')
-print("};")
-
-print("")
-
-print("// Generated with the featuregen script in `misc/featuregen`")
-print("gb_global int target_microarch_counts[TargetArch_COUNT] = {")
-print("\t// TargetArch_Invalid:")
-print("\t0,")
-for arch, target, triple, cpus, feature in archs:
-	print(f"\t// TargetArch_{arch}:")
-	print(f"\t{len(cpus)},")
-print("};")
-
-print("")
-
-print("// Generated with the featuregen script in `misc/featuregen`")
 print("gb_global MicroarchFeatureList microarch_features_list[] = {")
-for arch, target, triple, cpus, features in archs:
-	print(f"\t// TargetArch_{arch}:")
-	for cpu in cpus:
-		print(f'\t{{ str_lit("{cpu}"), str_lit("', end="")
-		print_default_features(triple, cpu)
-		print('") },')
+for arch, entries, _ in tables:
+    print(f"\t// TargetArch_{arch}:")
+    for cpu, defaults in entries:
+        print(f'\t{{ str_lit("{cpu}"), str_lit("{",".join(defaults)}") }},')
 print("};")

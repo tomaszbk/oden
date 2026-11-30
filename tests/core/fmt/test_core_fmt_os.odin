@@ -1,6 +1,3 @@
-#+build !freestanding
-#+build !js
-#+build !orca
 package test_core_fmt
 
 import "core:fmt"

@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, freebsd
 package posix
 
 import "core:c"
@@ -80,30 +79,7 @@ when ODIN_OS == .Darwin {
 	WRDE_NOSPACE :: 4
 	WRDE_SYNTAX  :: 6
 
-} else when ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD {
-
-	wordexp_t :: struct {
-		we_wordc:   c.size_t,   /* [PSX] count of words matched by words */
-		we_wordv:   [^]cstring, /* [PSX] pointer to list of expanded words */
-		we_offs:    c.size_t,   /* [PSX] slots to reserve at the beginning of we_wordv */
-		we_strings: [^]byte,    /* storage for wordv strings */
-		we_nbytes:  c.size_t,   /* size of we_strings */
-	}
-
-	WRDE_APPEND  :: 0x01
-	WRDE_DOOFFS  :: 0x02
-	WRDE_NOCMD   :: 0x04
-	WRDE_REUSE   :: 0x08
-	WRDE_SHOWERR :: 0x10
-	WRDE_UNDEF   :: 0x20
-
-	WRDE_BADCHAR :: 1
-	WRDE_BADVAL  :: 2
-	WRDE_CMDSUB  :: 3
-	WRDE_NOSPACE :: 4
-	WRDE_SYNTAX  :: 6
-
-} else when ODIN_OS == .Linux {
+} else {
 
 	wordexp_t :: struct {
 		we_wordc: c.size_t,   /* [PSX] count of words matched by words */

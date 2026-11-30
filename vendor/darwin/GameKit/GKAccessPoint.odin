@@ -83,13 +83,8 @@ foreign lib {
 	@(objc_type=AccessPoint, objc_selector="setLocation:", objc_name="setLocation")
 	AccessPoint_setLocation :: proc(self: ^AccessPoint, location: AccessPointLocation) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=AccessPoint, objc_selector="frameInScreenCoordinates", objc_name="frameInScreenCoordinates")
-		AccessPoint_frameInScreenCoordinates :: proc(self: ^AccessPoint) -> NS.Rect ---
-	} else when ODIN_PLATFORM_SUBTARGET_IOS {
-		@(objc_type=AccessPoint, objc_selector="frameInScreenCoordinates", objc_name="frameInScreenCoordinates")
-		AccessPoint_frameInScreenCoordinates :: proc(self: ^AccessPoint) -> CG.Rect ---
-	}
+	@(objc_type=AccessPoint, objc_selector="frameInScreenCoordinates", objc_name="frameInScreenCoordinates")
+	AccessPoint_frameInScreenCoordinates :: proc(self: ^AccessPoint) -> NS.Rect ---
 
 	@(objc_type=AccessPoint, objc_selector="parentWindow", objc_name="parentWindow")
 	AccessPoint_parentWindow :: proc(self: ^AccessPoint) -> ^UI_Window ---

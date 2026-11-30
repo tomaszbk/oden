@@ -42,60 +42,37 @@ test_clean_path :: proc(t: ^testing.T) {
 		expected: string,
 	}
 
-	when ODIN_OS == .Windows {
-		test_cases := [?]Test_Case {
-			{`W:/odin\examples\demo/demo.odin`,    `W:\odin\examples\demo\demo.odin`},
-			{`\\server\share\path\file.ext`,       `\\server\share\path\file.ext`},
-			{`//server\share/path\file.ext`,       `\\server\share\path\file.ext`},
-			{`/\192.168.0.10\share/path\file.ext`, `\\192.168.0.10\share\path\file.ext`},
-			{`\\?\C:/Users/Foo/path\file.ext`,     `\\?\C:\Users\Foo\path\file.ext`},
-			{`\\?\\localhost\share\file.ext`,      `\\?\\localhost\share\file.ext`},
-			{`//?\/192.168.0.10\share\file.ext`,   `\\?\\192.168.0.10\share\file.ext`},
-			{`\\.\PhysicalDrive3`,                 `\\.\PhysicalDrive3`},
-			{`/\./PhysicalDrive3`,                 `\\.\PhysicalDrive3`},
-			{`C:\a\..\..`,                         `C:\`},
-			{`C:\a\..`,                            `C:\`},
-			{`C:\あ/a/..`,                          `C:\あ`},
-			{`C:\あ/a/../あ`,                       `C:\あ\あ`},
-			{`\a`,                                 `\a`},
-			{`/a/../b/`,                           `\b`},
-			{`\`,                                  `\`},
-			{`\..\..`,                             `\`},
-			{`a\..\..`,                            `..`},
-		}
-	} else {
-		test_cases := [?]Test_Case {
-			{`../../foo/../../`,      `../../..`},
-			{`../../foo/..`,          `../..`},
-			{`../../foo`,             `../../foo`},
-			{`../..`,                 `../..`},
-			{`.././foo`,              `../foo`},
-			{`..`,                    `..`},
-			{`.`,                     `.`},
-			{`.foo`,                  `.foo`},
-			{`/../../foo/../../`,     `/`},
-			{`/../`,                  `/`},
-			{`/..`,                   `/`},
-			{`/`,                     `/`},
-			{`//home/foo/bar/../../`, `/home`},
-			{`/a/../..`,              `/`},
-			{`/a/../`,                `/`},
-			{`/a/あ`,                 `/a/あ`},
-			{`/a/あ/..`,              `/a`},
-			{`/あ/a/..`,              `/あ`},
-			{`/あ/a/../あ`,           `/あ/あ`},
-			{`/home/../`,             `/`},
-			{`/home/..`,              `/`},
-			{`/home/foo/../../usr`,   `/usr`},
-			{`/home/foo/../..`,       `/`},
-			{`/home/foo/../`,         `/home`},
-			{``,                      `.`},
-			{`a/..`,                  `.`},
-			{`a`,                     `a`},
-			{`abc//.//../foo`,        `foo`},
-			{`foo`,                   `foo`},
-			{`home/foo/bar/../../`,   `home`},
-		}
+	test_cases := [?]Test_Case {
+		{`../../foo/../../`,      `../../..`},
+		{`../../foo/..`,          `../..`},
+		{`../../foo`,             `../../foo`},
+		{`../..`,                 `../..`},
+		{`.././foo`,              `../foo`},
+		{`..`,                    `..`},
+		{`.`,                     `.`},
+		{`.foo`,                  `.foo`},
+		{`/../../foo/../../`,     `/`},
+		{`/../`,                  `/`},
+		{`/..`,                   `/`},
+		{`/`,                     `/`},
+		{`//home/foo/bar/../../`, `/home`},
+		{`/a/../..`,              `/`},
+		{`/a/../`,                `/`},
+		{`/a/あ`,                 `/a/あ`},
+		{`/a/あ/..`,              `/a`},
+		{`/あ/a/..`,              `/あ`},
+		{`/あ/a/../あ`,           `/あ/あ`},
+		{`/home/../`,             `/`},
+		{`/home/..`,              `/`},
+		{`/home/foo/../../usr`,   `/usr`},
+		{`/home/foo/../..`,       `/`},
+		{`/home/foo/../`,         `/home`},
+		{``,                      `.`},
+		{`a/..`,                  `.`},
+		{`a`,                     `a`},
+		{`abc//.//../foo`,        `foo`},
+		{`foo`,                   `foo`},
+		{`home/foo/bar/../../`,   `home`},
 	}
 
 	for tc in test_cases {
@@ -126,41 +103,11 @@ replace_path_separators :: proc(t: ^testing.T) {
 
 @(test)
 test_is_absolute_path :: proc(t: ^testing.T) {
-	when ODIN_OS == .Windows {
-		testing.expect(t, os.is_absolute_path(`C:\Windows`))
-	} else {
-		testing.expect(t, os.is_absolute_path("/home"))
-	}
+	testing.expect(t, os.is_absolute_path("/home"))
 	testing.expect(t, !os.is_absolute_path("home"))
 }
 
-when ODIN_OS == .WASI {
-	@(test)
-	test_get_absolute_path_wasi :: proc(t: ^testing.T) {
-		Test_Case :: struct {
-			path, expected: string,
-		}
 
-		test_cases := [?]Test_Case {
-			{``,              `/`},
-			{`.`,             `/`},
-			{`..`,            `/`},
-			{`../..`,         `/`},
-			{`a`,             `/a`},
-			{`a/b/../c`,      `/a/c`},
-			{`a//b/./`,       `/a/b`},
-			{`/`,             `/`},
-			{`//x/./y/`,      `/x/y`},
-			{`/../x`,         `/x`},
-			{`/no/such/あ/..`, `/no/such`},
-		}
-
-		for tc in test_cases {
-			abs, err := os.get_absolute_path(tc.path, context.temp_allocator)
-			testing.expectf(t, abs == tc.expected && err == nil, "expected get_absolute_path(%q) -> %q; got: %q, %v", tc.path, tc.expected, abs, err)
-		}
-	}
-}
 
 @(test)
 test_get_relative_path :: proc(t: ^testing.T) {
@@ -209,31 +156,14 @@ test_get_relative_path :: proc(t: ^testing.T) {
 		{"..", ""},
 	}
 
-	when ODIN_OS == .Windows {
-		for &tc in test_cases {
-			tc.base = posix_to_dos_path(tc.base)
-			tc.target = posix_to_dos_path(tc.target)
-			// Make one part all capitals to test case-insensitivity.
-			tc.target = strings.to_upper(tc.target, context.temp_allocator)
-			tc.expected = posix_to_dos_path(tc.expected)
-		}
-		for &tc in fail_cases {
-			tc.base = posix_to_dos_path(tc.base)
-			tc.target = posix_to_dos_path(tc.target)
-		}
-	}
+
 
 	for tc in test_cases {
 		result, err := os.get_relative_path(tc.base, tc.target, context.temp_allocator)
 		joined, err2 := os.join_path({tc.base, result}, context.temp_allocator)
 
-		when ODIN_OS == .Windows {
-			passed          := strings.equal_fold(result, tc.expected) && err == nil
-			join_guaranteed := strings.equal_fold(joined, tc.target) && err2 == nil
-		} else {
-			passed          := result == tc.expected && err == nil
-			join_guaranteed := joined == tc.target && err2 == nil
-		}
+		passed          := result == tc.expected && err == nil
+		join_guaranteed := joined == tc.target && err2 == nil
 		testing.expectf(t, passed, "expected get_relative_path(%q, %q) -> %q; got %q, %v", tc.base, tc.target, tc.expected, result, err)
 		testing.expectf(t, join_guaranteed, "join_path({{%q, %q}}) guarantee of get_relative_path(%q, %q) failed; got %q, %v instead", tc.base, result, tc.base, tc.target, joined, err2)
 	}
@@ -261,13 +191,7 @@ test_split_path :: proc(t: ^testing.T) {
 		{ "/home/foo/bar.tar.gz", "/home/foo", "bar.tar.gz" },
 	}
 
-	when ODIN_OS == .Windows {
-		for &tc in test_cases {
-			tc.path = posix_to_dos_path(tc.path)
-			tc.dir = posix_to_dos_path(tc.dir)
-			tc.filename = posix_to_dos_path(tc.filename)
-		}
-	}
+
 
 	for tc in test_cases {
 		dir, filename := os.split_path(tc.path)
@@ -294,35 +218,14 @@ test_join_path :: proc(t: ^testing.T) {
 		{ {"", "home", "", "", "foo", "" }, "home/foo"  },
 	}
 
-	when ODIN_OS == .Windows {
-		for &tc in test_cases {
-			for &elem in tc.elems {
-				elem = posix_to_dos_path(elem)
-			}
-			tc.expected = posix_to_dos_path(tc.expected)
-		}
-	}
+
 
 	for tc in test_cases {
 		result, err := os.join_path(tc.elems, context.temp_allocator)
 		testing.expectf(t, result == tc.expected && err == nil, "expected join_path(%v) -> %q; got: %q, %v", tc.elems, tc.expected, result, err)
 	}
 
-	when ODIN_OS == .Windows {
-		windows_cases := [?]Test_Case {
-			{ {"/", "a"},                 `\a`                },
-			{ {"/", "/a"},                `\a`                },
-			{ {"//", "b"},                `\b`                },
-			{ {`\`, "..", "a"},           `\a`                },
-			{ {`\\server\share`, "a"},    `\\server\share\a`  },
-			{ {`C:`, `\a`},               `C:\a`              },
-			{ {"a", `\b`},                `a\b`               },
-		}
-		for tc in windows_cases {
-			result, err := os.join_path(tc.elems, context.temp_allocator)
-			testing.expectf(t, result == tc.expected && err == nil, "expected join_path(%v) -> %q; got: %q, %v", tc.elems, tc.expected, result, err)
-		}
-	}
+
 }
 
 @(test)
@@ -495,24 +398,13 @@ test_split_path_list :: proc(t: ^testing.T) {
 		expected: []string,
 	}
 
-	when ODIN_OS != .Windows {
-		test_cases := [?]Test_Case {
-			{``, {}},
-			{`/bin:`, {`/bin`, ``}},
-			{`/usr/local/bin`, {`/usr/local/bin`}},
-			{`/usr/local/bin:/usr/bin`, {`/usr/local/bin`, `/usr/bin`}},
-			{`"/extra bin":/bin`, {`/extra bin`, `/bin`}},
-			{`"/extra:bin":/bin`, {`/extra:bin`, `/bin`}},
-		}
-	} else {
-		test_cases := [?]Test_Case {
-			{``, {}},
-			{`C:\bin;`, {`C:\bin`, ``}},
-			{`C:\usr\local\bin`, {`C:\usr\local\bin`}},
-			{`C:\usr\local\bin;C:\usr\bin`, {`C:\usr\local\bin`, `C:\usr\bin`}},
-			{`"C:\extra bin";C:\bin`, {`C:\extra bin`, `C:\bin`}},
-			{`"C:\extra;bin";C:\bin`, {`C:\extra;bin`, `C:\bin`}},
-		}
+	test_cases := [?]Test_Case {
+		{``, {}},
+		{`/bin:`, {`/bin`, ``}},
+		{`/usr/local/bin`, {`/usr/local/bin`}},
+		{`/usr/local/bin:/usr/bin`, {`/usr/local/bin`, `/usr/bin`}},
+		{`"/extra bin":/bin`, {`/extra bin`, `/bin`}},
+		{`"/extra:bin":/bin`, {`/extra:bin`, `/bin`}},
 	}
 
 	for tc in test_cases {
@@ -532,11 +424,7 @@ test_split_path_list :: proc(t: ^testing.T) {
 
 @(test)
 test_split_list :: proc(t: ^testing.T) {
-	when ODIN_OS == .Windows {
-		test_split_list_windows(t)
-	} else {
-		test_split_list_unix(t)
-	}
+	test_split_list_unix(t)
 }
 
 test_split_list_windows :: proc(t: ^testing.T) {
@@ -822,69 +710,42 @@ test_read_link :: proc(t: ^testing.T) {
 	if err := os.symlink(target, link); err != nil {
 		log.infof("skipping symlinks, os.symlink failed: %v", err)
 	} else {
-		check(t, link, "target" when ODIN_OS == .WASI else target)
+		check(t, link, target)
 		relative := remove_all_join(root, "relative")
 		testing.expect_value(t, os.symlink("target", relative), nil)
 		check(t, relative, "target")
 	}
 
-	when ODIN_OS == .Windows {
-		junction := remove_all_join(root, "junction")
-		state, stdout, stderr, err := os.process_exec({command = {"cmd.exe", "/c", "mklink", "/J", junction, target}}, context.allocator)
-		delete(stdout)
-		delete(stderr)
-		if err != nil || state.exit_code != 0 {
-			log.infof("skipping junctions, mklink /J failed: %v, exit code %d", err, state.exit_code)
-			return
-		}
-		check(t, junction, target)
 
-		long_target := target
-		for _ in 0..<40 {
-			long_target = remove_all_join(long_target, "dir-with-a-long-name")
-		}
-		testing.expect_value(t, os.make_directory_all(long_target), nil)
-		long_junction := remove_all_join(root, "long-junction")
-		state, stdout, stderr, err = os.process_exec({command = {"cmd.exe", "/c", "mklink", "/J", long_junction, long_target}}, context.allocator)
-		delete(stdout)
-		delete(stderr)
-		if err != nil || state.exit_code != 0 {
-			log.infof("skipping long junction, mklink /J failed: %v, exit code %d", err, state.exit_code)
-			return
-		}
-		check(t, long_junction, long_target)
-	}
 }
 
-when ODIN_OS != .Windows && ODIN_OS != .WASI {
-	@(test)
-	test_remove_all_permission_denied :: proc(t: ^testing.T) {
-		root := remove_all_temp_root(t)
-		defer os.remove_all(root)
-		tree := remove_all_join(root, "tree")
-		locked := remove_all_join(tree, "locked")
-		testing.expect_value(t, os.make_directory_all(locked), nil)
-		kept := remove_all_join(locked, "kept.txt")
-		testing.expect_value(t, os.write_entire_file(kept, "remove_all"), nil)
-		sibling := remove_all_join(tree, "sibling")
-		testing.expect_value(t, os.make_directory(sibling), nil)
-		testing.expect_value(t, os.write_entire_file(remove_all_join(sibling, "file.txt"), "remove_all"), nil)
-		testing.expect_value(t, os.write_entire_file(remove_all_join(tree, "file.txt"), "remove_all"), nil)
+@(test)
+test_remove_all_permission_denied :: proc(t: ^testing.T) {
+	root := remove_all_temp_root(t)
+	defer os.remove_all(root)
+	tree := remove_all_join(root, "tree")
+	locked := remove_all_join(tree, "locked")
+	testing.expect_value(t, os.make_directory_all(locked), nil)
+	kept := remove_all_join(locked, "kept.txt")
+	testing.expect_value(t, os.write_entire_file(kept, "remove_all"), nil)
+	sibling := remove_all_join(tree, "sibling")
+	testing.expect_value(t, os.make_directory(sibling), nil)
+	testing.expect_value(t, os.write_entire_file(remove_all_join(sibling, "file.txt"), "remove_all"), nil)
+	testing.expect_value(t, os.write_entire_file(remove_all_join(tree, "file.txt"), "remove_all"), nil)
 
-		testing.expect_value(t, os.chmod(locked, {.Read_User, .Execute_User}), nil)
-		defer os.chmod(locked, os.Permissions_Default_Directory)
-		if os.write_entire_file(remove_all_join(locked, "probe.txt"), "remove_all") == nil {
-			log.info("skipping, directory permissions are not enforced for this user")
-			return
-		}
-
-		testing.expect(t, os.remove_all(tree) == .Permission_Denied)
-		testing.expect(t, os.exists(kept))
-		testing.expect(t, !os.exists(sibling))
-		testing.expect(t, !os.exists(remove_all_join(tree, "file.txt")))
-
-		testing.expect_value(t, os.chmod(locked, os.Permissions_Default_Directory), nil)
-		testing.expect_value(t, os.remove_all(tree), nil)
-		testing.expect(t, !os.exists(tree))
+	testing.expect_value(t, os.chmod(locked, {.Read_User, .Execute_User}), nil)
+	defer os.chmod(locked, os.Permissions_Default_Directory)
+	if os.write_entire_file(remove_all_join(locked, "probe.txt"), "remove_all") == nil {
+		log.info("skipping, directory permissions are not enforced for this user")
+		return
 	}
+
+	testing.expect(t, os.remove_all(tree) == .Permission_Denied)
+	testing.expect(t, os.exists(kept))
+	testing.expect(t, !os.exists(sibling))
+	testing.expect(t, !os.exists(remove_all_join(tree, "file.txt")))
+
+	testing.expect_value(t, os.chmod(locked, os.Permissions_Default_Directory), nil)
+	testing.expect_value(t, os.remove_all(tree), nil)
+	testing.expect(t, !os.exists(tree))
 }

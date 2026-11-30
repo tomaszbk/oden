@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -319,7 +318,7 @@ Info_Errno :: enum c.int {
 	OVERFLOW = EAI_OVERFLOW,
 }
 
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD || ODIN_OS == .OpenBSD || ODIN_OS == .Linux {
+when ODIN_OS == .Darwin || ODIN_OS == .Linux {
 
 	hostent :: struct {
 		h_name:      cstring,                /* [PSX] official name of host */
@@ -353,7 +352,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 	IPPORT_RESERVED :: 1024
 
 	// Bionic (Android) uses the BSD order.
-	when (ODIN_OS == .Linux && ODIN_PLATFORM_SUBTARGET != .Android) || ODIN_OS == .OpenBSD {
+	when ODIN_OS == .Linux {
 		addrinfo :: struct {
 			ai_flags:     Addrinfo_Flags, /* [PSX] input flags */
 			ai_family:    AF,             /* [PSX] address family of socket */
@@ -394,58 +393,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 		NI_NUMERICSCOPE :: 0x00000100
 		NI_DGRAM        :: 0x00000010
 
-	} else when ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD {
-
-		AI_PASSIVE     :: 0x00000001
-		AI_CANONNAME   :: 0x00000002
-		AI_NUMERICHOST :: 0x00000004
-		AI_NUMERICSERV :: 0x00000008
-		AI_V4MAPPED    :: 0x00000800 // NOTE: not implemented on netbsd
-		AI_ALL         :: 0x00000100 // NOTE: not implemented on netbsd
-		AI_ADDRCONFIG  :: 0x00000400 
-
-		NI_NOFQDN       :: 0x00000001
-		NI_NUMERICHOST  :: 0x00000002
-		NI_NAMEREQD     :: 0x00000004
-		NI_NUMERICSERV  :: 0x00000008
-		NI_NUMERICSCOPE :: 0x00000010
-		NI_DGRAM        :: 0x00000020
-
-	} else when ODIN_OS == .OpenBSD {
-
-		AI_PASSIVE     :: 1
-		AI_CANONNAME   :: 2
-		AI_NUMERICHOST :: 4
-		AI_NUMERICSERV :: 16
-		AI_V4MAPPED    :: 0x00000800 // NOTE: not implemented
-		AI_ALL         :: 0x00000100 // NOTE: not implemented
-		AI_ADDRCONFIG  :: 64
-
-		NI_NOFQDN       :: 4
-		NI_NUMERICHOST  :: 1
-		NI_NAMEREQD     :: 8
-		NI_NUMERICSERV  :: 2
-		NI_NUMERICSCOPE :: 32
-		NI_DGRAM        :: 16
-
-	} else when ODIN_PLATFORM_SUBTARGET == .Android {
-
-		AI_PASSIVE     :: 0x00000001
-		AI_CANONNAME   :: 0x00000002
-		AI_NUMERICHOST :: 0x00000004
-		AI_NUMERICSERV :: 0x00000008
-		AI_V4MAPPED    :: 0x00000800
-		AI_ALL         :: 0x00000100
-		AI_ADDRCONFIG  :: 0x00000400
-
-		NI_NOFQDN       :: 0x00000001
-		NI_NUMERICHOST  :: 0x00000002
-		NI_NAMEREQD     :: 0x00000004
-		NI_NUMERICSERV  :: 0x00000008
-		NI_NUMERICSCOPE :: 0x00000100 // NOTE: not implemented
-		NI_DGRAM        :: 0x00000010
-
-	} else when ODIN_OS == .Linux {
+	} else {
 
 		AI_PASSIVE     :: 0x001
 		AI_CANONNAME   :: 0x002
@@ -464,20 +412,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 
 	}
 
-	when ODIN_OS == .OpenBSD {
-
-		EAI_AGAIN    :: -3
-		EAI_BADFLAGS :: -1
-		EAI_FAIL     :: -4
-		EAI_FAMILY   :: -6
-		EAI_MEMORY   :: -10
-		EAI_NONAME   :: -2
-		EAI_SERVICE  :: -8
-		EAI_SOCKTYPE :: -7
-		EAI_SYSTEM   :: -11
-		EAI_OVERFLOW :: -14
-
-	} else when ODIN_OS == .Linux && ODIN_PLATFORM_SUBTARGET != .Android {
+	when ODIN_OS == .Linux {
 
 		EAI_AGAIN    :: -3
 		EAI_BADFLAGS :: -1

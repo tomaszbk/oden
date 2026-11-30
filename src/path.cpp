@@ -1,9 +1,7 @@
 /*
 	Path handling utilities.
 */
-#if !defined(GB_SYSTEM_WINDOWS)
 #include <unistd.h>
-#endif
 
 gb_internal String remove_extension_from_path(String const &s) {
 	if (s.len != 0 && s.text[s.len-1] == '.') {
@@ -30,50 +28,6 @@ gb_internal String remove_directory_from_path(String const &s) {
 }
 
 
-#if defined(GB_SYSTEM_WINDOWS)
-gb_global SRWLOCK cwd_lock;
-
-String get_working_directory(gbAllocator allocator) {
-	AcquireSRWLockExclusive(&cwd_lock);
-
-	TEMPORARY_ALLOCATOR_GUARD();
-
-	DWORD sz_utf16 = GetCurrentDirectoryW(0, nullptr);
-	wchar_t *dir_buf_wstr = gb_alloc_array(temporary_allocator(), wchar_t, sz_utf16);
-	if (dir_buf_wstr == nullptr) {
-		ReleaseSRWLockExclusive(&cwd_lock);
-		return {};
-	}
-
-	DWORD n = GetCurrentDirectoryW(sz_utf16, dir_buf_wstr);
-	GB_ASSERT(n+1 == sz_utf16);
-	ReleaseSRWLockExclusive(&cwd_lock);
-
-
-	isize buf_len = sz_utf16*4;
-	u8 *buf = gb_alloc_array(allocator, u8, buf_len);
-	gb_ucs2_to_utf8(buf, buf_len, cast(u16 *)dir_buf_wstr);
-
-	return make_string_c(cast(char const *)buf);
-}
-
-bool set_working_directory(String dir) {
-	bool ok = false;
-	TEMPORARY_ALLOCATOR_GUARD();
-
-	char const *cdir = alloc_cstring(temporary_allocator(), dir);
-	wchar_t *wstr = gb__alloc_utf8_to_ucs2(temporary_allocator(), cdir, nullptr);
-
-	AcquireSRWLockExclusive(&cwd_lock);
-
-	ok = SetCurrentDirectoryW(wstr);
-
-	ReleaseSRWLockExclusive(&cwd_lock);
-
-	return ok;
-}
-
-#else
 
 String get_working_directory(gbAllocator allocator) {
 	TEMPORARY_ALLOCATOR_GUARD();
@@ -100,7 +54,6 @@ bool set_working_directory(String dir) {
 	return !chdir(cdir);
 }
 
-#endif
 
 
 
@@ -124,19 +77,6 @@ gb_internal String directory_from_path(String const &s) {
 	return substring(s, 0, 0);
 }
 
-#if defined(GB_SYSTEM_WINDOWS)
-	gb_internal bool path_is_directory(String path) {
-		gbAllocator a = heap_allocator();
-		String16 wstr = string_to_win32_path(a, path);
-		defer (gb_free(a, wstr.text));
-
-		i32 attribs = GetFileAttributesW(cast(wchar_t *)wstr.text);
-		if (attribs < 0) return false;
-
-		return (attribs & FILE_ATTRIBUTE_DIRECTORY) != 0;
-	}
-
-#else
 	gb_internal bool path_is_directory(String path) {
 		gbAllocator a = heap_allocator();
 		char *copy = cast(char *)copy_string(a, path).text;
@@ -148,7 +88,6 @@ gb_internal String directory_from_path(String const &s) {
 		}
 		return false;
 	}
-#endif
 
 
 gb_internal String path_to_full_path(gbAllocator a, String path) {
@@ -158,31 +97,15 @@ gb_internal String path_to_full_path(gbAllocator a, String path) {
 
 	char *fullpath = gb_path_get_full_name(a, path_c);
 	String res = make_string_c(fullpath);
-#if defined(GB_SYSTEM_WINDOWS)
-	for (isize i = 0; i < res.len; i++) {
-		if (res.text[i] == '\\') {
-			res.text[i] = '/';
-		}
-	}
-#endif
 	return res;
 }
 
 gb_internal bool path_is_separator(u8 c) {
-#if defined(GB_SYSTEM_WINDOWS)
-	return c == '/' || c == '\\';
-#else
 	return c == '/';
-#endif
 }
 
 gb_internal String path_trim_trailing_separators(String s) {
 	while (s.len > 1 && path_is_separator(s.text[s.len-1])) {
-	#if defined(GB_SYSTEM_WINDOWS)
-		if (s.len == 3 && s.text[1] == ':') {
-			break;
-		}
-	#endif
 		s.len -= 1;
 	}
 	return s;
@@ -192,11 +115,6 @@ gb_internal String path_last_element_spelled(String s) {
 	s = path_trim_trailing_separators(s);
 	isize i = s.len;
 	while (i > 0 && !path_is_separator(s.text[i-1])) {
-	#if defined(GB_SYSTEM_WINDOWS)
-		if (i == 2 && s.text[1] == ':') {
-			break;
-		}
-	#endif
 		i -= 1;
 	}
 	return substring(s, i, s.len);
@@ -210,29 +128,6 @@ gb_internal bool path_is_root(String fullpath) {
 	if (s.len == 0) {
 		return true;
 	}
-#if defined(GB_SYSTEM_WINDOWS)
-	if (string_starts_with(s, str_lit("//?/")) || string_starts_with(s, str_lit("//./"))) {
-		s = substring(s, 4, s.len);
-		if (string_starts_with(s, str_lit("UNC/"))) {
-			s = substring(s, 4, s.len);
-			isize slashes = 0;
-			for (isize i = 0; i < s.len; i++) {
-				slashes += s.text[i] == '/';
-			}
-			return slashes <= 1;
-		}
-	}
-	if (s.len == 2 && s.text[1] == ':') {
-		return true;
-	}
-	if (s.len > 2 && s.text[0] == '/' && s.text[1] == '/') {
-		isize slashes = 0;
-		for (isize i = 2; i < s.len; i++) {
-			slashes += s.text[i] == '/';
-		}
-		return slashes <= 1;
-	}
-#endif
 	return false;
 }
 
@@ -240,31 +135,6 @@ gb_internal String path_make_absolute(gbAllocator a, String path) {
 	if (path.len == 0) {
 		return {};
 	}
-#if defined(GB_SYSTEM_WINDOWS)
-	gbAllocator ha = heap_allocator();
-	String16 wpath = string_to_string16(ha, path);
-	defer (gb_free(ha, wpath.text));
-	if (wpath.len == 0) {
-		return {};
-	}
-	DWORD wlen = GetFullPathNameW(cast(wchar_t *)wpath.text, 0, nullptr, nullptr);
-	if (wlen == 0) {
-		return {};
-	}
-	wchar_t *wfull = gb_alloc_array(ha, wchar_t, wlen+1);
-	defer (gb_free(ha, wfull));
-	DWORD n = GetFullPathNameW(cast(wchar_t *)wpath.text, wlen, wfull, nullptr);
-	if (n == 0 || n >= wlen) {
-		return {};
-	}
-	String res = string16_to_string(a, make_string16(cast(u16 *)wfull, n));
-	for (isize i = 0; i < res.len; i++) {
-		if (res.text[i] == '\\') {
-			res.text[i] = '/';
-		}
-	}
-	return res;
-#else
 	if (path.text[0] == '/') {
 		return copy_string(a, path);
 	}
@@ -275,7 +145,6 @@ gb_internal String path_make_absolute(gbAllocator a, String path) {
 	defer (gb_free(heap_allocator(), cwd.text));
 	String sep = cwd.text[cwd.len-1] == '/' ? str_lit("") : str_lit("/");
 	return concatenate3_strings(a, cwd, sep, path);
-#endif
 }
 
 gb_internal String path_spelled(gbAllocator a, String path) {
@@ -288,16 +157,6 @@ gb_internal String path_spelled(gbAllocator a, String path) {
 	u8 *buf = gb_alloc_array(a, u8, abs.len+1);
 	isize n = 0;
 	isize i = 0;
-#if defined(GB_SYSTEM_WINDOWS)
-	if (abs.len >= 2 && abs.text[1] == ':') {
-		buf[n++] = abs.text[0];
-		buf[n++] = ':';
-		i = 2;
-	} else if (abs.len >= 2 && abs.text[0] == '/' && abs.text[1] == '/') {
-		buf[n++] = '/';
-		i = 1;
-	}
-#endif
 	isize root_len = n;
 	while (i < abs.len) {
 		if (abs.text[i] == '/') {
@@ -334,13 +193,6 @@ gb_internal String path_spelled(gbAllocator a, String path) {
 
 gb_internal String path_working_directory(gbAllocator a) {
 	String cwd = get_working_directory(a);
-#if defined(GB_SYSTEM_WINDOWS)
-	for (isize i = 0; i < cwd.len; i++) {
-		if (cwd.text[i] == '\\') {
-			cwd.text[i] = '/';
-		}
-	}
-#endif
 	return path_trim_trailing_separators(cwd);
 }
 
@@ -356,48 +208,7 @@ gb_internal bool path_is_valid_file_name(String name, char const **reason) {
 			*reason = "it contains a separator or NUL";
 			return false;
 		}
-	#if defined(GB_SYSTEM_WINDOWS)
-		if (c < 32 || c == '\\' || c == ':' || c == '<' || c == '>' || c == '"' || c == '|' || c == '?' || c == '*') {
-			*reason = "it contains a character Windows does not allow in a file name";
-			return false;
-		}
-	#endif
 	}
-#if defined(GB_SYSTEM_WINDOWS)
-	u8 last = name.text[name.len-1];
-	if (last == '.' || last == ' ') {
-		*reason = "Windows drops a trailing dot or space";
-		return false;
-	}
-
-	String base = name;
-	for (isize i = 0; i < base.len; i++) {
-		if (base.text[i] == '.') {
-			base.len = i;
-			break;
-		}
-	}
-	while (base.len > 0 && base.text[base.len-1] == ' ') {
-		base.len -= 1;
-	}
-
-	static char const *devices[] = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"};
-	for (char const *d : devices) {
-		if (str_eq_ignore_case(base, make_string_c(d))) {
-			*reason = "it is a reserved device name on Windows";
-			return false;
-		}
-	}
-	if (base.len >= 4 && (str_eq_ignore_case(substring(base, 0, 3), str_lit("COM")) || str_eq_ignore_case(substring(base, 0, 3), str_lit("LPT")))) {
-		String rest = substring(base, 3, base.len);
-		bool digit = rest.len == 1 && '0' <= rest.text[0] && rest.text[0] <= '9';
-		bool super = rest == "\xc2\xb9" || rest == "\xc2\xb2" || rest == "\xc2\xb3";
-		if (digit || super) {
-			*reason = "it is a reserved device name on Windows";
-			return false;
-		}
-	}
-#endif
 	return true;
 }
 
@@ -412,34 +223,6 @@ gb_internal bool path_file_id(String path, FileId *id) {
 	if (path.len == 0) {
 		return false;
 	}
-#if defined(GB_SYSTEM_WINDOWS)
-	gbAllocator ha = heap_allocator();
-	String16 wpath = string_to_win32_path(ha, path);
-	defer (gb_free(ha, wpath.text));
-	if (wpath.len == 0) {
-		return false;
-	}
-	HANDLE h = CreateFileW(cast(wchar_t *)wpath.text, 0, FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
-	if (h == INVALID_HANDLE_VALUE) {
-		return false;
-	}
-	defer (CloseHandle(h));
-
-	FILE_ID_INFO info = {};
-	if (GetFileInformationByHandleEx(h, FileIdInfo, &info, sizeof(info))) {
-		id->volume = info.VolumeSerialNumber;
-		gb_memmove(&id->id_lo, &info.FileId.Identifier[0], 8);
-		gb_memmove(&id->id_hi, &info.FileId.Identifier[8], 8);
-		return true;
-	}
-	BY_HANDLE_FILE_INFORMATION bhfi = {};
-	if (GetFileInformationByHandle(h, &bhfi)) {
-		id->volume = bhfi.dwVolumeSerialNumber;
-		id->id_lo  = (cast(u64)bhfi.nFileIndexHigh << 32) | bhfi.nFileIndexLow;
-		return true;
-	}
-	return false;
-#else
 	char *c = alloc_cstring(heap_allocator(), path);
 	defer (gb_free(heap_allocator(), c));
 	struct stat s;
@@ -449,7 +232,6 @@ gb_internal bool path_file_id(String path, FileId *id) {
 	id->volume = cast(u64)s.st_dev;
 	id->id_lo  = cast(u64)s.st_ino;
 	return true;
-#endif
 }
 
 gb_internal bool file_id_equal(FileId const &a, FileId const &b) {
@@ -526,22 +308,9 @@ gb_internal gbString append_quoted(gbString s, String arg) {
 	isize backslashes = 0;
 	for (isize i = 0; i < arg.len; i++) {
 		char c = cast(char)arg.text[i];
-	#if defined(GB_SYSTEM_WINDOWS)
-		if (c == '\\') {
-			backslashes += 1;
-		} else {
-			if (c == '"') {
-				for (isize k = 0; k <= backslashes; k++) {
-					s = gb_string_appendc(s, "\\");
-				}
-			}
-			backslashes = 0;
-		}
-	#else
 		if (c == '"' || c == '\\') {
 			s = gb_string_appendc(s, "\\");
 		}
-	#endif
 		s = gb_string_append_length(s, &c, 1);
 	}
 	for (isize k = 0; k < backslashes; k++) {
@@ -672,102 +441,7 @@ gb_internal int file_info_name_cmp(void const *x, void const *y) {
 	return string_compare(a->name, b->name);
 }
 
-#if defined(GB_SYSTEM_WINDOWS)
-gb_internal ReadDirectoryError read_directory(String path, Array<FileInfo> *fi) {
-	GB_ASSERT(fi != nullptr);
-
-
-	while (path.len > 0) {
-		Rune end = path[path.len-1];
-		if (end == '/') {
-			path.len -= 1;
-		} else if (end == '\\') {
-			path.len -= 1;
-		} else {
-			break;
-		}
-	}
-
-	if (path.len == 0) {
-		return ReadDirectory_InvalidPath;
-	}
-	{
-		// NOTE(bill): whether it exists and whether it is a directory, can be expressed in one query
-		String16 wpath = string_to_win32_path(temporary_allocator(), path);
-		DWORD attributes = GetFileAttributesW(cast(wchar_t *)wpath.text);
-		if (attributes == INVALID_FILE_ATTRIBUTES) {
-			switch (GetLastError()) {
-			case ERROR_FILE_NOT_FOUND: return ReadDirectory_NotExists;
-			case ERROR_ACCESS_DENIED:  return ReadDirectory_NotDir;
-			}
-			return ReadDirectory_InvalidPath;
-		}
-		if ((attributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
-			return ReadDirectory_NotDir;
-		}
-	}
-
-
-	gbAllocator a = heap_allocator();
-	char *new_path = gb_alloc_array(a, char, path.len+3);
-	defer (gb_free(a, new_path));
-
-	gb_memmove(new_path, path.text, path.len);
-	gb_memmove(new_path+path.len, "/*", 2);
-	new_path[path.len+2] = 0;
-
-	String np = make_string(cast(u8 *)new_path, path.len+2);
-	String16 wstr = string_to_win32_path(a, np);
-	defer (gb_free(a, wstr.text));
-
-	WIN32_FIND_DATAW file_data = {};
-	HANDLE find_file = FindFirstFileExW(cast(wchar_t *)wstr.text, FindExInfoBasic, &file_data, FindExSearchNameMatch, nullptr, FIND_FIRST_EX_LARGE_FETCH);
-	if (find_file == INVALID_HANDLE_VALUE) {
-		return ReadDirectory_Unknown;
-	}
-	defer (FindClose(find_file));
-
-	array_init(fi, a, 0, 100);
-
-	do {
-		wchar_t *filename_w = file_data.cFileName;
-		u64 size = cast(u64)file_data.nFileSizeLow;
-		size |= (cast(u64)file_data.nFileSizeHigh) << 32;
-		String name = string16_to_string(a, make_string16_c(cast(u16 *)filename_w));
-		if (name == "." || name == "..") {
-			gb_free(a, name.text);
-			continue;
-		}
-
-		String filepath = {};
-		filepath.len = path.len+1+name.len;
-		filepath.text = gb_alloc_array(a, u8, filepath.len+1);
-		defer (gb_free(a, filepath.text));
-		gb_memmove(filepath.text, path.text, path.len);
-		gb_memmove(filepath.text+path.len, "/", 1);
-		gb_memmove(filepath.text+path.len+1, name.text, name.len);
-
-		FileInfo info = {};
-		info.name = name;
-		info.fullpath = copy_string(a, filepath);
-		for (isize i = 0; i < info.fullpath.len; i++) {
-			if (info.fullpath.text[i] == '\\') {
-				info.fullpath.text[i] = '/';
-			}
-		}
-		info.size = cast(i64)size;
-		info.is_dir = (file_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-		array_add(fi, info);
-	} while (FindNextFileW(find_file, &file_data));
-
-	if (fi->count == 0) {
-		return ReadDirectory_Empty;
-	}
-
-	array_sort(*fi, file_info_name_cmp);
-	return ReadDirectory_None;
-}
-#elif defined(GB_SYSTEM_LINUX) || defined(GB_SYSTEM_OSX) || defined(GB_SYSTEM_FREEBSD) || defined(GB_SYSTEM_OPENBSD) || defined(GB_SYSTEM_NETBSD)
+#if defined(GB_SYSTEM_LINUX) || defined(GB_SYSTEM_OSX)
 
 #include <dirent.h>
 
@@ -864,42 +538,6 @@ enum ConfineKind {
 	ConfineKind_Link,
 };
 
-#if defined(GB_SYSTEM_WINDOWS)
-typedef HANDLE ConfineHandle;
-gb_global ConfineHandle const CONFINE_NO_HANDLE = INVALID_HANDLE_VALUE;
-
-struct ConfineUnicodeString {
-	USHORT Length;
-	USHORT MaximumLength;
-	PWSTR  Buffer;
-};
-
-struct ConfineObjectAttributes {
-	ULONG                 Length;
-	HANDLE                RootDirectory;
-	ConfineUnicodeString *ObjectName;
-	ULONG                 Attributes;
-	PVOID                 SecurityDescriptor;
-	PVOID                 SecurityQualityOfService;
-};
-
-struct ConfineIoStatusBlock {
-	union {
-		LONG  Status;
-		PVOID Pointer;
-	};
-	ULONG_PTR Information;
-};
-
-typedef LONG (NTAPI *ConfineNtCreateFileProc)(HANDLE *, ACCESS_MASK, ConfineObjectAttributes *, ConfineIoStatusBlock *, LARGE_INTEGER *, ULONG, ULONG, ULONG, ULONG, void *, ULONG);
-
-gb_global ConfineNtCreateFileProc confine_nt_create_file;
-
-gb_global u32 const CONFINE_TAG_MOUNT_POINT = 0xA0000003u;
-gb_global u32 const CONFINE_TAG_SYMLINK     = 0xA000000Cu;
-gb_global u32 const CONFINE_TAG_LX_SYMLINK  = 0xA000001Du;
-gb_global u32 const CONFINE_TAG_SURROGATE   = 0x20000000u;
-#else
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <errno.h>
@@ -908,7 +546,6 @@ gb_global u32 const CONFINE_TAG_SURROGATE   = 0x20000000u;
 #endif
 typedef int ConfineHandle;
 gb_global ConfineHandle const CONFINE_NO_HANDLE = -1;
-#endif
 
 struct ConfineRoot {
 	String        spelled;
@@ -928,32 +565,15 @@ gb_internal bool confine_active(void) {
 }
 
 gb_internal bool confine_is_sep(u8 c) {
-#if defined(GB_SYSTEM_WINDOWS)
-	return c == '/' || c == '\\';
-#else
 	return c == '/';
-#endif
 }
 
 gb_internal void confine__slashes(String s) {
-#if defined(GB_SYSTEM_WINDOWS)
-	for (isize i = 0; i < s.len; i++) {
-		if (s.text[i] == '\\') {
-			s.text[i] = '/';
-		}
-	}
-#else
 	gb_unused(s);
-#endif
 }
 
 gb_internal void confine__collapse(String *s) {
 	isize start = 0;
-#if defined(GB_SYSTEM_WINDOWS)
-	if (s->len >= 2 && s->text[0] == '/' && s->text[1] == '/') {
-		start = 2;
-	}
-#endif
 	isize w = start;
 	for (isize r = start; r < s->len; r++) {
 		u8 c = s->text[r];
@@ -977,11 +597,7 @@ gb_internal String confine__normalize(gbAllocator a, String s) {
 }
 
 gb_internal bool confine__path_eq(String a, String b) {
-#if defined(GB_SYSTEM_WINDOWS)
-	return str_eq_ignore_case(a, b);
-#else
 	return a == b;
-#endif
 }
 
 gb_internal bool confine__prefix(String path, String root) {
@@ -1001,11 +617,6 @@ gb_internal bool confine__is_absolute(String s) {
 	if (s.len > 0 && s.text[0] == '/') {
 		return true;
 	}
-#if defined(GB_SYSTEM_WINDOWS)
-	if (s.len >= 2 && s.text[1] == ':') {
-		return true;
-	}
-#endif
 	return false;
 }
 
@@ -1067,315 +678,9 @@ gb_internal void confine_close(ConfineHandle h) {
 	if (h == CONFINE_NO_HANDLE) {
 		return;
 	}
-#if defined(GB_SYSTEM_WINDOWS)
-	CloseHandle(h);
-#else
 	close(h);
-#endif
 }
 
-#if defined(GB_SYSTEM_WINDOWS)
-gb_internal ConfineResult confine__win32_error(DWORD err) {
-	switch (err) {
-	case ERROR_FILE_NOT_FOUND:
-	case ERROR_PATH_NOT_FOUND:
-	case ERROR_INVALID_DRIVE:
-	case ERROR_BAD_NETPATH:
-	case ERROR_BAD_NET_NAME:
-	case ERROR_DIRECTORY:
-		return Confine_NotExists;
-	case ERROR_ACCESS_DENIED:
-	case ERROR_INVALID_ACCESS:
-	case ERROR_SHARING_VIOLATION:
-		return Confine_Permission;
-	}
-	return Confine_Invalid;
-}
-
-gb_internal ConfineResult confine__ntstatus(LONG status) {
-	switch (cast(u32)status) {
-	case 0xC000000Fu:
-	case 0xC0000034u:
-	case 0xC000003Au:
-	case 0xC0000056u:
-	case 0xC0000103u:
-		return Confine_NotExists;
-	case 0xC0000022u:
-	case 0xC0000043u:
-		return Confine_Permission;
-	}
-	return Confine_Invalid;
-}
-
-gb_internal bool confine__final_path(HANDLE h, String *out) {
-	gbAllocator ha = heap_allocator();
-	DWORD n = GetFinalPathNameByHandleW(h, nullptr, 0, FILE_NAME_NORMALIZED|VOLUME_NAME_DOS);
-	if (n == 0) {
-		return false;
-	}
-	wchar_t *buf = gb_alloc_array(ha, wchar_t, n+1);
-	defer (gb_free(ha, buf));
-	DWORD m = GetFinalPathNameByHandleW(h, buf, n+1, FILE_NAME_NORMALIZED|VOLUME_NAME_DOS);
-	if (m == 0 || m > n) {
-		return false;
-	}
-	String s = string16_to_string(ha, make_string16(cast(u16 *)buf, m));
-	confine__slashes(s);
-	isize skip = 0;
-	if (string_starts_with(s, str_lit("//?/UNC/"))) {
-		skip = 6;
-	} else if (string_starts_with(s, str_lit("//?/"))) {
-		skip = 4;
-	}
-	if (skip > 0) {
-		gb_memmove(s.text, s.text + skip, s.len - skip);
-		s.len -= skip;
-		if (skip == 6) {
-			s.text[0] = '/';
-			s.text[1] = '/';
-		}
-	}
-	*out = s;
-	return true;
-}
-
-gb_internal ConfineResult confine__classify(HANDLE h, bool *is_dir) {
-	BY_HANDLE_FILE_INFORMATION info = {};
-	if (!GetFileInformationByHandle(h, &info)) {
-		return Confine_Invalid;
-	}
-	*is_dir = (info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-	return Confine_Ok;
-}
-
-gb_internal ConfineResult confine_open_direct(String path, ConfineHandle *out, bool *is_dir) {
-	*out = CONFINE_NO_HANDLE;
-	*is_dir = false;
-	gbAllocator ha = heap_allocator();
-	String16 w = string_to_win32_path(ha, path);
-	defer (gb_free(ha, w.text));
-	if (w.len == 0) {
-		return Confine_Invalid;
-	}
-	HANDLE h = CreateFileW(cast(wchar_t *)w.text, FILE_GENERIC_READ, FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
-	if (h == INVALID_HANDLE_VALUE) {
-		return confine__win32_error(GetLastError());
-	}
-	ConfineResult r = confine__classify(h, is_dir);
-	if (r != Confine_Ok) {
-		CloseHandle(h);
-		return r;
-	}
-	*out = h;
-	return Confine_Ok;
-}
-
-gb_internal ConfineResult confine__nt_open(HANDLE dir, String name, bool reparse, HANDLE *out) {
-	*out = CONFINE_NO_HANDLE;
-	if (confine_nt_create_file == nullptr) {
-		return Confine_Invalid;
-	}
-	gbAllocator ha = heap_allocator();
-	String16 w = string_to_string16(ha, name);
-	defer (gb_free(ha, w.text));
-	if ((name.len > 0 && w.len == 0) || w.len > 32767) {
-		return Confine_Invalid;
-	}
-	ConfineUnicodeString us = {};
-	us.Length        = cast(USHORT)(w.len*2);
-	us.MaximumLength = us.Length;
-	us.Buffer        = cast(PWSTR)w.text;
-
-	ConfineObjectAttributes oa = {};
-	oa.Length        = sizeof(oa);
-	oa.RootDirectory = dir;
-	oa.ObjectName    = &us;
-	oa.Attributes    = 0x40;
-
-	ConfineIoStatusBlock io = {};
-	HANDLE h = nullptr;
-	ULONG options = 0x20;
-	if (reparse) {
-		options |= 0x00200000;
-	}
-	LONG status = confine_nt_create_file(&h, FILE_GENERIC_READ, &oa, &io, nullptr, 0, FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE, 1, options, nullptr, 0);
-	if (status < 0) {
-		return confine__ntstatus(status);
-	}
-	*out = h;
-	return Confine_Ok;
-}
-
-gb_internal bool confine__reparse_target(HANDLE h, u32 tag, String *target) {
-	*target = {};
-	u64 buf[16*1024/8];
-	DWORD got = 0;
-	if (!DeviceIoControl(h, 0x000900A8, nullptr, 0, buf, sizeof(buf), &got, nullptr) || got < 8) {
-		return false;
-	}
-	u8 *b = cast(u8 *)buf;
-	u32 btag     = *cast(u32 *)b;
-	u16 data_len = *cast(u16 *)(b+4);
-	if (btag != tag || 8 + cast(DWORD)data_len > got) {
-		return false;
-	}
-	gbAllocator ha = heap_allocator();
-	if (tag == CONFINE_TAG_LX_SYMLINK) {
-		if (data_len <= 4) {
-			return false;
-		}
-		*target = copy_string(ha, make_string(b+12, data_len-4));
-		return true;
-	}
-	isize header = tag == CONFINE_TAG_SYMLINK ? 12 : 8;
-	if (data_len < header) {
-		return false;
-	}
-	u16 sub_off = *cast(u16 *)(b+8);
-	u16 sub_len = *cast(u16 *)(b+10);
-	u32 flags   = tag == CONFINE_TAG_SYMLINK ? *cast(u32 *)(b+16) : 0;
-	if ((sub_off & 1) != 0 || (sub_len & 1) != 0 || sub_len == 0 || cast(isize)sub_off + sub_len > data_len - header) {
-		return false;
-	}
-	u8 *path_buffer = b + 8 + header;
-	String s = string16_to_string(ha, make_string16(cast(u16 *)(path_buffer + sub_off), sub_len/2));
-	if (s.len == 0) {
-		return false;
-	}
-	confine__slashes(s);
-	if ((flags & 1) == 0) {
-		if (string_starts_with(s, str_lit("/??/UNC/"))) {
-			gb_memmove(s.text + 2, s.text + 8, s.len - 8);
-			s.len -= 6;
-			s.text[0] = '/';
-			s.text[1] = '/';
-		} else if (string_starts_with(s, str_lit("/??/"))) {
-			gb_memmove(s.text, s.text + 4, s.len - 4);
-			s.len -= 4;
-		}
-	}
-	*target = s;
-	return true;
-}
-
-gb_internal ConfineResult confine__step(ConfineHandle dir, String name, bool more, ConfineHandle *out, ConfineKind *kind, String *target) {
-	gb_unused(more);
-	*out = CONFINE_NO_HANDLE;
-	*kind = ConfineKind_File;
-	*target = {};
-	HANDLE h = CONFINE_NO_HANDLE;
-	ConfineResult r = confine__nt_open(dir, name, true, &h);
-	if (r != Confine_Ok) {
-		return r;
-	}
-	FILE_ATTRIBUTE_TAG_INFO tag = {};
-	if (!GetFileInformationByHandleEx(h, FileAttributeTagInfo, &tag, sizeof(tag))) {
-		CloseHandle(h);
-		return Confine_Invalid;
-	}
-	if ((tag.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
-		u32 t = cast(u32)tag.ReparseTag;
-		if ((t & CONFINE_TAG_SURROGATE) != 0) {
-			bool ok = (t == CONFINE_TAG_SYMLINK || t == CONFINE_TAG_MOUNT_POINT || t == CONFINE_TAG_LX_SYMLINK) && confine__reparse_target(h, t, target);
-			CloseHandle(h);
-			if (!ok) {
-				return Confine_Invalid;
-			}
-			*kind = ConfineKind_Link;
-			return Confine_Ok;
-		}
-		CloseHandle(h);
-		r = confine__nt_open(dir, name, false, &h);
-		if (r != Confine_Ok) {
-			return r;
-		}
-		if (!GetFileInformationByHandleEx(h, FileAttributeTagInfo, &tag, sizeof(tag))) {
-			CloseHandle(h);
-			return Confine_Invalid;
-		}
-	}
-	*kind = (tag.FileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0 ? ConfineKind_Dir : ConfineKind_File;
-	*out = h;
-	return Confine_Ok;
-}
-
-gb_internal ConfineResult confine__reopen(ConfineHandle dir, ConfineHandle *out) {
-	return confine__nt_open(dir, String{}, false, out);
-}
-
-gb_internal bool confine__fast(ConfineHandle root, String rest, ConfineHandle *out, bool *is_dir, ConfineResult *res) {
-	gb_unused(root);
-	gb_unused(rest);
-	gb_unused(out);
-	gb_unused(is_dir);
-	gb_unused(res);
-	return false;
-}
-
-gb_internal ConfineHandle confine__open_root(String dir, String *real) {
-	if (confine_nt_create_file == nullptr) {
-		HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
-		if (ntdll != nullptr) {
-			confine_nt_create_file = cast(ConfineNtCreateFileProc)GetProcAddress(ntdll, "NtCreateFile");
-		}
-	}
-	ConfineHandle h = CONFINE_NO_HANDLE;
-	bool is_dir = false;
-	if (confine_open_direct(dir, &h, &is_dir) != Confine_Ok) {
-		return CONFINE_NO_HANDLE;
-	}
-	if (!is_dir) {
-		CloseHandle(h);
-		return CONFINE_NO_HANDLE;
-	}
-	if (!confine__final_path(h, real)) {
-		*real = {};
-	}
-	return h;
-}
-
-gb_internal i64 confine_size(ConfineHandle h) {
-	LARGE_INTEGER size = {};
-	if (!GetFileSizeEx(h, &size)) {
-		return -1;
-	}
-	return cast(i64)size.QuadPart;
-}
-
-gb_internal bool confine_read(ConfineHandle h, u8 *data, isize size, isize *got) {
-	*got = 0;
-	while (*got < size) {
-		DWORD want = cast(DWORD)gb_min(size - *got, cast(isize)(1<<30));
-		DWORD n = 0;
-		if (!ReadFile(h, data + *got, want, &n, nullptr)) {
-			return false;
-		}
-		if (n == 0) {
-			break;
-		}
-		*got += n;
-	}
-	return true;
-}
-
-gb_internal bool confine_file_id(ConfineHandle h, FileId *id) {
-	*id = {};
-	FILE_ID_INFO info = {};
-	if (GetFileInformationByHandleEx(h, FileIdInfo, &info, sizeof(info))) {
-		id->volume = info.VolumeSerialNumber;
-		gb_memmove(&id->id_lo, &info.FileId.Identifier[0], 8);
-		gb_memmove(&id->id_hi, &info.FileId.Identifier[8], 8);
-		return true;
-	}
-	BY_HANDLE_FILE_INFORMATION bhfi = {};
-	if (GetFileInformationByHandle(h, &bhfi)) {
-		id->volume = bhfi.dwVolumeSerialNumber;
-		id->id_lo  = (cast(u64)bhfi.nFileIndexHigh << 32) | bhfi.nFileIndexLow;
-		return true;
-	}
-	return false;
-}
-#else
 gb_internal ConfineResult confine__errno(int e) {
 	switch (e) {
 	case ENOENT:
@@ -1470,7 +775,7 @@ gb_internal ConfineResult confine__reopen(ConfineHandle dir, ConfineHandle *out)
 }
 
 gb_internal bool confine__fast(ConfineHandle root, String rest, ConfineHandle *out, bool *is_dir, ConfineResult *res) {
-#if defined(GB_SYSTEM_LINUX) || (defined(GB_SYSTEM_FREEBSD) && defined(O_RESOLVE_BENEATH))
+#if defined(GB_SYSTEM_LINUX)
 	if (confine_fast_off.load(std::memory_order_relaxed)) {
 		return false;
 	}
@@ -1480,16 +785,12 @@ gb_internal bool confine__fast(ConfineHandle root, String rest, ConfineHandle *o
 	gbAllocator ha = heap_allocator();
 	char *c = alloc_cstring(ha, rest.len > 0 ? rest : str_lit("."));
 	defer (gb_free(ha, c));
-#if defined(GB_SYSTEM_LINUX)
 	struct {
 		u64 flags;
 		u64 mode;
 		u64 resolve;
 	} how = {cast(u64)(O_RDONLY|O_NONBLOCK|O_CLOEXEC), 0, 0x08|0x02};
 	int fd = cast(int)syscall(437, root, c, &how, sizeof(how));
-#else
-	int fd = openat(root, c, O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_RESOLVE_BENEATH);
-#endif
 	if (fd < 0) {
 		int e = errno;
 		switch (e) {
@@ -1578,7 +879,6 @@ gb_internal bool confine_file_id(ConfineHandle h, FileId *id) {
 	id->id_lo  = cast(u64)st.st_ino;
 	return true;
 }
-#endif
 
 gb_internal void confine_add_root(String dir, bool sandbox) {
 	if (confine_roots.data == nullptr) {
@@ -1809,42 +1109,6 @@ gb_internal ReadDirectoryError confine_read_directory(String path, Array<FileInf
 	gbAllocator a = heap_allocator();
 	array_init(fi, a, 0, 100);
 
-#if defined(GB_SYSTEM_WINDOWS)
-	u64 buf[64*1024/8];
-	FILE_INFO_BY_HANDLE_CLASS cls = FileIdBothDirectoryRestartInfo;
-	bool failed = false;
-	for (;;) {
-		if (!GetFileInformationByHandleEx(h, cls, buf, sizeof(buf))) {
-			failed = GetLastError() != ERROR_NO_MORE_FILES;
-			break;
-		}
-		cls = FileIdBothDirectoryInfo;
-		u8 *p = cast(u8 *)buf;
-		for (;;) {
-			FILE_ID_BOTH_DIR_INFO *e = cast(FILE_ID_BOTH_DIR_INFO *)p;
-			String name = string16_to_string(a, make_string16(cast(u16 *)e->FileName, e->FileNameLength/2));
-			if (name.len == 0 || name == "." || name == "..") {
-				gb_free(a, name.text);
-			} else {
-				FileInfo info = {};
-				info.name     = name;
-				info.fullpath = concatenate3_strings(a, path, str_lit("/"), name);
-				confine__slashes(info.fullpath);
-				info.size     = cast(i64)e->EndOfFile.QuadPart;
-				info.is_dir   = (e->FileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-				array_add(fi, info);
-			}
-			if (e->NextEntryOffset == 0) {
-				break;
-			}
-			p += e->NextEntryOffset;
-		}
-	}
-	CloseHandle(h);
-	if (failed) {
-		return ReadDirectory_Unknown;
-	}
-#else
 	DIR *dir = fdopendir(h);
 	if (dir == nullptr) {
 		close(h);
@@ -1895,7 +1159,6 @@ gb_internal ReadDirectoryError confine_read_directory(String path, Array<FileInf
 		info.is_dir   = entry_is_dir;
 		array_add(fi, info);
 	}
-#endif
 
 	if (fi->count == 0) {
 		return ReadDirectory_Empty;
@@ -1904,7 +1167,6 @@ gb_internal ReadDirectoryError confine_read_directory(String path, Array<FileInf
 	return ReadDirectory_None;
 }
 
-#if !defined(GB_SYSTEM_WINDOWS)
 gb_internal bool write_directory(String path) {
 	char const *pathname = (char *) path.text;
 
@@ -1914,30 +1176,6 @@ gb_internal bool write_directory(String path) {
 
 	return true;
 }
-#else
-gb_internal bool write_directory(String path) {
-	String16 wstr = string_to_win32_path(heap_allocator(), path);
-	LPCWSTR wdirectory_name = cast(wchar_t *)wstr.text;
-
-	HANDLE directory = CreateFileW(wdirectory_name,
-			GENERIC_WRITE,
-			0,
-			NULL,
-			OPEN_EXISTING,
-			FILE_FLAG_BACKUP_SEMANTICS,
-			NULL);
-
-	if (directory == INVALID_HANDLE_VALUE) {
-		DWORD error_code = GetLastError();
-		if (error_code == ERROR_ACCESS_DENIED) {
-			return false;
-		}
-	}
-
-	CloseHandle(directory);
-	return true;
-}
-#endif
 
 
 struct OverlayEntry {
@@ -1948,11 +1186,7 @@ struct OverlayEntry {
 gb_global Array<OverlayEntry> global_overlays;
 
 gb_internal bool overlay_path_eq(String const &a, String const &b) {
-#if defined(GB_SYSTEM_WINDOWS)
-	return str_eq_ignore_case(a, b);
-#else
 	return a == b;
-#endif
 }
 
 gb_internal OverlayEntry *overlay_find(String const &fullpath) {

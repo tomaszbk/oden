@@ -37,10 +37,8 @@ foreign lib {
 	@(objc_type=Texture, objc_selector="newTextureViewWithDescriptor:", objc_name="newTextureViewWithDescriptor")
 	Texture_newTextureViewWithDescriptor :: proc(self: ^Texture, descriptor: ^TextureViewDescriptor) -> ^Texture ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Texture, objc_selector="newRemoteTextureViewForDevice:", objc_name="newRemoteTextureViewForDevice")
-		Texture_newRemoteTextureViewForDevice :: proc(self: ^Texture, device: ^Device) -> ^Texture ---
-	}
+	@(objc_type=Texture, objc_selector="newRemoteTextureViewForDevice:", objc_name="newRemoteTextureViewForDevice")
+	Texture_newRemoteTextureViewForDevice :: proc(self: ^Texture, device: ^Device) -> ^Texture ---
 
 	@(objc_type=Texture, objc_selector="newTextureViewWithPixelFormat:textureType:levels:slices:swizzle:", objc_name="newTextureViewWithPixelFormat_textureType_levels_slices_swizzle")
 	Texture_newTextureViewWithPixelFormat_textureType_levels_slices_swizzle :: proc(self: ^Texture, pixelFormat: PixelFormat, textureType: TextureType, levelRange: NS._NSRange, sliceRange: NS._NSRange, swizzle: TextureSwizzleChannels) -> ^Texture ---
@@ -123,10 +121,8 @@ foreign lib {
 	@(objc_type=Texture, objc_selector="gpuResourceID", objc_name="gpuResourceID")
 	Texture_gpuResourceID :: proc(self: ^Texture) -> ResourceID ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Texture, objc_selector="remoteStorageTexture", objc_name="remoteStorageTexture")
-		Texture_remoteStorageTexture :: proc(self: ^Texture) -> ^Texture ---
-	}
+	@(objc_type=Texture, objc_selector="remoteStorageTexture", objc_name="remoteStorageTexture")
+	Texture_remoteStorageTexture :: proc(self: ^Texture) -> ^Texture ---
 
 	@(objc_type=Texture, objc_selector="swizzle", objc_name="swizzle")
 	Texture_swizzle :: proc(self: ^Texture) -> TextureSwizzleChannels ---

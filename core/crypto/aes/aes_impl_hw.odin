@@ -1,4 +1,3 @@
-#+build amd64,arm64,arm32
 package aes
 
 import aes_hw "core:crypto/_aes/hw"

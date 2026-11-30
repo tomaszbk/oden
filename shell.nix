@@ -1,12 +1,10 @@
 { pkgs ? import <nixpkgs> {} }:
 pkgs.mkShell {
-  name = "odin";
-  nativeBuildInputs = with pkgs; [
-    git
-    which
-    clang_20
-    llvmPackages_20.llvm
-    llvmPackages_20.bintools
+  name = "oden";
+  nativeBuildInputs = [
+    pkgs.git
+    pkgs.llvmPackages_22.clang
+    pkgs.llvmPackages_22.llvm
   ];
-  shellHook="CXX=clang++";
+  LLVM_CONFIG = "${pkgs.llvmPackages_22.llvm.dev}/bin/llvm-config";
 }

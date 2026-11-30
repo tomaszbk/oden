@@ -86,107 +86,105 @@ _recursive_mutex_try_lock :: proc "contextless" (m: ^Recursive_Mutex) -> bool {
 }
 
 
-when ODIN_OS != .Windows {
-	_Mutex :: struct {
-		mutex: Atomic_Mutex,
-	}
+_Mutex :: struct {
+	mutex: Atomic_Mutex,
+}
 
-	_mutex_lock :: proc "contextless" (m: ^Mutex) {
-		when ODIN_VALGRIND_SUPPORT {
-			vg.helgrind_mutex_lock_pre(m, false)
-			defer vg.helgrind_mutex_lock_post(m)
-		}
-		atomic_mutex_lock(&m.impl.mutex)
+_mutex_lock :: proc "contextless" (m: ^Mutex) {
+	when ODIN_VALGRIND_SUPPORT {
+		vg.helgrind_mutex_lock_pre(m, false)
+		defer vg.helgrind_mutex_lock_post(m)
 	}
+	atomic_mutex_lock(&m.impl.mutex)
+}
 
-	_mutex_unlock :: proc "contextless" (m: ^Mutex) {
-		when ODIN_VALGRIND_SUPPORT {
-			vg.helgrind_mutex_unlock_pre(m)
-			defer vg.helgrind_mutex_unlock_post(m)
-		}
-		atomic_mutex_unlock(&m.impl.mutex)
+_mutex_unlock :: proc "contextless" (m: ^Mutex) {
+	when ODIN_VALGRIND_SUPPORT {
+		vg.helgrind_mutex_unlock_pre(m)
+		defer vg.helgrind_mutex_unlock_post(m)
 	}
+	atomic_mutex_unlock(&m.impl.mutex)
+}
 
-	_mutex_try_lock :: proc "contextless" (m: ^Mutex) -> bool {
-		when ODIN_VALGRIND_SUPPORT {
-			vg.helgrind_mutex_lock_pre(m, true)
-			defer vg.helgrind_mutex_lock_post(m)
-		}
-		return atomic_mutex_try_lock(&m.impl.mutex)
+_mutex_try_lock :: proc "contextless" (m: ^Mutex) -> bool {
+	when ODIN_VALGRIND_SUPPORT {
+		vg.helgrind_mutex_lock_pre(m, true)
+		defer vg.helgrind_mutex_lock_post(m)
 	}
+	return atomic_mutex_try_lock(&m.impl.mutex)
+}
 
-	_Cond :: struct {
-		cond: Atomic_Cond,
+_Cond :: struct {
+	cond: Atomic_Cond,
+}
+
+_cond_wait :: proc "contextless" (c: ^Cond, m: ^Mutex) {
+	when ODIN_VALGRIND_SUPPORT {
+		_ = vg.helgrind_cond_wait_pre(c, m)
+		defer _ = vg.helgrind_cond_wait_post(c, m)
 	}
+	atomic_cond_wait(&c.impl.cond, &m.impl.mutex)
+}
 
-	_cond_wait :: proc "contextless" (c: ^Cond, m: ^Mutex) {
-		when ODIN_VALGRIND_SUPPORT {
-			_ = vg.helgrind_cond_wait_pre(c, m)
-			defer _ = vg.helgrind_cond_wait_post(c, m)
-		}
-		atomic_cond_wait(&c.impl.cond, &m.impl.mutex)
+_cond_wait_with_timeout :: proc "contextless" (c: ^Cond, m: ^Mutex, duration: time.Duration) -> bool {
+	when ODIN_VALGRIND_SUPPORT {
+		_ = vg.helgrind_cond_wait_pre(c, m)
+		defer _ = vg.helgrind_cond_wait_post(c, m)
 	}
+	return atomic_cond_wait_with_timeout(&c.impl.cond, &m.impl.mutex, duration)
+}
 
-	_cond_wait_with_timeout :: proc "contextless" (c: ^Cond, m: ^Mutex, duration: time.Duration) -> bool {
-		when ODIN_VALGRIND_SUPPORT {
-			_ = vg.helgrind_cond_wait_pre(c, m)
-			defer _ = vg.helgrind_cond_wait_post(c, m)
-		}
-		return atomic_cond_wait_with_timeout(&c.impl.cond, &m.impl.mutex, duration)
+_cond_signal :: proc "contextless" (c: ^Cond) {
+	when ODIN_VALGRIND_SUPPORT {
+		vg.helgrind_cond_signal_pre(c)
 	}
+	atomic_cond_signal(&c.impl.cond)
+}
 
-	_cond_signal :: proc "contextless" (c: ^Cond) {
-		when ODIN_VALGRIND_SUPPORT {
-			vg.helgrind_cond_signal_pre(c)
-		}
-		atomic_cond_signal(&c.impl.cond)
+_cond_broadcast :: proc "contextless" (c: ^Cond) {
+	when ODIN_VALGRIND_SUPPORT {
+		vg.helgrind_cond_broadcast_pre(c)
 	}
+	atomic_cond_broadcast(&c.impl.cond)
+}
 
-	_cond_broadcast :: proc "contextless" (c: ^Cond) {
-		when ODIN_VALGRIND_SUPPORT {
-			vg.helgrind_cond_broadcast_pre(c)
-		}
-		atomic_cond_broadcast(&c.impl.cond)
+
+_RW_Mutex :: struct {
+	mutex: Atomic_RW_Mutex,
+}
+
+_rw_mutex_lock :: proc "contextless" (rw: ^RW_Mutex) {
+	when ODIN_VALGRIND_SUPPORT {
+		vg.helgrind_rwlock_lock_pre(rw, true)
 	}
+	atomic_rw_mutex_lock(&rw.impl.mutex)
+}
 
-
-	_RW_Mutex :: struct {
-		mutex: Atomic_RW_Mutex,
+_rw_mutex_unlock :: proc "contextless" (rw: ^RW_Mutex) {
+	atomic_rw_mutex_unlock(&rw.impl.mutex)
+	when ODIN_VALGRIND_SUPPORT {
+		vg.helgrind_rwlock_unlock_post(rw, true)
 	}
+}
 
-	_rw_mutex_lock :: proc "contextless" (rw: ^RW_Mutex) {
-		when ODIN_VALGRIND_SUPPORT {
-			vg.helgrind_rwlock_lock_pre(rw, true)
-		}
-		atomic_rw_mutex_lock(&rw.impl.mutex)
-	}
+_rw_mutex_try_lock :: proc "contextless" (rw: ^RW_Mutex) -> bool {
+	return atomic_rw_mutex_try_lock(&rw.impl.mutex)
+}
 
-	_rw_mutex_unlock :: proc "contextless" (rw: ^RW_Mutex) {
-		atomic_rw_mutex_unlock(&rw.impl.mutex)
-		when ODIN_VALGRIND_SUPPORT {
-			vg.helgrind_rwlock_unlock_post(rw, true)
-		}
+_rw_mutex_shared_lock :: proc "contextless" (rw: ^RW_Mutex) {
+	when ODIN_VALGRIND_SUPPORT {
+		vg.helgrind_rwlock_lock_pre(rw, false)
 	}
+	atomic_rw_mutex_shared_lock(&rw.impl.mutex)
+}
 
-	_rw_mutex_try_lock :: proc "contextless" (rw: ^RW_Mutex) -> bool {
-		return atomic_rw_mutex_try_lock(&rw.impl.mutex)
+_rw_mutex_shared_unlock :: proc "contextless" (rw: ^RW_Mutex) {
+	atomic_rw_mutex_shared_unlock(&rw.impl.mutex)
+	when ODIN_VALGRIND_SUPPORT {
+		vg.helgrind_rwlock_unlock_post(rw, false)
 	}
+}
 
-	_rw_mutex_shared_lock :: proc "contextless" (rw: ^RW_Mutex) {
-		when ODIN_VALGRIND_SUPPORT {
-			vg.helgrind_rwlock_lock_pre(rw, false)
-		}
-		atomic_rw_mutex_shared_lock(&rw.impl.mutex)
-	}
-
-	_rw_mutex_shared_unlock :: proc "contextless" (rw: ^RW_Mutex) {
-		atomic_rw_mutex_shared_unlock(&rw.impl.mutex)
-		when ODIN_VALGRIND_SUPPORT {
-			vg.helgrind_rwlock_unlock_post(rw, false)
-		}
-	}
-
-	_rw_mutex_try_shared_lock :: proc "contextless" (rw: ^RW_Mutex) -> bool {
-		return atomic_rw_mutex_try_shared_lock(&rw.impl.mutex)
-	}
+_rw_mutex_try_shared_lock :: proc "contextless" (rw: ^RW_Mutex) -> bool {
+	return atomic_rw_mutex_try_shared_lock(&rw.impl.mutex)
 }

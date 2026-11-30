@@ -1,4 +1,3 @@
-#+build !netbsd
 package test_core_math_rand
 
 import "base:runtime"

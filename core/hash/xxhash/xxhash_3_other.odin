@@ -1,5 +1,4 @@
-#+build !amd64
-#+build !i386
+#+build darwin
 package xxhash
 
 import "base:runtime"

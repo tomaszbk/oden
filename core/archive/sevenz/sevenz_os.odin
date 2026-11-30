@@ -1,4 +1,3 @@
-#+build !js
 package archive_sevenz
 
 import "core:archive"

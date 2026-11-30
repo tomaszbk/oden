@@ -198,62 +198,7 @@ load_shaders_source :: proc(vs_source, fs_source: string, binary_retrievable := 
 load_shaders :: proc{load_shaders_file}
 
 
-when ODIN_OS == .Windows {
-	update_shader_if_changed :: proc(
-		vertex_name, fragment_name: string, 
-		program: u32, 
-		last_vertex_time, last_fragment_time: time.Time,
-	) -> (
-		old_program: u32, 
-		current_vertex_time, current_fragment_time: time.Time,
-		updated: bool,
-	) {
-		current_vertex_time, _   = os.modification_time_by_path(vertex_name)
-		current_fragment_time, _ = os.modification_time_by_path(fragment_name)
-		old_program = program
 
-		if current_vertex_time != last_vertex_time || current_fragment_time != last_fragment_time {
-			new_program, success := load_shaders(vertex_name, fragment_name)
-			if success {
-				DeleteProgram(old_program)
-				old_program = new_program
-				fmt.println("Updated shaders")
-				updated = true
-			} else {
-				fmt.println("Failed to update shaders")
-			}
-		}
-
-		return old_program, current_vertex_time, current_fragment_time, updated
-	}
-
-	update_shader_if_changed_compute :: proc(
-		compute_name: string, 
-		program: u32, 
-		last_compute_time: time.Time,
-	) -> (
-		old_program: u32, 
-		current_compute_time: time.Time,
-		updated: bool,
-	) {
-		current_compute_time, _ = os.modification_time_by_path(compute_name)
-		old_program = program
-
-		if current_compute_time != last_compute_time {
-			new_program, success := load_compute_file(compute_name)
-			if success {
-				DeleteProgram(old_program)
-				old_program = new_program
-				fmt.println("Updated shaders")
-				updated = true
-			} else {
-				fmt.println("Failed to update shaders")
-			}
-		}
-
-		return old_program, current_compute_time, updated
-	}
-}
 
 
 Uniform_Type :: enum i32 {

@@ -255,15 +255,10 @@ TurnBasedMatch_participantQuitInTurnWithOutcome :: proc {
 }
 
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	@(objc_class="GKTurnBasedMatchmakerViewController", objc_superclass=UI_ViewController)
-	TurnBasedMatchmakerViewController :: struct {
-		using _: UI_ViewController,
-		using _: ViewController,
-	}
-} else when ODIN_PLATFORM_SUBTARGET_IOS {
-	@(objc_class="GKTurnBasedMatchmakerViewController", objc_superclass=UI_NavigationController)
-	TurnBasedMatchmakerViewController :: struct { using _: UI_NavigationController}
+@(objc_class="GKTurnBasedMatchmakerViewController", objc_superclass=UI_ViewController)
+TurnBasedMatchmakerViewController :: struct {
+	using _: UI_ViewController,
+	using _: ViewController,
 }
 
 foreign lib {

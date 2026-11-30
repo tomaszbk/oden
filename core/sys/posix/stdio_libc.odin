@@ -1,15 +1,9 @@
-#+build linux, windows, linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
 import "core:c/libc"
 
-when ODIN_OS == .Windows {
-	foreign import lib {
-		"system:libucrt.lib",
-		"system:legacy_stdio_definitions.lib",
-	}
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	foreign import lib "system:System"
 } else {
 	foreign import lib "system:c"
@@ -17,23 +11,13 @@ when ODIN_OS == .Windows {
 
 // stdio.h - standard buffered input/output
 
-when ODIN_OS == .Windows {
-	@(private) LGETC_UNLOCKED    :: "_getc_nolock"
-	@(private) LGETCHAR_UNLOCKED :: "_getchar_nolock"
-	@(private) LPUTC_UNLOCKED    :: "_putc_nolock"
-	@(private) LPUTCHAR_UNLOCKED :: "_putchar_nolock"
-	@(private) LTEMPNAM          :: "_tempnam"
-	@(private) LPOPEN            :: "_popen"
-	@(private) LPCLOSE           :: "_pclose"
-} else {
-	@(private) LGETC_UNLOCKED    :: "getc_unlocked"
-	@(private) LGETCHAR_UNLOCKED :: "getchar_unlocked"
-	@(private) LPUTC_UNLOCKED    :: "putc_unlocked"
-	@(private) LPUTCHAR_UNLOCKED :: "putchar_unlocked"
-	@(private) LTEMPNAM          :: "tempnam"
-	@(private) LPOPEN            :: "popen"
-	@(private) LPCLOSE           :: "pclose"
-}
+@(private) LGETC_UNLOCKED    :: "getc_unlocked"
+@(private) LGETCHAR_UNLOCKED :: "getchar_unlocked"
+@(private) LPUTC_UNLOCKED    :: "putc_unlocked"
+@(private) LPUTCHAR_UNLOCKED :: "putchar_unlocked"
+@(private) LTEMPNAM          :: "tempnam"
+@(private) LPOPEN            :: "popen"
+@(private) LPCLOSE           :: "pclose"
 
 foreign lib {
 	/*

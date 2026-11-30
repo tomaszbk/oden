@@ -1,4 +1,3 @@
-#+build !js
 package core_image_bmp
 
 import "base:runtime"

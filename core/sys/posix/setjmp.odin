@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -45,10 +44,5 @@ foreign lib {
 
 sigjmp_buf :: distinct jmp_buf
 
-when ODIN_OS == .NetBSD {
-	@(private) LSIGSETJMP  :: "__sigsetjmp14"
-	@(private) LSIGLONGJMP :: "__siglongjmp14"
-} else {
-	@(private) LSIGSETJMP  :: "sigsetjmp"
-	@(private) LSIGLONGJMP :: "siglongjmp"
-}
+@(private) LSIGSETJMP  :: "sigsetjmp"
+@(private) LSIGLONGJMP :: "siglongjmp"

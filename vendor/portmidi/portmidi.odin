@@ -5,17 +5,7 @@ import "core:strings"
 
 PORTMIDI_SHARED :: #config(PORTMIDI_SHARED, false)
 
-when ODIN_OS == .Windows {
-	when PORTMIDI_SHARED {
-		#panic("Shared linking not supported for portmidi on windows yet")
-	} else {
-		foreign import lib {
-			"portmidi_s.lib",
-			"system:Winmm.lib",
-			"system:Advapi32.lib",
-		}
-	}
-} else when ODIN_OS == .Darwin && !PORTMIDI_SHARED {
+when ODIN_OS == .Darwin && !PORTMIDI_SHARED {
 	// A universal (arm64 and x86_64) static library, which needs CoreMIDI and friends.
 	foreign import lib {
 		"darwin/portmidi_s.a",

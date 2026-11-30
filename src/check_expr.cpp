@@ -4993,27 +4993,6 @@ gb_internal void check_binary_expr_dependency(CheckerContext *c, Token op, Type 
 		case Basic_quaternion128: add_package_dependency(c, "runtime", "mul_quaternion128"); break;
 		case Basic_quaternion256: add_package_dependency(c, "runtime", "mul_quaternion256"); break;
 
-
-		case Basic_u128:
-		case Basic_i128:
-			if (is_arch_wasm()) {
-				add_package_dependency(c, "runtime", "__multi3", REQUIRE);
-			}
-			break;
-		}
-	} else if (op.kind == Token_Shl || op.kind == Token_ShlEq) {
-		if (bt->kind == Type_Basic) switch (bt->Basic.kind) {
-		case Basic_u128:
-		case Basic_i128:
-			if (is_arch_wasm()) {
-				add_package_dependency(c, "runtime", "__ashlti3", REQUIRE);
-			}
-			break;
-		}
-	} else if (op.kind == Token_Shr || op.kind == Token_ShrEq) {
-		if (bt->kind == Type_Basic && is_arch_wasm()) switch (bt->Basic.kind) {
-		case Basic_u128: add_package_dependency(c, "runtime", "__lshrti3", REQUIRE); break;
-		case Basic_i128: add_package_dependency(c, "runtime", "__ashrti3", REQUIRE); break;
 		}
 	}
 }
@@ -10419,9 +10398,6 @@ gb_internal ExprKind check_call_expr(CheckerContext *c, Operand *operand, Ast *c
 			gb_string_free(b);
 			gb_string_free(a);
 		}
-		if (is_arch_wasm() && !check_target_feature_is_enabled(str_lit("tail-call"), nullptr)) {
-			error(call, "'#must_tail' on a WebAssembly target requires the 'tail-call' target feature, e.g. '-target-features:tail-call'");
-		}
 		break;
 	}
 
@@ -13342,19 +13318,6 @@ gb_internal ExprKind check_type_assertion(CheckerContext *c, Operand *o, Ast *no
 			}
 
 			if (!ok) {
-				Type *vt = type_info_variant_shim_type(bsrc, dst);
-				if (vt != nullptr) {
-					gbString type_str = expr_to_string(ta->type);
-					warning(ta->type, "'.(%s)' on 'runtime.Type_Info.variant' is deprecated as it now holds pointers; use '.(^%s)'", type_str, type_str);
-					gb_string_free(type_str);
-
-					add_type_info_for_union_type_assertion(c, node, o->type, vt);
-
-					o->type = t;
-					o->mode = Addressing_OptionalOk;
-					goto end;
-				}
-
 				gbString expr_str = expr_to_string(o->expr);
 				gbString dst_type_str = type_to_string(t);
 				defer (gb_string_free(expr_str));

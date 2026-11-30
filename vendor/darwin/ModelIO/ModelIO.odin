@@ -96,52 +96,50 @@ vector_double4   :: simd_double4
 
 
 foreign lib {
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="kMDLabelBundleURL")
-		LabelBundleURL: CF.StringRef
+	@(link_name="kMDLabelBundleURL")
+	LabelBundleURL: CF.StringRef
 
-		@(link_name="kMDLabelContentChangeDate")
-		LabelContentChangeDate: CF.StringRef
+	@(link_name="kMDLabelContentChangeDate")
+	LabelContentChangeDate: CF.StringRef
 
-		@(link_name="kMDLabelDisplayName")
-		LabelDisplayName: CF.StringRef
+	@(link_name="kMDLabelDisplayName")
+	LabelDisplayName: CF.StringRef
 
-		@(link_name="kMDLabelIconData")
-		LabelIconData: CF.StringRef
+	@(link_name="kMDLabelIconData")
+	LabelIconData: CF.StringRef
 
-		@(link_name="kMDLabelIconUUID")
-		LabelIconUUID: CF.StringRef
+	@(link_name="kMDLabelIconUUID")
+	LabelIconUUID: CF.StringRef
 
-		@(link_name="kMDLabelIsMutuallyExclusiveSetMember")
-		LabelIsMutuallyExclusiveSetMember: CF.StringRef
+	@(link_name="kMDLabelIsMutuallyExclusiveSetMember")
+	LabelIsMutuallyExclusiveSetMember: CF.StringRef
 
-		@(link_name="kMDLabelKind")
-		LabelKind: CF.StringRef
+	@(link_name="kMDLabelKind")
+	LabelKind: CF.StringRef
 
-		@(link_name="kMDLabelSetsFinderColor")
-		LabelSetsFinderColor: CF.StringRef
+	@(link_name="kMDLabelSetsFinderColor")
+	LabelSetsFinderColor: CF.StringRef
 
-		@(link_name="kMDLabelUUID")
-		LabelUUID: CF.StringRef
+	@(link_name="kMDLabelUUID")
+	LabelUUID: CF.StringRef
 
-		@(link_name="kMDLabelVisibility")
-		LabelVisibility: CF.StringRef
+	@(link_name="kMDLabelVisibility")
+	LabelVisibility: CF.StringRef
 
-		@(link_name="kMDLabelKindIsMutuallyExclusiveSetKey")
-		LabelKindIsMutuallyExclusiveSetKey: CF.StringRef
+	@(link_name="kMDLabelKindIsMutuallyExclusiveSetKey")
+	LabelKindIsMutuallyExclusiveSetKey: CF.StringRef
 
-		@(link_name="kMDLabelKindVisibilityKey")
-		LabelKindVisibilityKey: CF.StringRef
+	@(link_name="kMDLabelKindVisibilityKey")
+	LabelKindVisibilityKey: CF.StringRef
 
-		@(link_name="kMDLabelAddedNotification")
-		LabelAddedNotification: CF.StringRef
+	@(link_name="kMDLabelAddedNotification")
+	LabelAddedNotification: CF.StringRef
 
-		@(link_name="kMDLabelChangedNotification")
-		LabelChangedNotification: CF.StringRef
+	@(link_name="kMDLabelChangedNotification")
+	LabelChangedNotification: CF.StringRef
 
-		@(link_name="kMDLabelRemovedNotification")
-		LabelRemovedNotification: CF.StringRef
-	}
+	@(link_name="kMDLabelRemovedNotification")
+	LabelRemovedNotification: CF.StringRef
 
 	@(link_name="MDLVertexAttributeAnisotropy")
 	VertexAttributeAnisotropy: ^NS.String
@@ -188,39 +186,33 @@ foreign lib {
 	@(link_name="MDLVertexAttributeTextureCoordinate")
 	VertexAttributeTextureCoordinate: ^NS.String
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="MDLabelGetTypeID")
-		LabelGetTypeID :: proc() -> CF.TypeID ---
+	@(link_name="MDLabelGetTypeID")
+	LabelGetTypeID :: proc() -> CF.TypeID ---
 
-		@(link_name="MDLabelCreate")
-		LabelCreate :: proc(allocator: CF.AllocatorRef, displayName: CF.StringRef, kind: CF.StringRef, domain: LabelDomain) -> LabelRef ---
+	@(link_name="MDLabelCreate")
+	LabelCreate :: proc(allocator: CF.AllocatorRef, displayName: CF.StringRef, kind: CF.StringRef, domain: LabelDomain) -> LabelRef ---
 
-		@(link_name="MDLabelCopyAttribute")
-		LabelCopyAttribute :: proc(label: LabelRef, name: CF.StringRef) -> CF.TypeRef ---
+	@(link_name="MDLabelCopyAttribute")
+	LabelCopyAttribute :: proc(label: LabelRef, name: CF.StringRef) -> CF.TypeRef ---
 
-		@(link_name="MDLabelCopyAttributeName")
-		LabelCopyAttributeName :: proc(label: LabelRef) -> CF.StringRef ---
+	@(link_name="MDLabelCopyAttributeName")
+	LabelCopyAttributeName :: proc(label: LabelRef) -> CF.StringRef ---
 
-		@(link_name="MDLabelDelete")
-		LabelDelete :: proc(label: LabelRef) -> Boolean ---
+	@(link_name="MDLabelDelete")
+	LabelDelete :: proc(label: LabelRef) -> Boolean ---
 
-		@(link_name="MDLabelSetAttributes")
-		LabelSetAttributes :: proc(label: LabelRef, attrs: CF.DictionaryRef) -> Boolean ---
-	}
+	@(link_name="MDLabelSetAttributes")
+	LabelSetAttributes :: proc(label: LabelRef, attrs: CF.DictionaryRef) -> Boolean ---
 }
 
 
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	LabelRef :: distinct ^__MDLabel
-}
+LabelRef :: distinct ^__MDLabel
 VoxelIndex :: distinct [4]cffi.int
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	LabelDomain :: enum cffi.uint {
-		UserDomain  = 0,
-		LocalDomain = 1,
-	}
+LabelDomain :: enum cffi.uint {
+	UserDomain  = 0,
+	LocalDomain = 1,
 }
 
 IndexBitDepth :: enum cffi.ulong {
@@ -439,9 +431,7 @@ TransformOpRotationOrder :: enum cffi.ulong {
 	ZYX = 6,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	__MDLabel :: struct {}
-}
+__MDLabel :: struct {}
 
 AxisAlignedBoundingBox :: struct #align (16) {
 	maxBounds: vector_float3,

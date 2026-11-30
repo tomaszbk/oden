@@ -1,4 +1,4 @@
-#+build windows, darwin
+#+build darwin
 package test_vendor_openexr
 
 import "core:c"

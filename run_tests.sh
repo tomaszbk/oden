@@ -3,11 +3,12 @@ set -eu
 
 # This file runs most of the tests that the CI would run.
 # When the "slim" argument is provided, it omits time-intensive optimized core library tests and Wycheproof tests,
-# as well as some other tests that don't add coverage on and across architectures. Enabled on RISC-V by default.
+# as well as some other tests that don't add coverage on and across architectures.
 
 
 here=$(cd "$(dirname "$0")" && pwd)
-: "${ODIN:=$here/odin}"
+: "${ODEN:=$here/oden}"
+export ODEN
 
 SLIM=
 for arg in "$@"; do
@@ -35,15 +36,15 @@ if [[ -z "${ODIN_TESTS_NO_CLANG:-}" ]]; then
 fi
 
 # Check examples/all
-"$ODIN" check "$here/examples/all" -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do
+"$ODEN" check "$here/examples/all" -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do
 
 # Check examples/all/sdl3
-"$ODIN" check "$here/examples/all/sdl3" -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -no-entry-point
+"$ODEN" check "$here/examples/all/sdl3" -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -no-entry-point
 
 # Internals tests
 (
 	cd "$here/tests/internal"
-	"$ODIN" test . -all-packages -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -sanitize:address
+	"$ODEN" test . -all-packages -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -sanitize:address
 )
 
 # Test fixture download
@@ -52,19 +53,19 @@ fi
 # Normal Core library tests
 (
 	cd "$here/tests/core"
-	"$ODIN" test normal.odin -file -all-packages -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -sanitize:address -define:JSON_MAX_DEPTH=64 ${SLIM:+-define:ODIN_TEST_SLIM=true}
-	"$ODIN" test compress.odin -o:speed -file -all-packages -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -sanitize:address ${SLIM:+-define:ODIN_TEST_SLIM=true}
+	"$ODEN" test normal.odin -file -all-packages -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -sanitize:address -define:JSON_MAX_DEPTH=64 ${SLIM:+-define:ODIN_TEST_SLIM=true}
+	"$ODEN" test compress.odin -o:speed -file -all-packages -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -sanitize:address ${SLIM:+-define:ODIN_TEST_SLIM=true}
 )
 
 # Vendor library tests
 vendor_build="$here/tests/vendor/build"
 mkdir -p "$vendor_build"
-cp "$here"/vendor/lua/5.4/linux/*.so "$vendor_build"/
-# We are possibly on Windows, so copy the DLLs as well.
-cp "$here"/vendor/lua/5.4/windows/*.dll "$vendor_build"/
+if [[ $(uname -s) == Linux ]]; then
+	cp "$here"/vendor/lua/5.4/linux/*.so "$vendor_build"/
+fi
 (
 	cd "$vendor_build"
-	LD_LIBRARY_PATH="$vendor_build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$ODIN" test .. -all-packages -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -sanitize:address
+	LD_LIBRARY_PATH="$vendor_build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$ODEN" test .. -all-packages -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true -sanitize:address
 )
 rm -rf "$vendor_build"
 
@@ -75,7 +76,6 @@ rm -rf "$vendor_build"
 )
 
 # The ABI tests can be disabled because they require clang at the moment.
-#   TODO: Maybe try to make them work with msvc as well?
 if [[ -z "${ODIN_TESTS_NO_CLANG:-}" ]]; then
 	# Run ABI tests
 	(
@@ -93,25 +93,25 @@ if [[ -z "${SLIM:-}" ]]; then
 	# Optimized Core library tests
 	(
 		cd "$here/tests/core"
-		"$ODIN" test speed.odin -o:speed -file -all-packages -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true
+		"$ODEN" test speed.odin -o:speed -file -all-packages -vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true
 	)
 
 	# Wycheproof tests
 	(
 		cd "$here/tests/core"
-		"$ODIN" test crypto/wycheproof -vet -vet-tabs -strict-style -vet-style -vet-cast -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -o:speed
+		"$ODEN" test crypto/wycheproof -vet -vet-tabs -strict-style -vet-style -vet-cast -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -o:speed
 	)
 
 	# Noise Protocol Framework tests
 	(
 		cd "$here/tests/core"
-		"$ODIN" test crypto/noise -vet -vet-tabs -strict-style -vet-style -vet-cast -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -o:speed
+		"$ODEN" test crypto/noise -vet -vet-tabs -strict-style -vet-style -vet-cast -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -o:speed
 	)
 
 	# X.509 limbo tests
 	(
 		cd "$here/tests/core"
-		"$ODIN" test crypto/x509_limbo -vet -vet-tabs -strict-style -vet-style -vet-cast -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -o:speed
+		"$ODEN" test crypto/x509_limbo -vet -vet-tabs -strict-style -vet-style -vet-cast -warnings-as-errors -disallow-do -define:ODIN_TEST_FANCY=false -o:speed
 	)
 
 	echo "SUCCESS:  Extended tests have been executed successfully."

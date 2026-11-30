@@ -1,4 +1,4 @@
-#+build arm64,arm32
+#+build darwin
 package simd_arm
 
 // AES single round encryption.

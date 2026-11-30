@@ -105,63 +105,23 @@ FD_Flags :: bit_set[FD_Flags_Bits; i32]
 */
 Mode :: bit_set[Mode_Bits; u32]
 
-when ODIN_ARCH == .amd64 {
-	// x86-64 has mode and nlink swapped for some reason
-	_Arch_Stat :: struct {
-		dev:       Dev,
-		ino:       Inode,
-		nlink:     uint,
-		mode:      Mode,
-		uid:       Uid,
-		gid:       Gid,
-		_:         u32,
-		rdev:      Dev,
-		size:      uint,
-		blksize:   uint,
-		blocks:    uint,
-		atime:     Time_Spec,
-		mtime:     Time_Spec,
-		ctime:     Time_Spec,
-		_:         [3]uint,
-	}
-} else when ODIN_ARCH == .arm64 || ODIN_ARCH == .riscv64 {
-	_Arch_Stat :: struct {
-		dev:        Dev,
-		ino:        Inode,
-		mode:       Mode,
-		nlink:      u32,
-		uid:        Uid,
-		gid:        Gid,
-		rdev:       Dev,
-		_:          u64,
-		size:       int,
-		blksize:    i32,
-		_:          i32,
-		blocks:     int,
-		atime:      Time_Spec,
-		mtime:      Time_Spec,
-		ctime:      Time_Spec,
-		_:          [2]u32,
-	}
-} else {
-	_Arch_Stat :: struct {
-		dev:        Dev,
-		_:          [4]u8,
-		_ino:       uint, // Old 32-bit inode number, don't use
-		mode:       Mode,
-		nlink:      u32,
-		uid:        Uid,
-		gid:        Gid,
-		rdev:       Dev,
-		_:          [4]u8,
-		size:       i64,
-		blksize:    uint,
-		blocks:     u64,
-		atime:      Time_Spec,
-		mtime:      Time_Spec,
-		ctime:      Time_Spec,
-		ino:        Inode,
-	}
+// x86-64 has mode and nlink swapped for some reason
+_Arch_Stat :: struct {
+	dev:       Dev,
+	ino:       Inode,
+	nlink:     uint,
+	mode:      Mode,
+	uid:       Uid,
+	gid:       Gid,
+	_:         u32,
+	rdev:      Dev,
+	size:      uint,
+	blksize:   uint,
+	blocks:    uint,
+	atime:     Time_Spec,
+	mtime:     Time_Spec,
+	ctime:     Time_Spec,
+	_:         [3]uint,
 }
 
 /*
@@ -747,27 +707,15 @@ Sig_Action_Special :: enum uint {
 }
 
 Sig_Action_Flags :: bit_set[Sig_Action_Flag; uint]
-when ODIN_ARCH == .riscv64 {
-	Sig_Action :: struct {
-		using _u: struct #raw_union {
-			handler: Sig_Handler_Fn,
-			sigaction: #type proc "c" (sig: Signal, si: ^Sig_Info, ctx: rawptr),
-			special: Sig_Action_Special,
-		},
-		flags: Sig_Action_Flags,
-		mask: Sig_Set,
-	}
-} else {
-	Sig_Action :: struct {
-		using _u: struct #raw_union {
-			handler: Sig_Handler_Fn,
-			sigaction: #type proc "c" (sig: Signal, si: ^Sig_Info, ctx: rawptr),
-			special: Sig_Action_Special,
-		},
-		flags: Sig_Action_Flags,
-		restorer: Sig_Restore_Fn,
-		mask: Sig_Set,
-	}
+Sig_Action :: struct {
+	using _u: struct #raw_union {
+		handler: Sig_Handler_Fn,
+		sigaction: #type proc "c" (sig: Signal, si: ^Sig_Info, ctx: rawptr),
+		special: Sig_Action_Special,
+	},
+	flags: Sig_Action_Flags,
+	restorer: Sig_Restore_Fn,
+	mask: Sig_Set,
 }
 
 /*
@@ -977,7 +925,7 @@ IPC_Perm :: struct {
 	_:    [2]uint,
 }
 
-when size_of(int) == 8 || ODIN_ARCH == .i386 {
+when size_of(int) == 8 {
 	// 32-bit and 64-bit x86, 64-bit arm
 	_Arch_Shmid_DS :: struct {
 		perm:   IPC_Perm,
@@ -1035,43 +983,12 @@ Sem_Buf :: struct {
 	flg: IPC_Flags,
 }
 
-when ODIN_ARCH == .i386 {
-	_Arch_Semid_DS :: struct {
-		perm:       IPC_Perm,
-		otime:      uint,
-		otime_high: uint,
-		ctime:      uint,
-		ctime_high: uint,
-		nsems:      uint,
-		_:          [2]uint,
-	}
-} else when ODIN_ARCH == .amd64 {
-	_Arch_Semid_DS :: struct {
-		perm:       IPC_Perm,
-		otime:      int,
-		ctime:      int,
-		nsems:      uint,
-		_:          [2]uint,
-	}
-} else when ODIN_ARCH == .arm32 {
-	_Arch_Semid_DS :: struct {
-		perm:       IPC_Perm,
-		otime:      uint,
-		otime_high: uint,
-		ctime:      uint,
-		ctime_high: uint,
-		nsems:      uint,
-		_:          [2]uint,
-	}
-} else when ODIN_ARCH == .arm64 || ODIN_ARCH == .riscv64 {
-	_Arch_Semid_DS :: struct {
-		perm:       IPC_Perm,
-		otime:      int,
-		ctime:      int,
-		sem_nsems:  uint,
-		__unused3:  uint,
-		__unused4:  uint,
-	}
+_Arch_Semid_DS :: struct {
+	perm:       IPC_Perm,
+	otime:      int,
+	ctime:      int,
+	nsems:      uint,
+	_:          [2]uint,
 }
 
 /*
@@ -1157,185 +1074,70 @@ ITimer_Spec :: struct {
 */
 ITimer_Flags :: bit_set[ITimer_Flags_Bits; u32]
 
-when ODIN_ARCH == .arm32 {
-	_Arch_User_Regs :: struct {
-		cpsr:             uint,
-		pc:               uint,
-		lr:               uint,
-		sp:               uint,
-		ip:               uint,
-		fp:               uint,
-		r10:              uint,
-		r9:               uint,
-		r8:               uint,
-		r7:               uint,
-		r6:               uint,
-		r5:               uint,
-		r4:               uint,
-		r3:               uint,
-		r2:               uint,
-		r1:               uint,
-		r0:               uint,
-		ORIG_r0:          uint,
-	}
-	// TODO(flysand): Idk what to do about these, couldn't find their
-	// definitions
-	_Arch_User_FP_Regs :: struct {}
-	_Arch_User_FPX_Regs :: struct {}
-} else when ODIN_ARCH == .arm64 {
-	_Arch_User_Regs :: struct {
-		regs:             [31]uint,
-		sp:               uint,
-		pc:               uint,
-		pstate:           uint,
-	}
-	_Arch_User_FP_Regs :: struct {
-		vregs:            [32]u128,
-		fpsr:             u32,
-		fpcr:             u32,
-		_:                [2]u32,
-	}
-	_Arch_User_FPX_Regs :: struct {}
-} else when ODIN_ARCH == .i386 {
-	_Arch_User_Regs :: struct {
-		ebx:              uint,
-		ecx:              uint,
-		edx:              uint,
-		esi:              uint,
-		edi:              uint,
-		ebp:              uint,
-		eax:              uint,
-		xds:              uint,
-		xes:              uint,
-		xfs:              uint,
-		xgs:              uint,
-		orig_eax:         uint,
-		eip:              uint,
-		xcs:              uint,
-		eflags:           uint,
-		esp:              uint,
-		xss:              uint,
-	}
-	// x87 FPU state
-	_Arch_User_FP_Regs :: struct {
-		cwd:              uint,
-		swd:              uint,
-		twd:              uint,
-		fip:              uint,
-		fcs:              uint,
-		foo:              uint,
-		fos:              uint,
-		st_space:         [20]uint,
-	}
-	// FXSR instruction set state
-	_Arch_User_FPX_Regs :: struct {
-		cwd:              u16,
-		swd:              u16,
-		twd:              u16,
-		fop:              u16,
-		fip:              uint,
-		fcs:              uint,
-		foo:              uint,
-		fos:              uint,
-		mxcsr:            uint,
-		_:                uint,
-		st_space:         [32]uint,
-		xmm_space:        [32]uint,
-		padding:          [56]uint,
-	}
-} else when ODIN_ARCH == .amd64 {
-	_Arch_User_Regs :: struct {
-		// Callee-preserved, may not be correct if the syscall doesn't need
-		// these registers
-		r15:              uint,
-		r14:              uint,
-		r13:              uint,
-		r12:              uint,
-		rbp:              uint,
-		rbx:              uint,
-		// Always saved
-		r11:              uint,
-		r10:              uint,
-		r9:               uint,
-		r8:               uint,
-		rax:              uint,
-		rcx:              uint,
-		rdx:              uint,
-		rsi:              uint,
-		rdi:              uint,
-		// On syscall entry this is the syscall number, on CPU exception this
-		// is the error code, on hardware interrupt this is its IRQ number
-		orig_rax:         uint,
-		// Return frame for iretq
-		rip:              uint,
-		cs:               uint,
-		eflags:           uint,
-		rsp:              uint,
-		ss:               uint,
-		fs_base:          uint,
-		gs_base:          uint,
-		ds:               uint,
-		es:               uint,
-		fs:               uint,
-		gs:               uint,
-	}
-	// All floating point state
-	_Arch_User_FP_Regs :: struct {
-		cwd:              u16,
-		swd:              u16,
-		twd:              u16,
-		fop:              u16,
-		rip:              uint,
-		rdp:              uint,
-		mxcsr:            u32,
-		mxcsr_mask:       u32,
-		st_space:         [32]u32,
-		xmm_space:        [64]u32,
-		_:                [24]u32,
-	}
-	// FXSR instruction set state
-	_Arch_User_FPX_Regs :: struct {
-		cwd:              u16,
-		swd:              u16,
-		twd:              u16,
-		fop:              u16,
-		fip:              uint,
-		fcs:              uint,
-		foo:              uint,
-		fos:              uint,
-		mxcsr:            uint,
-		_:                uint,
-		st_space:         [32]uint,
-		xmm_space:        [32]uint,
-		padding:          [56]uint,
-	}
-} else when ODIN_ARCH == .riscv64 {
-	_Arch_User_Regs :: struct {
-		pc, ra, sp, gp, tp,
-		t0, t1, t2,
-		s0, s1,
-		a0, a1, a2, a3, a4, a5, a6, a7,
-		s2, s3, s4, s5, s6, s7, s8, s9, s10, s11,
-		t3, t4, t5, t6: uint,
-	}
-	_Arch_User_FP_Regs :: struct #raw_union {
-		f_ext: struct {
-			f:    [32]u32,
-			fcsr: u32,
-		},
-		d_ext: struct {
-			f:    [32]u64,
-			fcsr: u32,
-		},
-		q_ext: struct {
-			using _: struct #align(16) {
-				f:    [64]u64,
-			},
-			fcsr:     u32,
-			reserved: [3]u32,
-		},
-	}
-	_Arch_User_FPX_Regs :: struct {}
+_Arch_User_Regs :: struct {
+	// Callee-preserved, may not be correct if the syscall doesn't need
+	// these registers
+	r15:              uint,
+	r14:              uint,
+	r13:              uint,
+	r12:              uint,
+	rbp:              uint,
+	rbx:              uint,
+	// Always saved
+	r11:              uint,
+	r10:              uint,
+	r9:               uint,
+	r8:               uint,
+	rax:              uint,
+	rcx:              uint,
+	rdx:              uint,
+	rsi:              uint,
+	rdi:              uint,
+	// On syscall entry this is the syscall number, on CPU exception this
+	// is the error code, on hardware interrupt this is its IRQ number
+	orig_rax:         uint,
+	// Return frame for iretq
+	rip:              uint,
+	cs:               uint,
+	eflags:           uint,
+	rsp:              uint,
+	ss:               uint,
+	fs_base:          uint,
+	gs_base:          uint,
+	ds:               uint,
+	es:               uint,
+	fs:               uint,
+	gs:               uint,
+}
+// All floating point state
+_Arch_User_FP_Regs :: struct {
+	cwd:              u16,
+	swd:              u16,
+	twd:              u16,
+	fop:              u16,
+	rip:              uint,
+	rdp:              uint,
+	mxcsr:            u32,
+	mxcsr_mask:       u32,
+	st_space:         [32]u32,
+	xmm_space:        [64]u32,
+	_:                [24]u32,
+}
+// FXSR instruction set state
+_Arch_User_FPX_Regs :: struct {
+	cwd:              u16,
+	swd:              u16,
+	twd:              u16,
+	fop:              u16,
+	fip:              uint,
+	fcs:              uint,
+	foo:              uint,
+	fos:              uint,
+	mxcsr:            uint,
+	_:                uint,
+	st_space:         [32]uint,
+	xmm_space:        [32]uint,
+	padding:          [56]uint,
 }
 
 /*
@@ -1477,16 +1279,9 @@ EPoll_Data :: struct #raw_union {
 		#define EPOLL_PACKED
 		#endif
 */
-when ODIN_ARCH == .amd64 {
-	EPoll_Event :: struct #packed {
-		events: EPoll_Event_Set,
-		data:   EPoll_Data,
-	}
-} else {
-	EPoll_Event :: struct {
-		events: EPoll_Event_Set,
-		data:   EPoll_Data,
-	}
+EPoll_Event :: struct #packed {
+	events: EPoll_Event_Set,
+	data:   EPoll_Data,
 }
 
 /*

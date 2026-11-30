@@ -1,4 +1,3 @@
-#+feature using-stmt
 package test_internal
 
 import "base:intrinsics"
@@ -157,10 +156,10 @@ test_soa_split_kinds :: proc(t: ^testing.T) {
 }
 
 @(private="file")
-split_set :: proc(using p: #soa^#soa[]Split_Particle) {
-	pos.y = 50
-	pos = {pos.x, pos.y, 51}
-	col.w = 7
+split_set :: proc(p: #soa^#soa[]Split_Particle) {
+	p.pos.y = 50
+	p.pos = {p.pos.x, p.pos.y, 51}
+	p.col.w = 7
 }
 
 // The fields of a '#soa_split' field select its columns: as a value, a field, a lane, or a swizzle

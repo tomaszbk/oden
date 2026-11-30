@@ -2,36 +2,14 @@
 #include "common.cpp"
 #include "timings.cpp"
 #include "tokenizer.cpp"
-#if defined(GB_SYSTEM_WINDOWS)
-	#pragma warning(push)
-	#pragma warning(disable: 4505)
-#endif
 #include "big_int.cpp"
 #include "big_rat.cpp"
-#if defined(GB_SYSTEM_WINDOWS)
-	#pragma warning(pop)
-#endif
 #include "exact_value.cpp"
 #include "build_settings.cpp"
 gb_internal void init_global_thread_pool(void) {
 	isize thread_count = gb_max(build_context.thread_count, 1);
 	isize worker_count = thread_count; // +1
 	thread_pool_init(&global_thread_pool, worker_count, "ThreadPoolWorker");
-}
-
-
-gb_internal i64 PRINT_PEAK_USAGE(void) {
-	if (build_context.show_more_timings) {
-	#if defined(GB_SYSTEM_WINDOWS)
-		PROCESS_MEMORY_COUNTERS p = {sizeof(p)};
-		if (GetProcessMemoryInfo(GetCurrentProcess(), &p, sizeof(p))) {
-			gb_printf("\n");
-			gb_printf("Peak Memory Size: %.3f MiB\n", (cast(f64)p.PeakWorkingSetSize) / cast(f64)(1024ull * 1024ull));
-			return cast(i64)p.PeakWorkingSetSize;
-		}
-	#endif
-	}
-	return 0;
 }
 
 
@@ -51,13 +29,9 @@ gb_internal void debugf(char const *fmt, ...) {
 
 gb_global Timings global_timings = {0};
 
-#if defined(GB_SYSTEM_WINDOWS)
-#include "llvm-c/Types.h"
-#else
 #include <llvm-c/Types.h>
 #include <signal.h>
 #include <sys/resource.h>
-#endif
 
 #include "parser.hpp"
 #include "checker.hpp"
@@ -72,7 +46,6 @@ gb_global Timings global_timings = {0};
 #include "cached.cpp"
 
 #include "linker.cpp"
-#include "bundle_command.cpp"
 
 #include "llvm_backend.cpp"
 
@@ -118,39 +91,7 @@ gb_internal i32 system_exec_command_line_app_internal(bool exit_on_err, char con
 		return exit_code;
 	}
 
-#if defined(GB_SYSTEM_WINDOWS)
-	STARTUPINFOW start_info = {gb_size_of(STARTUPINFOW)};
-	PROCESS_INFORMATION pi = {0};
-	String16 wcmd = {};
-
-	start_info.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
-	start_info.wShowWindow = SW_SHOW;
-	start_info.hStdInput   = GetStdHandle(STD_INPUT_HANDLE);
-	start_info.hStdOutput  = GetStdHandle(STD_OUTPUT_HANDLE);
-	start_info.hStdError   = GetStdHandle(STD_ERROR_HANDLE);
-
-
-	if (build_context.show_system_calls) {
-		gb_printf_err("[SYSTEM CALL] %s\n", name);
-		gb_printf_err("%.*s\n\n", cast(int)(cmd_len-1), cmd_line);
-	}
-
-	wcmd = string_to_string16(permanent_allocator(), make_string(cast(u8 *)cmd_line, cmd_len-1));
-	if (CreateProcessW(nullptr, cast(wchar_t *)wcmd.text,
-	                   nullptr, nullptr, true, 0, nullptr, nullptr,
-	                   &start_info, &pi)) {
-		WaitForSingleObject(pi.hProcess, INFINITE);
-		GetExitCodeProcess(pi.hProcess, cast(DWORD *)&exit_code);
-
-		CloseHandle(pi.hProcess);
-		CloseHandle(pi.hThread);
-	} else {
-		// NOTE(bill): failed to create process
-		gb_printf_err("Failed to execute command:\n\t%s\n", cmd_line);
-		exit_code = -1;
-	}
-
-#elif defined(GB_SYSTEM_OSX) || defined(GB_SYSTEM_UNIX)
+#if   defined(GB_SYSTEM_OSX) || defined(GB_SYSTEM_UNIX)
 	if (build_context.show_system_calls) {
 		gb_printf_err("[SYSTEM CALL] %s\n", name);
 		gb_printf_err("%s\n\n", cmd_line);
@@ -178,96 +119,9 @@ gb_internal i32 system_exec_command_line_app(char const *name, char const *fmt, 
 	return exit_code;
 }
 
-#if !defined(GB_SYSTEM_WINDOWS)
 #include <spawn.h>
 extern char **environ;
-#endif
 
-#if defined(GB_SYSTEM_WINDOWS)
-PROCESS_INFORMATION pi = {0};
-
-BOOL WINAPI run_subprocess_ctrl_c_handler(DWORD signal) {
-	switch (signal) {
-	case CTRL_C_EVENT:
-		// Caught ctrl-c event from child process.
-		TerminateProcess(pi.hProcess, 0);
-		return true;
-	default:
-		return false;
-	}
-}
-
-int run_subprocess(String const &exe_name, wchar_t *after_double_dash_raw) {
-	gbAllocator a = heap_allocator();
-
-	String16 wexe_name = string_to_string16(a, exe_name);
-	defer (gb_free(a, wexe_name.text));
-
-	isize args_len = 0;
-	if (after_double_dash_raw) {
-		args_len = string16_len(cast(u16 *)after_double_dash_raw);
-	}
-
-	isize cmd_len = wexe_name.len + 2;
-	if (args_len > 0) cmd_len += args_len + 1;
-
-	wchar_t *cmd_line = gb_alloc_array(a, wchar_t, cmd_len + 1);
-	defer (gb_free(a, cmd_line));
-
-	isize n = 0;
-	cmd_line[n++] = '"';
-	gb_memmove(cmd_line + n, wexe_name.text, wexe_name.len * gb_size_of(wchar_t));
-	n += wexe_name.len;
-	cmd_line[n++] = '"';
-	if (args_len > 0) {
-		cmd_line[n++] = ' ';
-		gb_memmove(cmd_line + n, after_double_dash_raw, args_len * gb_size_of(wchar_t));
-		n += args_len;
-	}
-	cmd_line[n] = '\0';
-
-	STARTUPINFOW start_info = {gb_size_of(STARTUPINFOW)};
-
-	int exit_code = 0;
-
-	SetConsoleCtrlHandler(run_subprocess_ctrl_c_handler, true);
-	if (CreateProcessW(nullptr, cmd_line,
-	                   nullptr, nullptr, true, 0, nullptr, nullptr,
-	                   &start_info, &pi)) {
-		WaitForSingleObject(pi.hProcess, INFINITE);
-		GetExitCodeProcess(pi.hProcess, cast(DWORD *)&exit_code);
-
-		CloseHandle(pi.hProcess);
-		CloseHandle(pi.hThread);
-	} else {
-		DWORD err_code = GetLastError();
-		char *err_msg = nullptr;
-		FormatMessageA(
-			FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
-			nullptr,
-			err_code,
-			MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-			cast(LPSTR)&err_msg,
-			0,
-			nullptr
-		);
-
-		String cmd_line_utf8 = string16_to_string(a, make_string16(cast(u16 *)cmd_line, n));
-		gb_printf_err("Failed to execute command:\n\t%.*s\n", LIT(cmd_line_utf8));
-
-		if (err_msg) {
-			gb_printf_err("Windows Error [%lu]: %s\n", err_code, err_msg);
-			LocalFree(err_msg);
-		}
-
-		gb_free(a, cmd_line_utf8.text);
-		exit_code = -1;
-	}
-	SetConsoleCtrlHandler(run_subprocess_ctrl_c_handler, false);
-
-	return exit_code;
-}
-#else
 int run_subprocess(const char *name, const char **args, bool honor_path, bool raise_signal) {
 	pid_t pid;
 	int status;
@@ -316,12 +170,9 @@ int run_subprocess(const char *name, const char **args, bool honor_path, bool ra
 	}
 	GB_PANIC("Subprocess failure");
 }
-#endif
 
-#if defined(GB_SYSTEM_WINDOWS)
-#define popen _popen
-#define pclose _pclose
-#endif
+#include "native_backend.cpp"
+
 
 gb_internal bool system_exec_command_line_app_output(char const *command, gbString *output) {
 	GB_ASSERT(output);
@@ -353,26 +204,9 @@ gb_internal bool system_exec_command_line_app_output(char const *command, gbStri
 	return true;
 }
 
-gb_internal Array<String> setup_args(int argc, char const **argv, isize *double_dash_pos, wchar_t **after_double_dash_raw) {
+gb_internal Array<String> setup_args(int argc, char const **argv) {
 	gbAllocator a = heap_allocator();
 
-#if defined(GB_SYSTEM_WINDOWS)
-	int wargc = 0;
-	wchar_t **wargv = command_line_to_wargv(GetCommandLineW(), &wargc, double_dash_pos, after_double_dash_raw);
-	auto args = array_make<String>(a, 0, wargc);
-	for (isize i = 0; i < wargc; i++) {
-		u16 *warg = cast(u16 *)wargv[i];
-		isize wlen = string16_len(warg);
-		String16 wstr = make_string16(warg, wlen);
-		String arg = string16_to_string(a, wstr);
-		if (arg.len > 0) {
-			array_add(&args, arg);
-		} else if (double_dash_pos && *double_dash_pos > 0 && args.count < *double_dash_pos) {
-			*double_dash_pos -= 1;
-		}
-	}
-	return args;
-#else
 	auto args = array_make<String>(a, 0, argc);
 	for (isize i = 0; i < argc; i++) {
 		String arg = make_string_c(argv[i]);
@@ -381,7 +215,6 @@ gb_internal Array<String> setup_args(int argc, char const **argv, isize *double_
 		}
 	}
 	return args;
-#endif
 }
 
 gb_internal void print_usage_line(i32 indent, char const *fmt, ...) {
@@ -401,14 +234,13 @@ gb_internal void usage(String argv0, String argv1 = {}) {
 	} else if (argv1 == "build.") {
 		print_usage_line(0, "Did you mean 'odin build .'?");
 	}
-	print_usage_line(0, "%.*s is a tool for managing Odin source code.", LIT(argv0));
+	print_usage_line(0, "%.*s is a tool for managing Oden source code.", LIT(argv0));
 	print_usage_line(0, "Usage:");
 	print_usage_line(1, "%.*s command [arguments]", LIT(argv0));
 	print_usage_line(0, "Commands:");
 	print_usage_line(1, "build             Compiles directory of .odin files, as an executable.");
 	print_usage_line(1, "                  One must contain the program's entry point, all must be in the same package.");
 	print_usage_line(1, "run               Same as 'build', but also then runs the newly compiled executable.");
-	print_usage_line(1, "bundle            Bundles a directory in a specific layout for that platform.");
 	print_usage_line(1, "check             Parses and type checks a directory of .odin files.");
 	print_usage_line(1, "strip-semicolon   Parses, type checks, and removes unneeded semicolons from the entire program.");
 	print_usage_line(1, "test              Builds and runs procedures with the attribute @(test) in the initial package.");
@@ -428,6 +260,7 @@ enum BuildFlagKind {
 	BuildFlag_SingleFile,
 
 	BuildFlag_OutFile,
+	BuildFlag_Backend,
 	BuildFlag_OptimizationMode,
 	BuildFlag_ShowTimings,
 	BuildFlag_ShowUnused,
@@ -447,11 +280,9 @@ enum BuildFlagKind {
 	BuildFlag_BuildMode,
 	BuildFlag_KeepExecutable,
 	BuildFlag_Target,
-	BuildFlag_Subtarget,
 	BuildFlag_Debug,
 	BuildFlag_DisableAssert,
 	BuildFlag_NoBoundsCheck,
-	BuildFlag_WebkitSwitchWorkaround,
 	BuildFlag_NoTypeAssert,
 	BuildFlag_LifetimeMarkers,
 	BuildFlag_NoDynamicLiterals,
@@ -573,21 +404,6 @@ enum BuildFlagKind {
 	BuildFlag_Sanitize,
 	BuildFlag_LTO,
 
-#if defined(GB_SYSTEM_WINDOWS)
-	BuildFlag_IgnoreVsSearch,
-	BuildFlag_ResourceFile,
-	BuildFlag_WindowsPdbName,
-	BuildFlag_Subsystem,
-#endif
-
-	BuildFlag_AndroidKeystore,
-	BuildFlag_AndroidKeystoreAlias,
-	BuildFlag_AndroidKeystorePassword,
-
-#if !defined(GB_SYSTEM_WINDOWS)
-	BuildFlag_WindowsSDKRoot,
-#endif
-
 	BuildFlag_COUNT,
 };
 
@@ -634,7 +450,8 @@ gb_internal bool parse_build_flags(Array<String> args) {
 	auto build_flags = array_make<BuildFlag>(heap_allocator(), 0, BuildFlag_COUNT);
 	add_flag(&build_flags, BuildFlag_Help,                    str_lit("help"),                      BuildFlagParam_None,    Command_all);
 	add_flag(&build_flags, BuildFlag_SingleFile,              str_lit("file"),                      BuildFlagParam_None,    Command__does_build | Command__does_check);
-	add_flag(&build_flags, BuildFlag_OutFile,                 str_lit("out"),                       BuildFlagParam_String,  Command__does_build | Command_test | Command_doc | Command_bundle_android);
+	add_flag(&build_flags, BuildFlag_Backend,                 str_lit("backend"),                   BuildFlagParam_String,  Command_build | Command_run);
+	add_flag(&build_flags, BuildFlag_OutFile,                 str_lit("out"),                       BuildFlagParam_String,  Command__does_build | Command_test | Command_doc);
 	add_flag(&build_flags, BuildFlag_OptimizationMode,        str_lit("o"),                         BuildFlagParam_String,  Command__does_build);
 	add_flag(&build_flags, BuildFlag_ShowTimings,             str_lit("show-timings"),              BuildFlagParam_None,    Command__does_check);
 	add_flag(&build_flags, BuildFlag_ShowMoreTimings,         str_lit("show-more-timings"),         BuildFlagParam_None,    Command__does_check);
@@ -654,11 +471,9 @@ gb_internal bool parse_build_flags(Array<String> args) {
 	add_flag(&build_flags, BuildFlag_BuildMode,               str_lit("build-mode"),                BuildFlagParam_String,  Command__does_build); // Commands_build is not used to allow for a better error message
 	add_flag(&build_flags, BuildFlag_KeepExecutable,          str_lit("keep-executable"),           BuildFlagParam_None,    Command__does_build | Command_test);
 	add_flag(&build_flags, BuildFlag_Target,                  str_lit("target"),                    BuildFlagParam_String,  Command__does_check);
-	add_flag(&build_flags, BuildFlag_Subtarget,               str_lit("subtarget"),                 BuildFlagParam_String,  Command__does_check);
 	add_flag(&build_flags, BuildFlag_Debug,                   str_lit("debug"),                     BuildFlagParam_None,    Command__does_check);
 	add_flag(&build_flags, BuildFlag_DisableAssert,           str_lit("disable-assert"),            BuildFlagParam_None,    Command__does_check);
 	add_flag(&build_flags, BuildFlag_NoBoundsCheck,           str_lit("no-bounds-check"),           BuildFlagParam_None,    Command__does_check);
-	add_flag(&build_flags, BuildFlag_WebkitSwitchWorkaround,  str_lit("webkit-switch-workaround"),  BuildFlagParam_None,    Command__does_check);
 	add_flag(&build_flags, BuildFlag_NoTypeAssert,            str_lit("no-type-assert"),            BuildFlagParam_None,    Command__does_check);
 	add_flag(&build_flags, BuildFlag_LifetimeMarkers,         str_lit("lifetime-markers"),          BuildFlagParam_None,    Command__does_build);
 	add_flag(&build_flags, BuildFlag_NoThreadLocal,           str_lit("no-thread-local"),           BuildFlagParam_None,    Command__does_check);
@@ -710,7 +525,7 @@ gb_internal bool parse_build_flags(Array<String> args) {
 	add_flag(&build_flags, BuildFlag_Microarch,               str_lit("microarch"),                 BuildFlagParam_String,  Command__does_build);
 	add_flag(&build_flags, BuildFlag_TargetFeatures,          str_lit("target-features"),           BuildFlagParam_String,  Command__does_build);
 	add_flag(&build_flags, BuildFlag_StrictTargetFeatures,    str_lit("strict-target-features"),    BuildFlagParam_None,    Command__does_build);
-	add_flag(&build_flags, BuildFlag_MinimumOSVersion,        str_lit("minimum-os-version"),        BuildFlagParam_String,  Command__does_check | Command_bundle_android);
+	add_flag(&build_flags, BuildFlag_MinimumOSVersion,        str_lit("minimum-os-version"),        BuildFlagParam_String,  Command__does_check);
 
 	add_flag(&build_flags, BuildFlag_RelocMode,               str_lit("reloc-mode"),                BuildFlagParam_String,  Command__does_build);
 	add_flag(&build_flags, BuildFlag_StackProtector,          str_lit("stack-protector"),           BuildFlagParam_String,  Command__does_build);
@@ -781,31 +596,8 @@ gb_internal bool parse_build_flags(Array<String> args) {
 	add_flag(&build_flags, BuildFlag_LTO,                     str_lit("lto"),                       BuildFlagParam_String,  Command__does_build);
 
 
-#if defined(GB_SYSTEM_WINDOWS)
-	add_flag(&build_flags, BuildFlag_IgnoreVsSearch,          str_lit("ignore-vs-search"),          BuildFlagParam_None,    Command__does_build);
-	add_flag(&build_flags, BuildFlag_ResourceFile,            str_lit("resource"),                  BuildFlagParam_String,  Command__does_build);
-	add_flag(&build_flags, BuildFlag_WindowsPdbName,          str_lit("pdb-name"),                  BuildFlagParam_String,  Command__does_build);
-	add_flag(&build_flags, BuildFlag_Subsystem,               str_lit("subsystem"),                 BuildFlagParam_String,  Command__does_build);
-#endif
-
-	add_flag(&build_flags, BuildFlag_AndroidKeystore,         str_lit("android-keystore"),          BuildFlagParam_String,  Command_bundle_android);
-	add_flag(&build_flags, BuildFlag_AndroidKeystoreAlias,    str_lit("android-keystore-alias"),    BuildFlagParam_String,  Command_bundle_android);
-	add_flag(&build_flags, BuildFlag_AndroidKeystorePassword, str_lit("android-keystore-password"), BuildFlagParam_String,  Command_bundle_android);
-
-#if !defined(GB_SYSTEM_WINDOWS)
-	add_flag(&build_flags, BuildFlag_WindowsSDKRoot,          str_lit("windows-sdk-root"),          BuildFlagParam_String,  Command__does_build);
-#endif
-
-
-	Array<String> flag_args = {};
-
-	if (build_context.command_kind == Command_bundle_android) {
-		GB_ASSERT(args.count >= 4);
-		flag_args = array_slice(args, 4, args.count);
-	} else {
-		GB_ASSERT(args.count >= 3);
-		flag_args = array_slice(args, 3, args.count);
-	}
+	GB_ASSERT(args.count >= 3);
+	auto flag_args = array_slice(args, 3, args.count);
 
 	bool set_flags[BuildFlag_COUNT] = {};
 
@@ -943,6 +735,14 @@ gb_internal bool parse_build_flags(Array<String> args) {
 						if (ok) switch (bf.kind) {
 						case BuildFlag_Help:
 							build_context.show_help = true;
+							break;
+						case BuildFlag_Backend:
+							if (value.value_string == "native") {
+								build_context.native_backend = true;
+							} else if (value.value_string != "llvm") {
+								gb_printf_err("-backend expects 'llvm' or 'native'.\n");
+								bad_flags = true;
+							}
 							break;
 						case BuildFlag_OutFile: {
 							GB_ASSERT(value.kind == ExactValue_String);
@@ -1350,45 +1150,6 @@ gb_internal bool parse_build_flags(Array<String> args) {
 							break;
 						}
 
-						case BuildFlag_Subtarget:
-							if (selected_target_metrics == nullptr) {
-								gb_printf_err("-target must be set before -subtarget is used\n");
-								bad_flags = true;
-							} else {
-								GB_ASSERT(value.kind == ExactValue_String);
-								String str = value.value_string;
-								bool found = false;
-
-								if (selected_target_metrics->metrics->os != TargetOs_darwin &&
-										selected_target_metrics->metrics->os != TargetOs_linux &&
-									 (selected_target_metrics->metrics->os != TargetOs_freestanding ||
-										selected_target_metrics->metrics->arch != TargetArch_arm32)) {
-									gb_printf_err("-subtarget can only be used with darwin, linux or freestanding_arm32 based targets at the moment\n");
-									bad_flags = true;
-									break;
-								}
-
-								for (u32 i = 1; i < Subtarget_COUNT; i++) {
-									String name = subtarget_strings[i];
-									if (str_eq_ignore_case(str, name)) {
-										selected_subtarget = cast(Subtarget)i;
-										found = true;
-										break;
-									}
-								}
-
-								if (!found) {
-									gb_printf_err("Unknown subtarget '%.*s'\n", LIT(str));
-									gb_printf_err("All supported subtargets:\n");
-									for (u32 i = 1; i < Subtarget_COUNT; i++) {
-										String name = subtarget_strings[i];
-										gb_printf_err("\t%.*s\n", LIT(name));
-									}
-									bad_flags = true;
-								}
-							}
-							break;
-
 						case BuildFlag_BuildMode: {
 							GB_ASSERT(value.kind == ExactValue_String);
 							String str = value.value_string;
@@ -1399,7 +1160,7 @@ gb_internal bool parse_build_flags(Array<String> args) {
 								break;
 							}
 
-							if (str == "dll" || str == "shared" || str == "dynamic") {
+							if (str == "shared" || str == "dynamic") {
 								build_context.build_mode = BuildMode_DynamicLibrary;
 							} else if (str == "obj" || str == "object") {
 								build_context.build_mode = BuildMode_Object;
@@ -1443,10 +1204,6 @@ gb_internal bool parse_build_flags(Array<String> args) {
 						case BuildFlag_NoBoundsCheck:
 							build_context.no_bounds_check = true;
 							break;
-						case BuildFlag_WebkitSwitchWorkaround:
-							build_context.webkit_switch_workaround = true;
-							break;
-						case BuildFlag_NoTypeAssert:
 							build_context.no_type_assert = true;
 							break;
 						case BuildFlag_LifetimeMarkers:
@@ -1998,126 +1755,6 @@ gb_internal bool parse_build_flags(Array<String> args) {
 							break;
 
 
-					#if defined(GB_SYSTEM_WINDOWS)
-						case BuildFlag_IgnoreVsSearch: {
-							GB_ASSERT(value.kind == ExactValue_Invalid);
-							build_context.ignore_microsoft_magic = true;
-							break;
-						}
-						case BuildFlag_ResourceFile: {
-							GB_ASSERT(value.kind == ExactValue_String);
-							String path = value.value_string;
-							if (is_build_flag_path_valid(path)) {
-								bool is_resource = string_ends_with(path, str_lit(".rc")) || string_ends_with(path, str_lit(".res"));
-								if(!is_resource) {
-									gb_printf_err("Invalid -resource path %.*s, missing .rc or .res file\n", LIT(path));
-									bad_flags = true;
-									break;
-								} else if (!gb_file_exists((const char *)path.text)) {
-									gb_printf_err("Invalid -resource path %.*s, file does not exist.\n", LIT(path));
-									bad_flags = true;
-									break;
-								}
-								build_context.resource_filepath = path;
-								build_context.has_resource = true;
-							} else {
-								gb_printf_err("Invalid -resource path, got %.*s\n", LIT(path));
-								bad_flags = true;
-							}
-							break;
-						}
-						case BuildFlag_WindowsPdbName: {
-							GB_ASSERT(value.kind == ExactValue_String);
-							String path = value.value_string;
-							if (is_build_flag_path_valid(path)) {
-								if (path_is_directory(path)) {
-									gb_printf_err("Invalid -pdb-name path. %.*s, is a directory.\n", LIT(path));
-									bad_flags = true;
-									break;
-								}
-								// #if defined(GB_SYSTEM_WINDOWS)
-								// 	String ext = path_extension(path);
-								// 	if (ext != ".pdb") {
-								// 		path = substring(path, 0, string_extension_position(path));
-								// 	}
-								// #endif
-								build_context.pdb_filepath = path;
-							} else {
-								gb_printf_err("Invalid -pdb-name path, got %.*s\n", LIT(path));
-								bad_flags = true;
-							}
-							break;
-						}
-
-						case BuildFlag_Subsystem: {
-							// TODO(Jeroen): Parse optional "[,major[.minor]]"
-
-							GB_ASSERT(value.kind == ExactValue_String);
-							String subsystem = value.value_string;
-							bool subsystem_found = false;
-							for (int i = 1; i < Windows_Subsystem_COUNT; i++) {
-								if (str_eq_ignore_case(subsystem, windows_subsystem_names[i])) {
-									build_context.ODIN_WINDOWS_SUBSYSTEM = Windows_Subsystem(i);
-									subsystem_found = true;
-									break;
-								}
-							}
-
-							// WINDOW is a hidden alias for WINDOWS. Check it.
-							String subsystem_windows_alias = str_lit("WINDOW");
-							if (!subsystem_found && str_eq_ignore_case(subsystem, subsystem_windows_alias)) {
-								build_context.ODIN_WINDOWS_SUBSYSTEM = Windows_Subsystem_WINDOWS;
-								subsystem_found = true;
-								break;
-							}
-
-							if (!subsystem_found) {
-								gb_printf_err("Invalid -subsystem string, got %.*s. Expected one of:\n", LIT(subsystem));
-								gb_printf_err("\t");
-								for (int i = 1; i < Windows_Subsystem_COUNT; i++) {
-									if (i > 1) {
-										gb_printf_err(", ");
-									}
-									gb_printf_err("%.*s", LIT(windows_subsystem_names[i]));
-									if (i == Windows_Subsystem_CONSOLE) {
-										gb_printf_err(" (default)");
-									}
-									if (i == Windows_Subsystem_WINDOWS) {
-										gb_printf_err(" (or WINDOW)");
-									}
-								}
-								gb_printf_err("\n");
-								bad_flags = true;
-							}
-							break;
-						}
-					#endif
-
-						case BuildFlag_AndroidKeystore:
-							GB_ASSERT(value.kind == ExactValue_String);
-							build_context.android_keystore = value.value_string;
-							break;
-
-						case BuildFlag_AndroidKeystoreAlias:
-							GB_ASSERT(value.kind == ExactValue_String);
-							build_context.android_keystore_alias = value.value_string;
-							break;
-
-						case BuildFlag_AndroidKeystorePassword:
-							GB_ASSERT(value.kind == ExactValue_String);
-							build_context.android_keystore_password = value.value_string;
-							break;
-
-					#if !defined(GB_SYSTEM_WINDOWS)
-						case BuildFlag_WindowsSDKRoot:
-							GB_ASSERT(value.kind == ExactValue_String);
-							build_context.windows_sdk_root = path_spelled(permanent_allocator(), value.value_string);
-							if (build_context.windows_sdk_root.len == 0) {
-								gb_printf_err("Invalid -windows-sdk-root path, got %.*s\n", LIT(value.value_string));
-								bad_flags = true;
-							}
-							break;
-					#endif
 						}
 					}
 
@@ -2129,7 +1766,7 @@ gb_internal bool parse_build_flags(Array<String> args) {
 			}
 		}
 		if (found && !is_supported) {
-			gb_printf_err("Unknown flag for 'odin %.*s': '%.*s'\n", LIT(build_context.command), LIT(name));
+			gb_printf_err("Unknown flag for 'oden %.*s': '%.*s'\n", LIT(build_context.command), LIT(name));
 			gb_printf_err("'%.*s' is supported with the following commands:\n", LIT(name));
 			gb_printf_err("\t");
 			i32 count = 0;
@@ -2147,6 +1784,37 @@ gb_internal bool parse_build_flags(Array<String> args) {
 		} else if (!found) {
 			did_you_mean_flag(name);
 			bad_flags = true;
+		}
+	}
+
+	if (build_context.native_backend) {
+		for (BuildFlag const &flag : build_flags) {
+			if (!set_flags[flag.kind]) {
+				continue;
+			}
+			switch (flag.kind) {
+			case BuildFlag_NoCRT:
+			case BuildFlag_NoEntryPoint:
+			case BuildFlag_Debug:
+			case BuildFlag_OptimizationMode:
+			case BuildFlag_ExtraAssemblerFlags:
+			case BuildFlag_ExtraLinkerFlags:
+			case BuildFlag_Linker:
+			case BuildFlag_RelocMode:
+			case BuildFlag_StackProtector:
+			case BuildFlag_UseSeparateModules:
+			case BuildFlag_ExportLinkedLibraries:
+			case BuildFlag_PrintLinkerFlags:
+			case BuildFlag_InternalIgnoreLLVMBuild:
+			case BuildFlag_InternalCached:
+			case BuildFlag_LTO:
+			case BuildFlag_Sanitize:
+				gb_printf_err("-backend:native does not support -%.*s.\n", LIT(flag.name));
+				bad_flags = true;
+				break;
+			default:
+				break;
+			}
 		}
 	}
 
@@ -2625,7 +2293,6 @@ gb_internal void show_timings(Checker *c, Timings *t) {
 
 	timings_print_all(t);
 
-	PRINT_PEAK_USAGE();
 
 	if (!(build_context.export_timings_format == TimingsExportUnspecified)) {
 		timings_export_all(t, c, true);
@@ -2954,7 +2621,7 @@ gb_internal int print_show_help(String const arg0, String command, String option
 		if (printed_usage_header) {
 			return;
 		}
-		print_usage_line(0, "%.*s is a tool for managing Odin source code.", LIT(arg0));
+		print_usage_line(0, "%.*s is a tool for managing Oden source code.", LIT(arg0));
 		print_usage_line(0, "Usage:");
 		print_usage_line(1, "%.*s %.*s [arguments]", LIT(arg0), LIT(command));
 		print_usage_line(0, "");
@@ -3004,20 +2671,6 @@ gb_internal int print_show_help(String const arg0, String command, String option
 		print_usage_header_once();
 		print_usage_line(1, "strip-semicolon");
 		print_usage_line(2, "Parses and type checks .odin file(s) and then removes unneeded semicolons from the entire project.");
-	} else if (command == "bundle")  {
-		print_usage_header_once();
-		print_usage_line(1, "bundle <platform>   Bundles a directory in a specific layout for that platform");
-		print_usage_line(2, "Supported platforms:");
-		print_usage_line(3, "android");
-		print_usage_line(0, "");
-		print_usage_line(2, "odin bundle android <dir> makes an .apk, or an Android App Bundle with -out:<name>.aab, from:");
-		print_usage_line(3, "<dir>/AndroidManifest.xml");
-		print_usage_line(3, "<dir>/res/      (optional) resources, compiled with aapt2");
-		print_usage_line(3, "<dir>/assets/   (optional)");
-		print_usage_line(3, "<dir>/lib/<abi>/*.so, e.g. lib/arm64-v8a/libmain.so");
-		print_usage_line(2, "It adds Odin's classes.dex, with the activity org.odin_lang.OdinActivity, and signs the result.");
-		print_usage_line(2, "Needs ODIN_ANDROID_SDK (build-tools and a platform), a JDK (JAVA_HOME or PATH),");
-		print_usage_line(2, "and for an .aab, ODIN_ANDROID_BUNDLETOOL set to bundletool's .jar.");
 	} else if (command == "report") {
 		print_usage_header_once();
 		print_usage_line(1, "report  Prints information useful to reporting a bug.");
@@ -3033,7 +2686,7 @@ gb_internal int print_show_help(String const arg0, String command, String option
 	bool strip_semicolon = command == "strip-semicolon";
 	bool check_only      = command == "check" || strip_semicolon;
 	bool check           = run_or_build || check_only;
-	bool bundle          = command == "bundle";
+
 
 	if (command == "help") {
 		doc             = true;
@@ -3098,6 +2751,10 @@ gb_internal int print_show_help(String const arg0, String command, String option
 	}
 
 	if (build) {
+		if (!test_only && print_flag("-backend:<name>")) {
+			print_usage_line(2, "Selects LLVM (default) or the experimental native macOS ARM64 backend.");
+			print_usage_line(2, "The native backend supports executable, object, and assembly output.");
+		}
 		if (print_flag("-build-mode:<mode>")) {
 			print_usage_line(2, "Sets the build mode.");
 			print_usage_line(2, "Available options:");
@@ -3187,7 +2844,7 @@ gb_internal int print_show_help(String const arg0, String command, String option
 
 	if (run_or_build) {
 		if (print_flag("-disable-red-zone")) {
-			print_usage_line(2, "Disables red zone on a supported freestanding target.");
+			print_usage_line(2, "Disables the red zone.");
 		}
 	}
 
@@ -3304,15 +2961,6 @@ gb_internal int print_show_help(String const arg0, String command, String option
 		}
 	}
 
-	if (run_or_build) {
-	#if defined(GB_SYSTEM_WINDOWS)
-		if (print_flag("-ignore-vs-search")) {
-			print_usage_line(2, "[Windows only]");
-			print_usage_line(2, "Ignores the Visual Studio search for library paths.");
-		}
-	#endif
-	}
-
 	if (check) {
 		if (print_flag("-ignore-warnings")) {
 			print_usage_line(2, "Ignores warning messages.");
@@ -3367,9 +3015,6 @@ gb_internal int print_show_help(String const arg0, String command, String option
 			print_usage_line(2, "Specify the linker to use.");
 			print_usage_line(2, "Choices:");
 			for (i32 i = 0; i < Linker_COUNT; i++) {
-				#if !defined(GB_SYSTEM_WINDOWS)
-				if (linker_choices[i] == "msvc") continue;
-				#endif
 				print_usage_line(3, "%.*s", LIT(linker_choices[i]));
 			}
 		}
@@ -3414,22 +3059,16 @@ gb_internal int print_show_help(String const arg0, String command, String option
 		}
 	}
 
-	if (check || bundle) {
+	if (check) {
 		if (print_flag("-minimum-os-version:<string>")) {
 			print_usage_line(2, "Sets the minimum OS version targeted by the application, and so ODIN_MINIMUM_OS_VERSION.");
-			print_usage_line(2, "Default: 11.0.0 for macOS, 17.4.0 for iOS, and 34 for Android (29 is the lowest).");
-			print_usage_line(2, "Only used when target is Darwin or subtarget is Android, if given, linking mismatched versions will emit a warning.");
+			print_usage_line(2, "macOS only. The default and minimum are 14.4.");
 		}
 	}
 
 	if (run_or_build) {
 		if (print_flag("-no-bounds-check")) {
 			print_usage_line(2, "Disables bounds checking program wide.");
-		}
-
-		if (print_flag("-webkit-switch-workaround")) {
-			print_usage_line(2, "Constrains 'typeid' values to 63 bits to avoid an OMG JIT crash in WebKit when running WASM builds.");
-			print_usage_line(2, "Only needed for 'js_wasm32'/'js_wasm64p32' targets run in Safari/WebKit. See: https://github.com/odin-lang/Odin/issues/6810");
 		}
 
 		if (print_flag("-no-crt")) {
@@ -3531,16 +3170,6 @@ gb_internal int print_show_help(String const arg0, String command, String option
 		}
 	}
 
-	if (run_or_build) {
-	#if defined(GB_SYSTEM_WINDOWS)
-		if (print_flag("-pdb-name:<filepath>")) {
-			print_usage_line(2, "[Windows only]");
-			print_usage_line(2, "Defines the generated PDB name when -debug is enabled.");
-			print_usage_line(2, "Example: -pdb-name:different.pdb");
-		}
-	#endif
-	}
-
 	if (build) {
 		if (print_flag("-print-linker-flags")) {
 			print_usage_line(2, "Prints the all of the flags/arguments that will be passed to the linker.");
@@ -3566,14 +3195,6 @@ gb_internal int print_show_help(String const arg0, String command, String option
 				print_usage_line(3, "-stack-protector:strong");
 		}
 
-	#if defined(GB_SYSTEM_WINDOWS)
-		if (print_flag("-resource:<filepath>")) {
-			print_usage_line(2, "[Windows only]");
-			print_usage_line(2, "Defines the resource file for the executable.");
-			print_usage_line(2, "Example: -resource:path/to/file.rc");
-			print_usage_line(2, "or:      -resource:path/to/file.res for a precompiled one.");
-		}
-	#endif
 
 		if (print_flag("-sanitize:<string>")) {
 			print_usage_line(2, "Enables sanitization analysis.");
@@ -3656,39 +3277,7 @@ gb_internal int print_show_help(String const arg0, String command, String option
 			print_usage_line(2, "This enforces that all generated code uses features supported by the combination of -target, -microarch, and -target-features.");
 		}
 
-	#if defined(GB_SYSTEM_WINDOWS)
-		if (print_flag("-subsystem:<option>")) {
-			print_usage_line(2, "[Windows only]");
-			print_usage_line(2, "Defines the subsystem for the application.");
-			print_usage_line(2, "Available options:");
-				print_usage_line(3, "-subsystem:console");
-				print_usage_line(3, "-subsystem:windows");
-		}
-	#endif
 	}
-
-	if (build) {
-		if (print_flag("-subtarget:<subtarget>")) {
-			print_usage_line(2, "[Darwin, Linux and Freestanding ARM32 only]");
-			print_usage_line(2, "Available subtargets:");
-			String prefix = str_lit("-subtarget:");
-			for (u32 i = 1; i < Subtarget_COUNT; i++) {
-				String name   = subtarget_strings[i];
-				String help_string = concatenate_strings(temporary_allocator(), prefix, name);
-				print_usage_line(3, (const char *)help_string.text);
-			}
-		}
-	}
-
-#if !defined(GB_SYSTEM_WINDOWS)
-	if (run_or_build) {
-		if (print_flag("-windows-sdk-root:<string>")) {
-			print_usage_line(2, "Path to the root directory of the Windows SDK for cross-linking.");
-			print_usage_line(2, "Requires '-linker:lld' flag and 'lld-link' installation.");
-			print_usage_line(2, "Example: -windows-sdk-root:~/windows-sdk");
-		}
-	}
-#endif
 
 	if (run_or_build) {
 		if (print_flag("-target-features:<string>")) {
@@ -3705,7 +3294,7 @@ gb_internal int print_show_help(String const arg0, String command, String option
 			print_usage_line(2, "Sets the target for the executable to be built in.");
 			print_usage_line(2, "Examples:");
 				print_usage_line(3, "-target:linux_amd64");
-				print_usage_line(3, "-target:windows_amd64");
+				print_usage_line(3, "-target:darwin_arm64");
 				print_usage_line(3, "-target:\"?\" for a list");
 		}
 
@@ -3828,31 +3417,6 @@ gb_internal int print_show_help(String const arg0, String command, String option
 		}
 	}
 
-	if (bundle) {
-		if (print_flag("-out:<filepath>")) {
-			print_usage_line(2, "Sets the file name of the .apk or .aab.");
-			print_usage_line(2, "The default is the directory's name with .apk.");
-			print_usage_line(2, "Example: -out:game.aab");
-		}
-
-		print_usage_line(0, "");
-		print_usage_line(1, "Android-specific flags");
-		print_usage_line(0, "");
-		if (print_flag("-android-keystore:<string>")) {
-			print_usage_line(2, "Specifies the keystore file to use to sign the apk or aab.");
-			print_usage_line(2, "The default is the debug keystore, ~/.android/debug.keystore.");
-		}
-
-		if (print_flag("-android-keystore-alias:<string>")) {
-			print_usage_line(2, "Specifies the key alias to use when signing the apk or aab");
-			print_usage_line(2, "Can be omitted for an apk if the keystore only contains one key");
-		}
-
-		if (print_flag("-android-keystore-password:<string>")) {
-			print_usage_line(2, "Sets the password to use to unlock the keystore");
-			print_usage_line(2, "If this is omitted, the terminal will prompt you to provide it.");
-		}
-	}
 
 	if (!help_resolved) {
 		usage(arg0);
@@ -3964,7 +3528,7 @@ gb_internal bool check_env(void) {
 		}
 	}
 	if (odin_root_dir().len == 0) {
-		gb_printf_err("Cannot find the Odin root directory; set ODIN_ROOT\n");
+		gb_printf_err("Cannot find the Oden root directory; set ODIN_ROOT\n");
 		return false;
 	}
 	return true;
@@ -4190,16 +3754,7 @@ gb_internal void init_terminal(void) {
 		return;
 	}
 
-#if defined(GB_SYSTEM_WINDOWS)
-	HANDLE hnd = GetStdHandle(STD_ERROR_HANDLE);
-	DWORD mode = 0;
-	if (GetConsoleMode(hnd, &mode)) {
-		enum {FLAG_ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004};
-		if (SetConsoleMode(hnd, mode|FLAG_ENABLE_VIRTUAL_TERMINAL_PROCESSING)) {
-			build_context.has_ansi_terminal_colours = true;
-		}
-	}
-#elif defined(GB_SYSTEM_OSX) || defined(GB_SYSTEM_UNIX)
+#if   defined(GB_SYSTEM_OSX) || defined(GB_SYSTEM_UNIX)
 	char const *term_ = gb_get_env("TERM", a);
 	defer (gb_free(a, cast(void *)term_));
 	String term = make_string_c(term_);
@@ -4273,14 +3828,6 @@ int main(int arg_count, char const **arg_ptr) {
 	defer (timings_destroy(&global_timings));
 
 	MAIN_TIME_SECTION("initialization");
-	// NOTE(Jeroen): Set codepage to UTF-8 (Windows only) and restore on exit.
-	//               Keep in mind this is for the compiler's own output only.
-	//               Like error messages on lines containing unicode.
-	//               Child processes will inherit the default codepage,
-	//               and so must do their own codepage management if they want.
-	set_utf8_codepage();
-	defer (restore_old_codepage());
-
 	init_string_interner();
 	init_global_error_collector();
 	init_keyword_hash_table();
@@ -4314,12 +3861,9 @@ int main(int arg_count, char const **arg_ptr) {
 	init_build_context_error_pos_style();
 
 	isize double_dash_pos = -1;
-	wchar_t *after_double_dash_raw = nullptr;
-	Array<String> args = setup_args(arg_count, arg_ptr, &double_dash_pos, &after_double_dash_raw);
-#if !defined(GB_SYSTEM_WINDOWS)
+	Array<String> args = setup_args(arg_count, arg_ptr);
 	Array<String> run_args = array_make<String>(heap_allocator(), 0, arg_count);
 	defer (array_free(&run_args));
-#endif
 
 	String command = args[1];
 	String init_filename = {};
@@ -4327,9 +3871,6 @@ int main(int arg_count, char const **arg_ptr) {
 
 	for_array(i, args) {
 		if (args[i] == "--") {
-#if defined(GB_SYSTEM_WINDOWS)
-			GB_ASSERT(double_dash_pos == i);
-#endif
 			double_dash_pos = i;
 			break;
 		}
@@ -4345,14 +3886,7 @@ int main(int arg_count, char const **arg_ptr) {
 		// To do this, if the first argument after the command and last argument is NOT a flag,
 		// then put that last parameter first
 		isize end_arg = double_dash_pos >= 0 ? double_dash_pos : args.count-1;
-		if (args[1] == "bundle" && args.count > 4) {
-			if (string_starts_with(args[3], str_lit("-")) &&
-			    !string_starts_with(args[end_arg], str_lit("-"))) {
-				String possible_path = args[end_arg];
-				array_ordered_remove(&args, end_arg);
-				array_inject_at(&args, 3, possible_path);
-			}
-		} else if (args.count > 3) {
+		if (args.count > 3) {
 			if (string_starts_with(args[2], str_lit("-")) &&
 			    !string_starts_with(args[end_arg], str_lit("-"))) {
 				String possible_path = args[end_arg];
@@ -4382,11 +3916,9 @@ int main(int arg_count, char const **arg_ptr) {
 				return 1;
 			}
 
-#if !defined(GB_SYSTEM_WINDOWS)
 			for(isize i = double_dash_pos+1; i < args.count; ++i) {
 				array_add(&run_args, args[i]);
 			}
-#endif
 		}
 		args = array_slice(args, 0, last_non_run_arg);
 
@@ -4465,19 +3997,6 @@ int main(int arg_count, char const **arg_ptr) {
 		} else {
 			return print_show_help(args[0], args[1], args[2]);
 		}
-	} else if (command == "bundle") {
-		if (args.count < 4) {
-			usage(args[0]);
-			return 1;
-		}
-		if (args[2] == "android") {
-			build_context.command_kind = Command_bundle_android;
-		} else {
-			gb_printf_err("Unknown package command: '%.*s'\n", LIT(args[2]));
-			usage(args[0]);
-			return 1;
-		}
-		init_filename = args[3];
 	} else if (command == "root") {
 		if (args.count != 2) {
 			usage(args[0]);
@@ -4637,9 +4156,6 @@ int main(int arg_count, char const **arg_ptr) {
 		}
 	}
 
-	if (command == "bundle") {
-		return bundle(init_filename);
-	}
 
 	// NOTE(bill): add 'vendor' and 'shared' collections if they are not already set
 	if (!find_library_collection_path(str_lit("vendor"), nullptr)) {
@@ -4651,25 +4167,23 @@ int main(int arg_count, char const **arg_ptr) {
 			get_fullpath_relative(heap_allocator(), odin_root_dir(), str_lit("shared"), nullptr));
 	}
 
-	init_build_context(selected_target_metrics ? selected_target_metrics->metrics : nullptr, selected_subtarget);
-	// if (build_context.word_size == 4 && build_context.metrics.os != TargetOs_js) {
-	// 	print_usage_line(0, "%.*s 32-bit is not yet supported for this platform", LIT(args[0]));
-	// 	return 1;
-	// }
+	init_build_context(selected_target_metrics ? selected_target_metrics->metrics : nullptr);
 
-#if !defined(GB_SYSTEM_WINDOWS)
-	if (build_context.metrics.os == TargetOs_windows && build_context.windows_sdk_root.len == 0 &&
-	    (build_context.command_kind & Command__does_build) != 0) {
-		switch (build_context.build_mode) {
-		case BuildMode_Executable:
-		case BuildMode_StaticLibrary:
-		case BuildMode_DynamicLibrary:
-			gb_printf_err("-windows-sdk-root:<path> must be used to target Windows\n");
-			gb_exit(1);
-			break;
+	if (build_context.microarch == "native") {
+		if (build_context.cross_compiling) {
+			gb_printf_err("-microarch:native requires the host target\n");
+			return 1;
+		}
+		char *cpu = LLVMGetHostCPUName();
+		build_context.native_microarch = copy_string(permanent_allocator(), make_string_c(cpu));
+		LLVMDisposeMessage(cpu);
+		if (build_context.metrics.os == TargetOs_darwin &&
+		    !check_single_target_feature_is_valid(target_microarch_list[TargetArch_arm64], build_context.native_microarch)) {
+			gb_printf_err("-microarch:native on macOS requires an Apple M3 or newer CPU recognized by LLVM; detected %.*s\n",
+				LIT(build_context.native_microarch));
+			return 1;
 		}
 	}
-#endif
 
 	// Check chosen microarchitecture. If not found or ?, print list.
 	bool print_microarch_list = true;
@@ -4702,7 +4216,7 @@ int main(int arg_count, char const **arg_ptr) {
 		gb_printf("Possible -microarch values for target %.*s are:\n", LIT(target_arch_names[build_context.metrics.arch]));
 		gb_printf("\n");
 
-		String march_list  = target_microarch_list[build_context.metrics.arch];
+		String march_list = target_microarch_list[build_context.metrics.arch];
 		String_Iterator it = {march_list, 0};
 
 		String str = {};
@@ -4713,7 +4227,7 @@ int main(int arg_count, char const **arg_ptr) {
 				gb_printf("\t%.*s\n", LIT(str));
 			}
 		}
-		return 0;
+		return build_context.microarch == "?" ? 0 : 1;
 	}
 
 	String march = get_final_microarchitecture();
@@ -4729,7 +4243,7 @@ int main(int arg_count, char const **arg_ptr) {
 	#if defined(GB_CPU_X86)
 	// We've detected that the CPU doesn't support popcnt, or another reason to use `-microarch:native`,
 	// and that no custom microarch was chosen.
-	if (should_use_march_native() && march == get_default_microarchitecture()) {
+	if (!build_context.cross_compiling && should_use_march_native() && march == default_march) {
 		if (command == "run" || command == "test") {
 			gb_printf_err("Error: Try using '-microarch:native' as Odin defaults to %.*s (close to Nehalem), and your CPU seems to be older.\n", LIT(march));
 			gb_exit(1);
@@ -4788,6 +4302,14 @@ int main(int arg_count, char const **arg_ptr) {
 			if (sign.len == 0) {
 				sign = str_lit("+");
 			}
+			if (sign == "-" && build_context.metrics.os == TargetOs_darwin) {
+				gb_printf_err("Disabling target features is unsupported for the Apple M3 baseline: %.*s\n", LIT(canonical));
+				return 1;
+			}
+			if (sign == "-" && (canonical == "64bit" || canonical == "64bit-mode")) {
+				gb_printf_err("The Linux AMD64 target requires 64-bit mode\n");
+				return 1;
+			}
 			String feature_str = concatenate_strings(permanent_allocator(), sign, canonical);
 
 			// Ensure there is only a single entry for each feature in the target set.
@@ -4811,15 +4333,6 @@ int main(int arg_count, char const **arg_ptr) {
 		build_context.target_features_string = make_string(cast(u8 *)canonical_features, gb_string_length(canonical_features));
 	}
 
-	// NOTE(laytan): on riscv64 we want to enforce some features.
-	if (build_context.metrics.arch == TargetArch_riscv64) {
-		String disabled;
-		if (!check_target_feature_is_enabled(str_lit("64bit,f,d,m"), &disabled)) { // 64bit, floats, doubles, integer multiplication.
-			gb_printf_err("missing required target feature: \"%.*s\", enable it by setting a different -microarch or explicitly adding it through -target-features\n", LIT(disabled));
-			gb_exit(1);
-		}
-	}
-
 	if (build_context.show_debug_messages) {
 		debugf("Selected microarch: %.*s\n", LIT(march));
 		debugf("Default microarch features: %.*s\n", LIT(default_features));
@@ -4828,6 +4341,10 @@ int main(int arg_count, char const **arg_ptr) {
 			String build_path = path_to_string(heap_allocator(), build_context.build_paths[i]);
 			debugf("build_paths[%ld]: %.*s\n", i, LIT(build_path));
 		}
+	}
+
+	if (build_context.native_backend && !native_check_build_mode()) {
+		return 1;
 	}
 
 	TIME_SECTION("init thread pool");
@@ -4973,7 +4490,13 @@ int main(int arg_count, char const **arg_ptr) {
 		failed_to_cache_parsing = true;
 	}
 
-	{
+	if (build_context.native_backend) {
+		MAIN_TIME_SECTION("Native Code Gen");
+		if (!native_generate_code(checker)) {
+			print_all_errors();
+			return 1;
+		}
+	} else {
 		lbGenerator *gen = permanent_alloc_item<lbGenerator>();
 		if (!lb_init_generator(gen, checker)) {
 			return 1;
@@ -5048,9 +4571,6 @@ end_of_code_gen:;
 		String exe_name = path_to_string(heap_allocator(), build_context.build_paths[BuildPath_Output]);
 		defer (gb_free(heap_allocator(), exe_name.text));
 
-#if defined(GB_SYSTEM_WINDOWS)
-		int subprocess_res = run_subprocess(exe_name, after_double_dash_raw);
-#else
 		const char* exe_name_cstring = alloc_cstring(heap_allocator(), exe_name);
 		Array<const char *> run_args_cstring = array_make<const char *>(heap_allocator(), 0, run_args.count);
 		defer({
@@ -5065,7 +4585,6 @@ end_of_code_gen:;
 		array_add(&run_args_cstring, NULL);
 
 		int subprocess_res = run_subprocess(exe_name_cstring, run_args_cstring.data);
-#endif
 		if (subprocess_res) {
 			gb_exit(subprocess_res);
 		}
@@ -5074,7 +4593,7 @@ end_of_code_gen:;
 			gb_file_remove(filename);
 
 			if (build_context.ODIN_DEBUG) {
-				if (build_context.metrics.os == TargetOs_windows || build_context.metrics.os == TargetOs_darwin) {
+				if (build_context.metrics.os == TargetOs_darwin) {
 					String symbol_path = path_to_string(heap_allocator(), build_context.build_paths[BuildPath_Symbols]);
 					defer (gb_free(heap_allocator(), symbol_path.text));
 

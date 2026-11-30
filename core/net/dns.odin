@@ -33,24 +33,15 @@ import "core:time"
 import "core:sync"
 
 dns_config_initialized: sync.Once
-when ODIN_OS == .Windows {
-	dns_configuration := DNS_Configuration{
-		resolv_conf = "",
-		hosts_file  = "%WINDIR%\\system32\\drivers\\etc\\hosts",
-	}
-} else when ODIN_OS == .Linux || ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .OpenBSD || ODIN_OS == .NetBSD {
+when ODIN_OS == .Linux || ODIN_OS == .Darwin {
 	dns_configuration := DNS_Configuration{
 		resolv_conf = "/etc/resolv.conf",
 		hosts_file  = "/etc/hosts",
 	}
-} else {
-	DEFAULT_DNS_CONFIGURATION :: DNS_Configuration{}
 }
 
 init_dns_configuration :: proc() {
-	when ODIN_OS == .Windows {
-		_init_dns_configuration()
-	}
+
 }
 
 /*
@@ -108,7 +99,7 @@ resolve_ip4 :: proc(hostname_and_maybe_port: string) -> (ep4: Endpoint, err: Net
 	case Host:
 		recs: []DNS_Record
 
-		if ODIN_OS != .Windows && strings.has_suffix(t.hostname, ".local") {
+		if strings.has_suffix(t.hostname, ".local") {
 			recs, _ = get_dns_records_from_nameservers(t.hostname, .IP4, {IP4_mDNS_Broadcast}, nil, context.temp_allocator)
 		} else {
 			recs, _ = get_dns_records_from_os(t.hostname, .IP4, context.temp_allocator)
@@ -142,7 +133,7 @@ resolve_ip6 :: proc(hostname_and_maybe_port: string) -> (ep6: Endpoint, err: Net
 	case Host:
 		recs: []DNS_Record
 
-		if ODIN_OS != .Windows && strings.has_suffix(t.hostname, ".local") {
+		if strings.has_suffix(t.hostname, ".local") {
 			recs, _ = get_dns_records_from_nameservers(t.hostname, .IP6, {IP6_mDNS_Broadcast}, nil, context.temp_allocator)
 		} else {
 			recs, _ = get_dns_records_from_os(t.hostname, .IP6, context.temp_allocator)

@@ -11,12 +11,6 @@ pow_test :: proc(t: ^testing.T) {
 			v2 := math.pow2_f64(exp)
 			_v1 := transmute(u64)v1
 			_v2 := transmute(u64)v2
-			if exp == -1075 && ODIN_OS == .Windows {
-				// LLVM on Windows returns 0h00000000_00000001 for pow(2, -1075),
-				// unlike macOS and Linux where it returns 0h00000000_00000000
-				// pow2_f64 returns the same float on all platforms because it isn't this stupid
-				_v1 = 0h00000000_00000000
-			}
 			testing.expectf(t,  _v1 == _v2, "Expected math.pow2_f64(%d) == math.pow(2, %d) (= %016x), got %016x", exp, exp, _v1, _v2)
 		}
 		{

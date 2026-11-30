@@ -192,7 +192,7 @@ gb_internal lbValue lb_emit_select(lbProcedure *p, lbValue cond, lbValue x, lbVa
 gb_internal lbValue lb_emit_min(lbProcedure *p, Type *t, lbValue x, lbValue y) {
 	x = lb_emit_conv(p, x, t);
 	y = lb_emit_conv(p, y, t);
-	bool use_llvm_intrinsic = !is_arch_wasm() && is_type_float(t);
+	bool use_llvm_intrinsic = is_type_float(t);
 	if (use_llvm_intrinsic) {
 		LLVMValueRef args[2] = {x.value, y.value};
 		LLVMTypeRef types[1] = {lb_type(p->module, t)};
@@ -208,7 +208,7 @@ gb_internal lbValue lb_emit_min(lbProcedure *p, Type *t, lbValue x, lbValue y) {
 gb_internal lbValue lb_emit_max(lbProcedure *p, Type *t, lbValue x, lbValue y) {
 	x = lb_emit_conv(p, x, t);
 	y = lb_emit_conv(p, y, t);
-	bool use_llvm_intrinsic = !is_arch_wasm() && is_type_float(t);
+	bool use_llvm_intrinsic = is_type_float(t);
 	if (use_llvm_intrinsic) {
 		LLVMValueRef args[2] = {x.value, y.value};
 		LLVMTypeRef types[1] = {lb_type(p->module, t)};
@@ -893,9 +893,8 @@ gb_internal lbValue lb_emit_union_cast_only_ok_check(lbProcedure *p, lbValue val
 		lbValue data = lb_emit_transmute(p, value, dst);
 		cond = lb_emit_comp_against_nil(p, Token_NotEq, data);
 	} else {
-		Type *vt = type_info_variant_shim_type(src, dst);
 		lbValue tag = lb_emit_union_tag_value(p, value);
-		lbValue dst_tag = lb_const_union_tag(m, src, vt ? vt : dst);
+		lbValue dst_tag = lb_const_union_tag(m, src, dst);
 		cond = lb_emit_comp(p, Token_CmpEq, tag, dst_tag);
 	}
 
@@ -929,14 +928,8 @@ gb_internal lbValue lb_emit_union_cast(lbProcedure *p, lbValue value, Type *type
 
 	lbValue value_  = lb_address_from_load_or_generate_local(p, value);
 
-	Type *vt = type_info_variant_shim_type(src, dst);
-
 	if ((p->state_flags & StateFlag_no_type_assert) != 0 && !is_tuple) {
 		// no tag check, just load the variant data at the front
-		if (vt != nullptr) {
-			lbValue stored = lb_emit_load(p, lb_emit_union_variant_ptr(p, value_, vt));
-			return lb_emit_load(p, stored);
-		}
 		lbValue ptr = lb_emit_union_variant_ptr(p, value_, dst);
 		return lb_emit_load(p, ptr);
 	}
@@ -953,7 +946,7 @@ gb_internal lbValue lb_emit_union_cast(lbProcedure *p, lbValue value, Type *type
 		data = lb_emit_load(p, lb_emit_union_variant_ptr(p, value_, dst));
 	} else {
 		tag     = lb_emit_load(p, lb_emit_union_tag_ptr(p, value_));
-		dst_tag = lb_const_union_tag(m, src, vt ? vt : dst);
+		dst_tag = lb_const_union_tag(m, src, dst);
 	}
 
 	lbBlock *ok_block = lb_create_block(p, "union_cast.ok");
@@ -972,12 +965,7 @@ gb_internal lbValue lb_emit_union_cast(lbProcedure *p, lbValue value, Type *type
 
 
 	if (data.value == nullptr) {
-		if (vt != nullptr) {
-			lbValue stored = lb_emit_load(p, lb_emit_union_variant_ptr(p, value_, vt));
-			data = lb_emit_load(p, stored);
-		} else {
-			data = lb_emit_load(p, lb_emit_union_variant_ptr(p, value_, dst));
-		}
+		data = lb_emit_load(p, lb_emit_union_variant_ptr(p, value_, dst));
 	}
 	lb_emit_store(p, gep0, data);
 	lb_emit_store(p, gep1, lb_const_bool(m, t_bool, true));
@@ -1004,7 +992,7 @@ gb_internal lbValue lb_emit_union_cast(lbProcedure *p, lbValue value, Type *type
 
 			if (!build_context.no_rtti) {
 				args[4] = lb_typeid(m, src_type);
-				args[5] = lb_typeid(m, vt ? vt : dst_type);
+				args[5] = lb_typeid(m, dst_type);
 				args[6] = lb_emit_conv(p, value_, t_rawptr);
 			}
 
@@ -2235,11 +2223,6 @@ gb_internal lbValue lb_emit_mul_add(lbProcedure *p, lbValue a, lbValue b, lbValu
 		case TargetArch_arm64:
 			// possible
 			break;
-		case TargetArch_i386:
-		case TargetArch_wasm32:
-		case TargetArch_wasm64p32:
-			is_possible = false;
-			break;
 		}
 	}
 
@@ -2528,41 +2511,8 @@ gb_internal LLVMValueRef llvm_get_inline_asm(LLVMTypeRef func_type, String const
 }
 
 
-gb_internal void lb_set_wasm_procedure_import_attributes(LLVMValueRef value, Entity *entity, String import_name) {
-	if (!is_arch_wasm()) {
-		return;
-	}
-	String module_name = str_lit("env");
-	if (entity->Procedure.foreign_library != nullptr) {
-		Entity *foreign_library = entity->Procedure.foreign_library;
-		GB_ASSERT(foreign_library->kind == Entity_LibraryName);
-		GB_ASSERT(foreign_library->LibraryName.paths.count == 1);
-
-		module_name = foreign_library->LibraryName.paths[0];
-
-		if (string_ends_with(module_name, str_lit(".o"))) {
-			return;
-		}
-
-		if (string_starts_with(import_name, module_name)) {
-			import_name = substring(import_name, module_name.len+WASM_MODULE_NAME_SEPARATOR.len, import_name.len);
-		}
-
-	}
-	LLVMAddTargetDependentFunctionAttr(value, "wasm-import-module", alloc_cstring(permanent_allocator(), module_name));
-	LLVMAddTargetDependentFunctionAttr(value, "wasm-import-name",   alloc_cstring(permanent_allocator(), import_name));
-}
 
 
-gb_internal void lb_set_wasm_export_attributes(LLVMValueRef value, String export_name) {
-	if (!is_arch_wasm()) {
-		return;
-	}
-	LLVMSetLinkage(value, LLVMDLLExportLinkage);
-	LLVMSetDLLStorageClass(value, LLVMDLLExportStorageClass);
-	LLVMSetVisibility(value, LLVMDefaultVisibility);
-	LLVMAddTargetDependentFunctionAttr(value, "wasm-export-name",   alloc_cstring(permanent_allocator(), export_name));
-}
 
 
 gb_internal lbAddr lb_handle_objc_find_or_register_selector(lbProcedure *p, String const &name) {
@@ -3191,8 +3141,8 @@ gb_internal lbValue lb_handle_objc_send(lbProcedure *p, Ast *expr) {
 
 	lbModule *m = p->module;
 	CheckerInfo *info = m->info;
-	ObjcMsgData data = map_must_get(&info->objc_msgSend_types, expr);
-	GB_ASSERT(data.proc_type != nullptr);
+	Type *proc_type = map_must_get(&info->objc_msgSend_types, expr);
+	GB_ASSERT(proc_type != nullptr);
 
 	GB_ASSERT(ce->args.count >= 3);
 	auto args = array_make<lbValue>(permanent_allocator(), 0, ce->args.count-1);
@@ -3210,18 +3160,9 @@ gb_internal lbValue lb_handle_objc_send(lbProcedure *p, Ast *expr) {
 	}
 
 
-	lbValue the_proc = {};
-	switch (data.kind) {
-	default:
-		GB_PANIC("unhandled ObjcMsgKind %u", data.kind);
-		break;
-	case ObjcMsg_normal: the_proc = lb_lookup_runtime_procedure(m, str_lit("objc_msgSend"));        break;
-	case ObjcMsg_fpret:  the_proc = lb_lookup_runtime_procedure(m, str_lit("objc_msgSend_fpret"));  break;
-	case ObjcMsg_fp2ret: the_proc = lb_lookup_runtime_procedure(m, str_lit("objc_msgSend_fp2ret")); break;
-	case ObjcMsg_stret:  the_proc = lb_lookup_runtime_procedure(m, str_lit("objc_msgSend_stret"));  break;
-	}
+	lbValue the_proc = lb_lookup_runtime_procedure(m, str_lit("objc_msgSend"));
 
-	the_proc = lb_emit_conv(p, the_proc, data.proc_type);
+	the_proc = lb_emit_conv(p, the_proc, proc_type);
 
 	return lb_emit_call(p, the_proc, args);
 }
@@ -3231,9 +3172,7 @@ gb_internal lbValue lb_handle_objc_auto_send(lbProcedure *p, Ast *expr, Slice<lb
 
 	lbModule *m = p->module;
 	CheckerInfo *info = m->info;
-	ObjcMsgData data = map_must_get(&info->objc_msgSend_types, expr);
-
-	Type *proc_type = data.proc_type;
+	Type *proc_type = map_must_get(&info->objc_msgSend_types, expr);
 	GB_ASSERT(proc_type != nullptr);
 
 	Entity *objc_method_ent = entity_of_node(ce->proc);
@@ -3315,35 +3254,10 @@ gb_internal lbValue lb_handle_objc_auto_send(lbProcedure *p, Ast *expr, Slice<lb
 		array_add(&args, arg_values[i]);
 	}
 
-	lbValue the_proc = {};
+	String name = objc_super_orig_type ? str_lit("objc_msgSendSuper2") : str_lit("objc_msgSend");
+	lbValue the_proc = lb_lookup_runtime_procedure(m, name);
 
-	if (!objc_super_orig_type) {
-		switch (data.kind) {
-			default:
-				GB_PANIC("unhandled ObjcMsgKind %u", data.kind);
-				break;
-			case ObjcMsg_normal: the_proc = lb_lookup_runtime_procedure(m, str_lit("objc_msgSend"));        break;
-			case ObjcMsg_fpret:  the_proc = lb_lookup_runtime_procedure(m, str_lit("objc_msgSend_fpret"));  break;
-			case ObjcMsg_fp2ret: the_proc = lb_lookup_runtime_procedure(m, str_lit("objc_msgSend_fp2ret")); break;
-			case ObjcMsg_stret:  the_proc = lb_lookup_runtime_procedure(m, str_lit("objc_msgSend_stret"));  break;
-		}
-	} else {
-		switch (data.kind) {
-			default:
-				GB_PANIC("unhandled ObjcMsgKind %u", data.kind);
-				break;
-			case ObjcMsg_normal:
-			case ObjcMsg_fpret:
-			case ObjcMsg_fp2ret:
-				the_proc = lb_lookup_runtime_procedure(m, str_lit("objc_msgSendSuper2"));
-				break;
-			case ObjcMsg_stret:
-				the_proc = lb_lookup_runtime_procedure(m, str_lit("objc_msgSendSuper2_stret"));
-				break;
-		}
-	}
-
-	the_proc = lb_emit_conv(p, the_proc, data.proc_type);
+	the_proc = lb_emit_conv(p, the_proc, proc_type);
 
 	return lb_emit_call(p, the_proc, args);
 }

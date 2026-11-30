@@ -63,11 +63,7 @@ _standard_stream_init :: proc "contextless" () {
 }
 
 _open :: proc(name: string, flags: File_Flags, perm: Permissions) -> (f: ^File, err: Error) {
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		if _is_asset_name(name) {
-			return _open_asset(name, flags)
-		}
-	}
+
 
 	temp_allocator := TEMP_ALLOCATOR_GUARD({})
 	name_cstr := clone_to_cstring(name, temp_allocator) or_return
@@ -488,12 +484,7 @@ _fchtimes :: proc(f: ^File, atime, mtime: time.Time) -> Error {
 
 _exists :: proc(name: string) -> bool {
 	temp_allocator := TEMP_ALLOCATOR_GUARD({})
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		if _is_asset_name(name) {
-			_, err := _stat_asset(name, temp_allocator)
-			return err == nil
-		}
-	}
+
 	name_cstr, name_err := clone_to_cstring(name, temp_allocator)
 	if name_err != nil {
 		return false

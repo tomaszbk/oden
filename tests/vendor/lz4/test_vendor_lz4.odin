@@ -1,4 +1,3 @@
-#+build windows
 package test_vendor_lz4
 
 import "core:c"

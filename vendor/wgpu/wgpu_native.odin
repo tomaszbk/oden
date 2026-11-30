@@ -1,4 +1,3 @@
-#+build !js
 package wgpu
 
 @(link_prefix="wgpu")

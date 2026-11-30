@@ -501,11 +501,9 @@ test_write_directory :: proc(t: ^testing.T) {
 	append(&expected, Write_Expect{name = "pre/", type = .Directory, method = .Store})
 	append(&expected, Write_Expect{name = "pre/a.txt", type = .Regular, content = transmute([]u8)string("alpha"), method = .Store})
 	append(&expected, Write_Expect{name = "pre/emptydir/", type = .Directory, method = .Store})
-	when ODIN_OS != .Windows {
-		link, _ := os.join_path({root, "link"}, context.temp_allocator)
-		testing.expect_value(t, os.symlink("a.txt", link), nil)
-		append(&expected, Write_Expect{name = "pre/link", type = .Symlink, content = transmute([]u8)string("a.txt"), method = .Store, link = "a.txt"})
-	}
+	link, _ := os.join_path({root, "link"}, context.temp_allocator)
+	testing.expect_value(t, os.symlink("a.txt", link), nil)
+	append(&expected, Write_Expect{name = "pre/link", type = .Symlink, content = transmute([]u8)string("a.txt"), method = .Store, link = "a.txt"})
 	append(&expected, Write_Expect{name = "pre/sub/", type = .Directory, method = .Store})
 	append(&expected, Write_Expect{name = "pre/sub/b.txt", type = .Regular, content = text, method = .Deflate})
 	append(&expected, Write_Expect{name = "pre/sub/deeper/", type = .Directory, method = .Store})

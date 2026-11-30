@@ -1,4 +1,3 @@
-#+build darwin, freebsd, openbsd, netbsd, linux, windows
 package container_pool
 
 import "base:runtime"

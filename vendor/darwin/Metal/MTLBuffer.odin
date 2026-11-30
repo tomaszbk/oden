@@ -30,18 +30,14 @@ foreign lib {
 	@(objc_type=Buffer, objc_selector="removeAllDebugMarkers", objc_name="removeAllDebugMarkers")
 	Buffer_removeAllDebugMarkers :: proc(self: ^Buffer) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Buffer, objc_selector="newRemoteBufferViewForDevice:", objc_name="newRemoteBufferViewForDevice")
-		Buffer_newRemoteBufferViewForDevice :: proc(self: ^Buffer, device: ^Device) -> ^Buffer ---
-	}
+	@(objc_type=Buffer, objc_selector="newRemoteBufferViewForDevice:", objc_name="newRemoteBufferViewForDevice")
+	Buffer_newRemoteBufferViewForDevice :: proc(self: ^Buffer, device: ^Device) -> ^Buffer ---
 
 	@(objc_type=Buffer, objc_selector="length", objc_name="length")
 	Buffer_length :: proc(self: ^Buffer) -> NS.UInteger ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Buffer, objc_selector="remoteStorageBuffer", objc_name="remoteStorageBuffer")
-		Buffer_remoteStorageBuffer :: proc(self: ^Buffer) -> ^Buffer ---
-	}
+	@(objc_type=Buffer, objc_selector="remoteStorageBuffer", objc_name="remoteStorageBuffer")
+	Buffer_remoteStorageBuffer :: proc(self: ^Buffer) -> ^Buffer ---
 
 	@(objc_type=Buffer, objc_selector="gpuAddress", objc_name="gpuAddress")
 	Buffer_gpuAddress :: proc(self: ^Buffer) -> GPUAddress ---

@@ -5,29 +5,13 @@ import "core:c"
 RAYGUI_SHARED :: #config(RAYGUI_SHARED, false)
 RAYGUI_WASM_LIB :: #config(RAYGUI_WASM_LIB, "wasm/libraygui.a")
 
-when ODIN_OS == .Windows {
-	foreign import lib {
-		"windows/rayguidll.lib" when RAYGUI_SHARED else "windows/raygui.lib",
-	}
-} else when ODIN_OS == .Linux  {
+when ODIN_OS == .Linux  {
 	// No raygui libs are shipped for Linux: they depend on the glibc of the machine that builds them.
 	foreign import lib "system:raygui"
-} else when ODIN_OS == .Darwin {
-	when ODIN_ARCH == .arm64 {
-		foreign import lib {
-			"macos/libraygui-arm64.dylib" when RAYGUI_SHARED else "macos/libraygui-arm64.a",
-		}
-	} else {
-		foreign import lib {
-			"macos/libraygui.dylib" when RAYGUI_SHARED else "macos/libraygui.a",
-		}
-	}
-} else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
-	foreign import lib {
-		RAYGUI_WASM_LIB,
-	}
 } else {
-	foreign import lib "system:raygui"
+	foreign import lib {
+		"macos/libraygui-arm64.dylib" when RAYGUI_SHARED else "macos/libraygui-arm64.a",
+	}
 }
 
 RAYGUI_VERSION :: "5.0"
@@ -233,9 +217,7 @@ SCROLLBAR_RIGHT_SIDE :: 1
 @(default_calling_convention="c")
 foreign lib {
 	// WASM does not have foreign variable declarations.
-	when ODIN_ARCH != .wasm32 && ODIN_ARCH != .wasm64p32 {
-		@(link_name="raylib_version") version: cstring
-	}
+	@(link_name="raylib_version") version: cstring
 	// Global gui state control functions
 	
 	GuiEnable           :: proc() ---                                                                         // Enable gui controls (global state)

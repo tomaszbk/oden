@@ -1,4 +1,3 @@
-#+build windows, linux, darwin
 package test_vendor_lua_55
 
 import "core:testing"

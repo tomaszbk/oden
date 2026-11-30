@@ -1,4 +1,4 @@
-#+build i386, amd64
+#+build linux
 package sysinfo
 
 import "base:intrinsics"
@@ -86,11 +86,7 @@ _init_cpu_features :: proc "contextless" () {
 	try_set(&_features, .os_xsave,  27, ecx1)
 	try_set(&_features, .rdrand,    30, ecx1)
 
-	when ODIN_OS == .FreeBSD || ODIN_OS == .OpenBSD || ODIN_OS == .NetBSD {
-		// xgetbv is an illegal instruction under FreeBSD 13, OpenBSD 7.1 and NetBSD 10
-		// return before probing further
-		return
-	}
+
 
 	// In certain rare cases (reason unknown), XGETBV generates an
 	// illegal instruction, even if OSXSAVE is set per CPUID.

@@ -1,4 +1,4 @@
-#+build darwin, netbsd, openbsd
+#+build darwin
 package net
 
 /*

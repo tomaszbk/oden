@@ -32,45 +32,31 @@
 #include "llvm_backend_asm.cpp"
 
 gb_internal String get_default_microarchitecture() {
-	String default_march = str_lit("generic");
-	if (build_context.metrics.arch == TargetArch_amd64) {
-		// NOTE(bill): x86-64-v2 is more than enough for everyone
-		//
-		// x86-64: CMOV, CMPXCHG8B, FPU, FXSR, MMX, FXSR, SCE, SSE, SSE2
-		// x86-64-v2: (close to Nehalem) CMPXCHG16B, LAHF-SAHF, POPCNT, SSE3, SSE4.1, SSE4.2, SSSE3
-		// x86-64-v3: (close to Haswell) AVX, AVX2, BMI1, BMI2, F16C, FMA, LZCNT, MOVBE, XSAVE
-		// x86-64-v4: AVX512F, AVX512BW, AVX512CD, AVX512DQ, AVX512VL
-		if (build_context.metrics.os == TargetOs_freestanding) {
-			default_march = str_lit("x86-64");
-		} else {
-			default_march = str_lit("x86-64-v2");
-		}
-	} else if (build_context.metrics.arch == TargetArch_i386) {
-		default_march = str_lit("pentium4");
-	} else if (build_context.metrics.arch == TargetArch_riscv64) {
-		default_march = str_lit("generic-rv64");
-	} else if (build_context.metrics.arch == TargetArch_arm32) {
-		// The arm32 triple is `gnueabihf`, and the hard-float ABI passes floating point in the
-		// VFP registers. `generic` has no FPU at all. LLVM cannot honor the ABI its own
-		// triple asks for and quietly falls back to the soft-float convention.
-		//
-		// `arm1176jzf-s` is what clang picks by default for this same triple.
-		default_march = str_lit("arm1176jzf-s");
-	}
-
-	return default_march;
+	return build_context.metrics.os == TargetOs_darwin ? str_lit("apple-m3") : str_lit("x86-64-v2");
 }
 
 gb_internal String get_final_microarchitecture() {
-	BuildContext *bc = &build_context;
-
-	String microarch = bc->microarch;
-	if (microarch.len == 0) {
-		microarch = get_default_microarchitecture();
-	} else if (microarch == str_lit("native")) {
-		microarch = make_string_c(LLVMGetHostCPUName());
+	if (build_context.microarch.len == 0) {
+		return get_default_microarchitecture();
 	}
-	return microarch;
+	if (build_context.microarch == "native") {
+		return build_context.native_microarch;
+	}
+	return build_context.microarch;
+}
+
+gb_internal String find_microarchitecture_features(TargetArchKind arch, String microarch) {
+	int offset = 0;
+	for (int i = 0; i < arch; i++) {
+		offset += target_microarch_counts[i];
+	}
+
+	for (int i = offset; i < offset + target_microarch_counts[arch]; i++) {
+		if (microarch_features_list[i].microarch == microarch) {
+			return microarch_features_list[i].features;
+		}
+	}
+	return {};
 }
 
 // NOTE: LLVM tunes for the CPU it targets unless a procedure names another with "tune-cpu".
@@ -87,12 +73,11 @@ gb_internal String get_tune_microarchitecture() {
 gb_internal String get_default_features() {
 	BuildContext *bc = &build_context;
 
-	bool is_native = bc->microarch == str_lit("native");
-	if (is_native) {
-		String features = make_string_c(LLVMGetHostCPUFeatures());
-
+	if (bc->microarch == "native" && bc->metrics.os == TargetOs_linux) {
+		char *cpu_features = LLVMGetHostCPUFeatures();
+		String features = copy_string(permanent_allocator(), make_string_c(cpu_features));
+		LLVMDisposeMessage(cpu_features);
 		if (features.len > 0) {
-			// Update the features string so LLVM uses it later.
 			if (bc->target_features_string.len > 0) {
 				bc->target_features_string = concatenate3_strings(permanent_allocator(), features, str_lit(","), bc->target_features_string);
 			} else {
@@ -103,44 +88,7 @@ gb_internal String get_default_features() {
 		}
 	}
 
-	int off = 0;
-	for (int i = 0; i < bc->metrics.arch; i += 1) {
-		off += target_microarch_counts[i];
-	}
-
-	String microarch = get_final_microarchitecture();
-
-	// NOTE(laytan): for riscv64 to work properly with Odin, we need to enforce some features.
-	// and we also overwrite the generic target to include more features so we don't default to
-	// a potato feature set.
-	if (bc->metrics.arch == TargetArch_riscv64) {
-		if (microarch == str_lit("generic-rv64")) {
-			// This is what clang does by default (on -march=rv64gc for General Computing), seems good to also default to.
-			String features = str_lit("64bit,a,c,d,f,m,relax,zicsr,zifencei");
-
-			// Update the features string so LLVM uses it later.
-			if (bc->target_features_string.len > 0) {
-				bc->target_features_string = concatenate3_strings(permanent_allocator(), features, str_lit(","), bc->target_features_string);
-			} else {
-				bc->target_features_string = features;
-			}
-
-			return features;
-		}
-	}
-
-	for (int i = off; i < off+target_microarch_counts[bc->metrics.arch]; i += 1) {
-		if (microarch_features_list[i].microarch == microarch) {
-			return microarch_features_list[i].features;
-		}
-	}
-
-	if (is_native) {
-		return {};
-	}
-
-	GB_PANIC("unknown microarch: %.*s", LIT(microarch));
-	return {};
+	return find_microarchitecture_features(bc->metrics.arch, get_final_microarchitecture());
 }
 
 gb_internal void lb_add_foreign_library_path(lbModule *m, Entity *e) {
@@ -2106,7 +2054,7 @@ gb_internal void lb_finalize_objc_names(lbGenerator *gen, lbProcedure *p) {
 
 			// Emit the wrapper
 			// LLVMSetLinkage(wrapper_proc->value, LLVMInternalLinkage);
-			LLVMSetDLLStorageClass(wrapper_proc->value, LLVMDLLExportStorageClass);
+
 			lb_add_attribute_to_proc(wrapper_proc->module, wrapper_proc->value, "nounwind");
 
 			lb_begin_procedure_body(wrapper_proc);
@@ -2492,23 +2440,18 @@ gb_internal void lb_create_global_variable(lbModule *m, lbGlobalVariable *var) {
 
 	u32 alignment = cast(u32)gb_max(type_align_of(e->type), e->Variable.custom_align);
 
-	#ifdef __BIONIC__
-	if (e->Variable.thread_local_model != "") {
-		alignment = gb_max(alignment, 64);
-	}
-	#endif
 
 	if (is_foreign) {
 		LLVMSetLinkage(g.value, LLVMExternalLinkage);
-		LLVMSetDLLStorageClass(g.value, LLVMDLLImportStorageClass);
+
 		LLVMSetExternallyInitialized(g.value, true);
 		lb_add_foreign_library_path(m, e->Variable.foreign_library);
 	} else if (LLVMGetInitializer(g.value) == nullptr) {
 		LLVMSetInitializer(g.value, LLVMConstNull(lb_type(m, e->type)));
 	}
 	if (is_export) {
-		LLVMSetLinkage(g.value, LLVMDLLExportLinkage);
-		LLVMSetDLLStorageClass(g.value, LLVMDLLExportStorageClass);
+		LLVMSetLinkage(g.value, LLVMExternalLinkage);
+
 	} else if (!is_foreign) {
 		LLVM_SET_INTERNAL_WEAK_LINKAGE(g.value);
 	}
@@ -3404,37 +3347,10 @@ gb_internal lbProcedure *lb_create_main_procedure(lbModule *m, lbProcedure *star
 
 	Type *t_argv = alloc_type_pointer(t_cstring);
 
-	bool call_cleanup = true;
-
-	bool has_args = false;
-	bool is_dll_main = false;
 	String name = str_lit("main");
-	if (build_context.metrics.os == TargetOs_windows && build_context.build_mode == BuildMode_DynamicLibrary) {
-		is_dll_main = true;
-		name = str_lit("DllMain");
-		slice_init(&params->Tuple.variables, permanent_allocator(), 3);
-		params->Tuple.variables[0] = alloc_entity_param(nullptr, make_token_ident("hinstDLL"),   t_rawptr, false, true);
-		params->Tuple.variables[1] = alloc_entity_param(nullptr, make_token_ident("fdwReason"),  t_u32,    false, true);
-		params->Tuple.variables[2] = alloc_entity_param(nullptr, make_token_ident("lpReserved"), t_rawptr, false, true);
-		call_cleanup = false;
-	} else if (build_context.metrics.os == TargetOs_windows && build_context.no_crt) {
-		name = str_lit("mainCRTStartup");
-	} else if (build_context.metrics.os == TargetOs_windows) {
-		name = str_lit("wmain");
-		t_argv = alloc_type_pointer(t_cstring16);
-		has_args = true;
-		slice_init(&params->Tuple.variables, permanent_allocator(), 2);
-		params->Tuple.variables[0] = alloc_entity_param(nullptr, make_token_ident("argc"), t_i32,  false, true);
-		params->Tuple.variables[1] = alloc_entity_param(nullptr, make_token_ident("argv"), t_argv, false, true);
-	} else if (is_arch_wasm()) {
-		name = str_lit("_start");
-		call_cleanup = false;
-	} else {
-		has_args = true;
-		slice_init(&params->Tuple.variables, permanent_allocator(), 2);
-		params->Tuple.variables[0] = alloc_entity_param(nullptr, make_token_ident("argc"), t_i32,  false, true);
-		params->Tuple.variables[1] = alloc_entity_param(nullptr, make_token_ident("argv"), t_argv, false, true);
-	}
+	slice_init(&params->Tuple.variables, permanent_allocator(), 2);
+	params->Tuple.variables[0] = alloc_entity_param(nullptr, make_token_ident("argc"), t_i32, false, true);
+	params->Tuple.variables[1] = alloc_entity_param(nullptr, make_token_ident("argv"), t_argv, false, true);
 
 	slice_init(&results->Tuple.variables, permanent_allocator(), 1);
 	results->Tuple.variables[0] = alloc_entity_param(nullptr, blank_token, t_i32, false, true);
@@ -3449,23 +3365,18 @@ gb_internal lbProcedure *lb_create_main_procedure(lbModule *m, lbProcedure *star
 
 	lb_begin_procedure_body(p);
 
-	if (has_args) { // initialize `runtime.args__`
-		lbValue argc = {LLVMGetParam(p->value, 0), t_i32};
-		lbValue argv = {LLVMGetParam(p->value, 1), t_argv};
-		LLVMSetValueName2(argc.value, "argc", 4);
-		LLVMSetValueName2(argv.value, "argv", 4);
-		argc = lb_emit_conv(p, argc, t_int);
+	lbValue argc = {LLVMGetParam(p->value, 0), t_i32};
+	lbValue argv = {LLVMGetParam(p->value, 1), t_argv};
+	LLVMSetValueName2(argc.value, "argc", 4);
+	LLVMSetValueName2(argv.value, "argv", 4);
+	argc = lb_emit_conv(p, argc, t_int);
 
-		Type *t_args = alloc_type_slice(type_deref(t_argv));
-		lbAddr args = lb_add_local_generated(p, t_args, false);
-		lb_fill_slice(p, args, argv, argc);
-		lbValue rt_args = lb_find_runtime_value(p->module, str_lit("args__"));
-		lb_emit_store_union_variant(p, rt_args, lb_addr_load(p, args), t_args);
-	}
+	Type *t_args = alloc_type_slice(type_deref(t_argv));
+	lbAddr args = lb_add_local_generated(p, t_args, false);
+	lb_fill_slice(p, args, argv, argc);
+	lbValue rt_args = lb_find_runtime_value(p->module, str_lit("args__"));
+	lb_emit_store_union_variant(p, rt_args, lb_addr_load(p, args), t_args);
 
-	if (build_context.metrics.os == TargetOs_wasi) {
-		lb_emit_runtime_call(p, "_wasi_setup_args", {});
-	}
 
 	lbValue startup_runtime_value = {startup_runtime->value, startup_runtime->type};
 	lb_emit_call(p, startup_runtime_value, {}, ProcInlining_none, ProcTailing_none);
@@ -3542,25 +3453,16 @@ gb_internal lbProcedure *lb_create_main_procedure(lbModule *m, lbProcedure *star
 			lb_emit_call(p, entry_point, {}, ProcInlining_no_inline, ProcTailing_none);
 		}
 
-		if (call_cleanup) {
-			lbValue cleanup_runtime_value = {cleanup_runtime->value, cleanup_runtime->type};
-			lb_emit_call(p, cleanup_runtime_value, {}, ProcInlining_none, ProcTailing_none);
-		}
+		lbValue cleanup_runtime_value = {cleanup_runtime->value, cleanup_runtime->type};
+		lb_emit_call(p, cleanup_runtime_value, {}, ProcInlining_none, ProcTailing_none);
 
-		if (is_dll_main) {
-			LLVMBuildRet(p->builder, LLVMConstInt(lb_type(m, t_i32), 1, false));
-		} else {
-			LLVMBuildRet(p->builder, LLVMConstInt(lb_type(m, t_i32), 0, false));
-		}
+		LLVMBuildRet(p->builder, LLVMConstInt(lb_type(m, t_i32), 0, false));
 	}
 
 	lb_end_procedure_body(p);
 
 
 	LLVMSetLinkage(p->value, LLVMExternalLinkage);
-	if (is_arch_wasm()) {
-		lb_set_wasm_export_attributes(p->value, p->name);
-	}
 
 
 	lb_verify_function(m, p);
@@ -3802,8 +3704,7 @@ gb_internal bool lb_generate_code(lbGenerator *gen) {
 #endif
 
 	switch (build_context.metrics.arch) {
-	case TargetArch_amd64: 
-	case TargetArch_i386:
+	case TargetArch_amd64:
 		LLVMInitializeX86TargetInfo();
 		LLVMInitializeX86Target();
 		LLVMInitializeX86TargetMC();
@@ -3818,31 +3719,6 @@ gb_internal bool lb_generate_code(lbGenerator *gen) {
 		LLVMInitializeAArch64AsmPrinter();
 		LLVMInitializeAArch64AsmParser();
 		LLVMInitializeAArch64Disassembler();
-		break;
-	case TargetArch_wasm32:
-	case TargetArch_wasm64p32:
-		LLVMInitializeWebAssemblyTargetInfo();
-		LLVMInitializeWebAssemblyTarget();
-		LLVMInitializeWebAssemblyTargetMC();
-		LLVMInitializeWebAssemblyAsmPrinter();
-		LLVMInitializeWebAssemblyAsmParser();
-		LLVMInitializeWebAssemblyDisassembler();
-		break;
-	case TargetArch_riscv64:
-		LLVMInitializeRISCVTargetInfo();
-		LLVMInitializeRISCVTarget();
-		LLVMInitializeRISCVTargetMC();
-		LLVMInitializeRISCVAsmPrinter();
-		LLVMInitializeRISCVAsmParser();
-		LLVMInitializeRISCVDisassembler();
-		break;
-	case TargetArch_arm32:
-		LLVMInitializeARMTargetInfo();
-		LLVMInitializeARMTarget();
-		LLVMInitializeARMTargetMC();
-		LLVMInitializeARMAsmPrinter();
-		LLVMInitializeARMAsmParser();
-		LLVMInitializeARMDisassembler();
 		break;
 	default:
 		GB_PANIC("Unimplemented LLVM target initialization");
@@ -3867,19 +3743,6 @@ gb_internal bool lb_generate_code(lbGenerator *gen) {
 
 
 	TIME_SECTION("LLVM Create Target Machine");
-
-	LLVMCodeModel code_mode = LLVMCodeModelDefault;
-	if (is_arch_wasm()) {
-		code_mode = LLVMCodeModelJITDefault;
-		debugf("LLVM code mode: LLVMCodeModelJITDefault\n");
-	} else if (is_arch_x86() && build_context.metrics.os == TargetOs_freestanding) {
-		code_mode = LLVMCodeModelKernel;
-		debugf("LLVM code mode: LLVMCodeModelKernel\n");
-	}
-
-	if (code_mode == LLVMCodeModelDefault) {
-		debugf("LLVM code mode: LLVMCodeModelDefault\n");
-	}
 
 	String llvm_cpu = get_final_microarchitecture();
 	gen->tune_cpu = get_tune_microarchitecture();
@@ -3928,7 +3791,7 @@ gb_internal bool lb_generate_code(lbGenerator *gen) {
 			llvm_features,
 			code_gen_level,
 			get_reloc_mode(),
-			code_mode);
+			LLVMCodeModelDefault);
 		lbModule *m = entry.value;
 		m->target_machine = target_machine;
 		LLVMTargetDataRef data_layout = LLVMCreateTargetDataLayout(target_machine);
@@ -4171,14 +4034,7 @@ gb_internal bool lb_generate_code(lbGenerator *gen) {
 			    (e->Procedure.is_export || e->Procedure.link_name.len > 0)) {
 				String link_name = e->Procedure.link_name;
 				if (e->pkg->kind == Package_Runtime) {
-					if (link_name == "main"           ||
-					    link_name == "_main"          ||
-					    link_name == "wmain"          ||
-					    link_name == "DllMain"        ||
-					    link_name == "WinMain"        ||
-					    link_name == "wWinMain"       ||
-					    link_name == "mainCRTStartup" ||
-					    link_name == "_start") {
+					if (link_name == "main" || link_name == "_main" || link_name == "_start") {
 						already_has_entry_point = true;
 					}
 				}
@@ -4226,7 +4082,7 @@ gb_internal bool lb_generate_code(lbGenerator *gen) {
 		// once the user trusts its directory; lldb reads no such section.
 		// The section is written in assembly, as a global cannot be made a section that is never loaded into memory,
 		// which is what keeps the linker from dropping it, and lets it merge the copies of several objects.
-		if (build_context.metrics.os != TargetOs_windows && build_context.metrics.os != TargetOs_darwin && !is_arch_wasm()) {
+		if (build_context.metrics.os == TargetOs_linux) {
 			String path = concatenate_strings(temporary_allocator(), odin_root_dir(), str_lit("base/runtime/odin_debugger.py"));
 			gbFileContents fc = gb_file_read_contents(heap_allocator(), false, alloc_cstring(temporary_allocator(), path));
 			if (fc.data != nullptr) {
@@ -4256,25 +4112,6 @@ gb_internal bool lb_generate_code(lbGenerator *gen) {
 			}
 		}
 
-		// Custom `.raddbg` section for its debugger
-		if (build_context.metrics.os == TargetOs_windows) {
-			lbModule *m = default_module;
-			LLVMModuleRef mod = m->mod;
-			LLVMContextRef ctx = m->ctx;
-
-			{
-				LLVMTypeRef type = LLVMArrayType(LLVMInt8TypeInContext(ctx), 1);
-				LLVMValueRef global = LLVMAddGlobal(mod, type, "raddbg_is_attached_byte_marker");
-				LLVMSetInitializer(global, LLVMConstNull(type));
-				LLVMSetSection(global, ".raddbg");
-			}
-
-			if (gen->info->entry_point) {
-				String mangled_name = lb_get_entity_name(m, gen->info->entry_point);
-				char const *str = alloc_cstring(temporary_allocator(), mangled_name);
-				lb_add_raddbg_string(m, "entry_point: \"", str, "\"");
-			}
-		}
 	}
 
 	TIME_SECTION("LLVM Runtime Objective-C Names Creation");
@@ -4326,118 +4163,6 @@ gb_internal bool lb_generate_code(lbGenerator *gen) {
 		TIME_SECTION("LLVM Debug Info Complete Types and Finalize");
 		lb_debug_info_complete_types_and_finalize(gen, do_threading);
 
-		// Custom `.raddbg` section for its debugger
-		if (build_context.metrics.os == TargetOs_windows) {
-			lbModule *m = default_module;
-			LLVMModuleRef mod = m->mod;
-			LLVMContextRef ctx = m->ctx;
-
-			lb_add_raddbg_string(m, "type_view: {type: \"[]?\",        expr: \"array(data, len)\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"string\",     expr: \"array(data, len)\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"string16\",   expr: \"array(data, len)\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"[dynamic]?\", expr: \"rows($, array(data, len), len, cap, allocator)\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"[dynamic;?]?\", expr: \"rows($, array(data, len), len)\"}");
-
-			// big endian integers, see `lb_debug_type_basic_type`
-			lb_add_raddbg_string(m, "type_view: {type: \"i16be\", expr: \"bswap $\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"u16be\", expr: \"bswap $\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"i32be\", expr: \"bswap $\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"u32be\", expr: \"bswap $\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"i64be\", expr: \"bswap $\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"u64be\", expr: \"bswap $\"}");
-
-			// column major matrices
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[1, ?]?\",  expr: \"columns($.data, $[0])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[2, ?]?\",  expr: \"columns($.data, $[0], $[1])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[3, ?]?\",  expr: \"columns($.data, $[0], $[1], $[2])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[4, ?]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[5, ?]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[6, ?]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[7, ?]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[8, ?]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[9, ?]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[10, ?]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[11, ?]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[12, ?]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10], $[11])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[13, ?]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10], $[11], $[12])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[14, ?]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10], $[11], $[12], $[13])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[15, ?]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10], $[11], $[12], $[13], $[14])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"matrix[16, ?]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10], $[11], $[12], $[13], $[14], $[15])\"}");
-
-			// row major matrices
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 1]?\",  expr: \"columns($.data, $[0])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 2]?\",  expr: \"columns($.data, $[0], $[1])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 3]?\",  expr: \"columns($.data, $[0], $[1], $[2])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 4]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 5]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 6]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 7]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 8]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 9]?\",  expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 10]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 11]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 12]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10], $[11])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 13]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10], $[11], $[12])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 14]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10], $[11], $[12], $[13])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 15]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10], $[11], $[12], $[13], $[14])\"}");
-			lb_add_raddbg_string(m, "type_view: {type: \"#row_major matrix[?, 16]?\", expr: \"columns($.data, $[0], $[1], $[2], $[3], $[4], $[5], $[6], $[7], $[8], $[9], $[10], $[11], $[12], $[13], $[14], $[15])\"}");
-
-
-			TEMPORARY_ALLOCATOR_GUARD();
-			for (RaddbgTypeView const &type_view : gen->info->raddbg_type_views) {
-				if (type_view.type == nullptr) {
-					continue;
-				}
-
-				if (type_view.view.len == 0) {
-					continue;
-				}
-
-				String t_str = type_to_canonical_string(temporary_allocator(), type_view.type);
-
-				gbString s = gb_string_make(temporary_allocator(), "");
-
-				s = gb_string_appendc(s, "type_view: {type: \"");
-				s = gb_string_append_length(s, t_str.text, t_str.len);
-				s = gb_string_appendc(s, "\", expr: \"");
-				s = gb_string_append_length(s, type_view.view.text, type_view.view.len);
-				s = gb_string_appendc(s, "\"}");
-
-				lb_add_raddbg_string(m, s);
-			}
-
-			{
-				// NOTE(bill): the generated views come from many threads, so they are sorted to keep the section the same each build,
-				// and they go last, as the first view matching a type is the one used, so that a user's own view wins
-				auto generated = array_make<String>(heap_allocator(), 0, gen->raddebug_generated_views.count.load());
-				defer (array_free(&generated));
-				for (String str = {}; mpsc_dequeue(&gen->raddebug_generated_views, &str); /**/) {
-					array_add(&generated, str);
-				}
-				array_sort(generated, string_cmp);
-				for (String const &str : generated) {
-					lb_add_raddbg_string(m, str);
-				}
-			}
-
-			TEMPORARY_ALLOCATOR_GUARD();
-			u32 global_name_index = 0;
-			for (String str = {}; mpsc_dequeue(&gen->raddebug_section_strings, &str); /**/) {
-				LLVMValueRef data = LLVMConstStringInContext(ctx, cast(char const *)str.text, cast(unsigned)str.len, false);
-				LLVMTypeRef type = LLVMTypeOf(data);
-
-				gbString global_name = gb_string_make(temporary_allocator(), "raddbg_data__");
-				global_name = gb_string_append_fmt(global_name, "%u", global_name_index);
-				global_name_index += 1;
-
-				LLVMValueRef global = LLVMAddGlobal(mod, type, global_name);
-
-				LLVMSetInitializer(global, data);
-				LLVMSetAlignment(global, 1);
-
-				LLVMSetSection(global, ".raddbg");
-			}
-		}
 	}
 
 	if (do_threading) {
@@ -4523,50 +4248,18 @@ gb_internal bool lb_generate_code(lbGenerator *gen) {
 	}
 
 
+	auto add_sanitizer_link_flag = [](String flag) {
+		build_context.extra_linker_flags = concatenate3_strings(permanent_allocator(),
+			build_context.extra_linker_flags, str_lit(" "), flag);
+	};
 	if (build_context.sanitizer_flags & SanitizerFlag_Address) {
-		switch (build_context.metrics.os) {
-		case TargetOs_windows: {
-			auto paths = array_make<String>(heap_allocator(), 0, 1);
-			String path = concatenate_strings(permanent_allocator(), build_context.ODIN_ROOT, str_lit("\\bin\\llvm\\windows\\clang_rt.asan-x86_64.lib"));
-			array_add(&paths, path);
-			Entity *lib = alloc_entity_library_name(nullptr, make_token_ident("asan_lib"), nullptr, slice_from_array(paths), str_lit("asan_lib"));
-			array_add(&gen->foreign_libraries, lib);
-		} break;
-		case TargetOs_darwin:
-		case TargetOs_linux:
-		case TargetOs_freebsd:
-			if (!build_context.extra_linker_flags.text) {
-				build_context.extra_linker_flags = str_lit("-fsanitize=address");
-			} else {
-				build_context.extra_linker_flags = concatenate_strings(permanent_allocator(), build_context.extra_linker_flags, str_lit(" -fsanitize=address"));
-			}
-			break;
-		}
+		add_sanitizer_link_flag(str_lit("-fsanitize=address"));
 	}
 	if (build_context.sanitizer_flags & SanitizerFlag_Memory) {
-		switch (build_context.metrics.os) {
-		case TargetOs_linux:
-		case TargetOs_freebsd:
-			if (!build_context.extra_linker_flags.text) {
-				build_context.extra_linker_flags = str_lit("-fsanitize=memory");
-			} else {
-				build_context.extra_linker_flags = concatenate_strings(permanent_allocator(), build_context.extra_linker_flags, str_lit(" -fsanitize=memory"));
-			}
-			break;
-		}
+		add_sanitizer_link_flag(str_lit("-fsanitize=memory"));
 	}
 	if (build_context.sanitizer_flags & SanitizerFlag_Thread) {
-		switch (build_context.metrics.os) {
-		case TargetOs_darwin:
-		case TargetOs_linux:
-		case TargetOs_freebsd:
-			if (!build_context.extra_linker_flags.text) {
-				build_context.extra_linker_flags = str_lit("-fsanitize=thread");
-			} else {
-				build_context.extra_linker_flags = concatenate_strings(permanent_allocator(), build_context.extra_linker_flags, str_lit(" -fsanitize=thread"));
-			}
-			break;
-		}
+		add_sanitizer_link_flag(str_lit("-fsanitize=thread"));
 	}
 
 	array_sort(gen->foreign_libraries, foreign_library_cmp);

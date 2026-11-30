@@ -1,4 +1,4 @@
-#+build arm64,arm32
+#+build darwin
 package simd_arm
 
 // SHA1 hash update, choose.
@@ -81,38 +81,36 @@ vsha256su1q_u32 :: #force_inline proc "c" (tw0_3, w8_11, w12_15: uint32x4_t) -> 
 	return _vsha256su1q_u32(tw0_3, w8_11, w12_15)
 }
 
-when ODIN_ARCH == .arm64 {
-	// SHA512 hash update, first part.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsha512hq_u64)
-	@(require_results, enable_target_feature = "neon,sha3")
-	vsha512hq_u64 :: #force_inline proc "c" (hash_ed, hash_gf, kwh_kwh2: uint64x2_t) -> uint64x2_t {
-		return _vsha512hq_u64(hash_ed, hash_gf, kwh_kwh2)
-	}
+// SHA512 hash update, first part.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsha512hq_u64)
+@(require_results, enable_target_feature = "neon,sha3")
+vsha512hq_u64 :: #force_inline proc "c" (hash_ed, hash_gf, kwh_kwh2: uint64x2_t) -> uint64x2_t {
+	return _vsha512hq_u64(hash_ed, hash_gf, kwh_kwh2)
+}
 
-	// SHA512 hash update, second part.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsha512h2q_u64)
-	@(require_results, enable_target_feature = "neon,sha3")
-	vsha512h2q_u64 :: #force_inline proc "c" (sum_ab, hash_c_, hash_ab: uint64x2_t) -> uint64x2_t {
-		return _vsha512h2q_u64(sum_ab, hash_c_, hash_ab)
-	}
+// SHA512 hash update, second part.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsha512h2q_u64)
+@(require_results, enable_target_feature = "neon,sha3")
+vsha512h2q_u64 :: #force_inline proc "c" (sum_ab, hash_c_, hash_ab: uint64x2_t) -> uint64x2_t {
+	return _vsha512h2q_u64(sum_ab, hash_c_, hash_ab)
+}
 
-	// SHA512 schedule update, first part.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsha512su0q_u64)
-	@(require_results, enable_target_feature = "neon,sha3")
-	vsha512su0q_u64 :: #force_inline proc "c" (w0_1, w2_: uint64x2_t) -> uint64x2_t {
-		return _vsha512su0q_u64(w0_1, w2_)
-	}
+// SHA512 schedule update, first part.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsha512su0q_u64)
+@(require_results, enable_target_feature = "neon,sha3")
+vsha512su0q_u64 :: #force_inline proc "c" (w0_1, w2_: uint64x2_t) -> uint64x2_t {
+	return _vsha512su0q_u64(w0_1, w2_)
+}
 
-	// SHA512 schedule update, second part.
-	//
-	// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsha512su1q_u64)
-	@(require_results, enable_target_feature = "neon,sha3")
-	vsha512su1q_u64 :: #force_inline proc "c" (s01_s02, w14_15, w9_10: uint64x2_t) -> uint64x2_t {
-		return _vsha512su1q_u64(s01_s02, w14_15, w9_10)
-	}
+// SHA512 schedule update, second part.
+//
+// [Arm's documentation](https://developer.arm.com/architectures/instruction-sets/intrinsics/vsha512su1q_u64)
+@(require_results, enable_target_feature = "neon,sha3")
+vsha512su1q_u64 :: #force_inline proc "c" (s01_s02, w14_15, w9_10: uint64x2_t) -> uint64x2_t {
+	return _vsha512su1q_u64(s01_s02, w14_15, w9_10)
 }
 
 @(private, default_calling_convention = "none")
@@ -140,16 +138,14 @@ foreign _ {
 	_vsha256su1q_u32 :: proc(tw0_3, w8_11, w12_15: uint32x4_t) -> uint32x4_t ---
 }
 
-when ODIN_ARCH == .arm64 {
-	@(private, default_calling_convention = "none")
-	foreign _ {
-		@(link_name = "llvm.aarch64.crypto.sha512h")
-		_vsha512hq_u64 :: proc(hash_ed, hash_gf, kwh_kwh2: uint64x2_t) -> uint64x2_t ---
-		@(link_name = "llvm.aarch64.crypto.sha512h2")
-		_vsha512h2q_u64 :: proc(sum_ab, hash_c_, hash_ab: uint64x2_t) -> uint64x2_t ---
-		@(link_name = "llvm.aarch64.crypto.sha512su0")
-		_vsha512su0q_u64 :: proc(w0_1, w2_: uint64x2_t) -> uint64x2_t ---
-		@(link_name = "llvm.aarch64.crypto.sha512su1")
-		_vsha512su1q_u64 :: proc(s01_s02, w14_15, w9_10: uint64x2_t) -> uint64x2_t ---
-	}
+@(private, default_calling_convention = "none")
+foreign _ {
+	@(link_name = "llvm.aarch64.crypto.sha512h")
+	_vsha512hq_u64 :: proc(hash_ed, hash_gf, kwh_kwh2: uint64x2_t) -> uint64x2_t ---
+	@(link_name = "llvm.aarch64.crypto.sha512h2")
+	_vsha512h2q_u64 :: proc(sum_ab, hash_c_, hash_ab: uint64x2_t) -> uint64x2_t ---
+	@(link_name = "llvm.aarch64.crypto.sha512su0")
+	_vsha512su0q_u64 :: proc(w0_1, w2_: uint64x2_t) -> uint64x2_t ---
+	@(link_name = "llvm.aarch64.crypto.sha512su1")
+	_vsha512su1q_u64 :: proc(s01_s02, w14_15, w9_10: uint64x2_t) -> uint64x2_t ---
 }

@@ -8,7 +8,7 @@ import "core:simd"
 ADLER32_SIMD :: true
 
 @(private)
-ADLER32_UDOT :: ODIN_OS == .Darwin && ODIN_PLATFORM_SUBTARGET == .Default
+ADLER32_UDOT :: true
 
 @(private)
 ADLER32_SIMD_MIN :: 64 when ADLER32_UDOT else 32

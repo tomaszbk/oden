@@ -12,24 +12,7 @@ struct Timings {
 };
 
 
-#if defined(GB_SYSTEM_WINDOWS)
-gb_internal u64 win32_time_stamp_time_now(void) {
-	LARGE_INTEGER counter;
-	QueryPerformanceCounter(&counter);
-	return counter.QuadPart;
-}
-
-gb_internal u64 win32_time_stamp__freq(void) {
-	gb_local_persist LARGE_INTEGER win32_perf_count_freq = {0};
-	if (!win32_perf_count_freq.QuadPart) {
-		QueryPerformanceFrequency(&win32_perf_count_freq);
-		GB_ASSERT(win32_perf_count_freq.QuadPart != 0);
-	}
-
-	return win32_perf_count_freq.QuadPart;
-}
-
-#elif defined(GB_SYSTEM_OSX)
+#if   defined(GB_SYSTEM_OSX)
 
 #include <mach/mach_time.h>
 #include <time.h>
@@ -83,9 +66,7 @@ gb_internal u64 unix_time_stamp__freq(void) {
 #endif
 
 gb_internal u64 time_stamp_time_now(void) {
-#if defined(GB_SYSTEM_WINDOWS)
-	return win32_time_stamp_time_now();
-#elif defined(GB_SYSTEM_OSX)
+#if   defined(GB_SYSTEM_OSX)
 	return osx_time_stamp_time_now();
 #elif defined(GB_SYSTEM_UNIX)
 	return unix_time_stamp_time_now();
@@ -95,9 +76,7 @@ gb_internal u64 time_stamp_time_now(void) {
 }
 
 gb_internal u64 time_stamp__freq(void) {
-#if defined(GB_SYSTEM_WINDOWS)
-	return win32_time_stamp__freq();
-#elif defined(GB_SYSTEM_OSX)
+#if   defined(GB_SYSTEM_OSX)
 	return osx_time_stamp__freq();
 #elif defined(GB_SYSTEM_UNIX)
 	return unix_time_stamp__freq();
@@ -107,37 +86,13 @@ gb_internal u64 time_stamp__freq(void) {
 }
 
 gb_internal u64 thread_cpu_time_now(void) {
-#if defined(GB_SYSTEM_WINDOWS)
-	ULONG64 cycles = 0;
-	QueryThreadCycleTime(GetCurrentThread(), &cycles);
-	return cycles;
-#else
 	struct timespec ts;
 	clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
 	return (cast(u64)ts.tv_sec * 1000000000ull) + cast(u64)ts.tv_nsec;
-#endif
 }
 
 gb_internal f64 thread_cpu_time_freq(void) {
-#if defined(GB_SYSTEM_WINDOWS)
-	gb_local_persist f64 freq = 0;
-	if (freq == 0) {
-		for (isize i = 0; i < 5; i++) {
-			u64 start = time_stamp_time_now();
-			u64 start_cycles = thread_cpu_time_now();
-			u64 end = start;
-			while (end-start < time_stamp__freq()/100) {
-				end = time_stamp_time_now();
-			}
-			u64 end_cycles = thread_cpu_time_now();
-			f64 measured = cast(f64)(end_cycles-start_cycles) * cast(f64)time_stamp__freq() / cast(f64)(end-start);
-			freq = gb_max(freq, measured);
-		}
-	}
-	return freq;
-#else
 	return 1.0e9;
-#endif
 }
 
 gb_internal TimeStamp make_time_stamp(String const &label) {

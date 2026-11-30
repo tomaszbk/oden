@@ -1,11 +1,8 @@
-#+build linux, windows, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
 
-when ODIN_OS == .Windows {
-	foreign import lib "system:libucrt.lib"
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	foreign import lib "system:System"
 } else {
 	foreign import lib "system:c"
@@ -114,21 +111,12 @@ foreign lib {
 	unlink :: proc(path: cstring) -> result ---
 }
 
-when ODIN_OS == .Windows {
-	@(private) LACCESS :: "_access"
-	@(private) LCHDIR  :: "_chdir"
-	@(private) LGETCWD :: "_getcwd"
-	@(private) LRMDIR  :: "_rmdir"
-	@(private) LSWAB   :: "_swab"
-	@(private) LUNLINK :: "_unlink"
-} else {
-	@(private) LACCESS :: "access"
-	@(private) LCHDIR  :: "chdir"
-	@(private) LGETCWD :: "getcwd"
-	@(private) LRMDIR  :: "rmdir"
-	@(private) LSWAB   :: "swab"
-	@(private) LUNLINK :: "unlink"
-}
+@(private) LACCESS :: "access"
+@(private) LCHDIR  :: "chdir"
+@(private) LGETCWD :: "getcwd"
+@(private) LRMDIR  :: "rmdir"
+@(private) LSWAB   :: "swab"
+@(private) LUNLINK :: "unlink"
 
 STDERR_FILENO :: 2
 STDIN_FILENO  :: 0
@@ -143,11 +131,3 @@ Mode_Flags :: bit_set[Mode_Flag_Bits; c.int]
 
 #assert(_F_OK == 0)
 F_OK :: Mode_Flags{}
-
-when ODIN_OS == .Windows {
-	_F_OK :: 0
-	X_OK  :: 1
-	W_OK  :: 2
-	R_OK  :: 4
-	#assert(W_OK|R_OK == 6)
-}

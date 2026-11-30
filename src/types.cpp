@@ -3226,12 +3226,6 @@ gb_internal i64 target_max_atomic_size(void) {
 		return 8;
 	case TargetArch_arm64:
 		return 16;
-	case TargetArch_wasm32:
-	case TargetArch_wasm64p32:
-	case TargetArch_i386:
-	case TargetArch_arm32:
-	case TargetArch_riscv64:
-		return 8;
 	}
 	return build_context.ptr_size;
 }
@@ -3250,9 +3244,6 @@ gb_internal bool is_type_valid_atomic_type(Type *elem) {
 	return (elem->Basic.flags & (BasicFlag_Boolean|BasicFlag_OrderedNumeric)) != 0;
 }
 
-gb_internal bool target_atomics_are_plain(void) {
-	return is_arch_wasm() && !check_target_feature_is_enabled(str_lit("atomics"), nullptr);
-}
 
 gb_internal bool is_type_lock_free(Type *t) {
 	t = core_type(t);
@@ -3260,7 +3251,7 @@ gb_internal bool is_type_lock_free(Type *t) {
 		return false;
 	}
 	i64 size = type_size_of(t);
-	if (target_atomics_are_plain() || !is_type_valid_atomic_type(t)) {
+	if (!is_type_valid_atomic_type(t)) {
 		return size <= build_context.max_align;
 	}
 	return size <= target_max_atomic_size() &&
@@ -4025,29 +4016,6 @@ gb_internal isize type_info_table_home_index(u64 hash, isize table_len) {
 
 	return cast(isize)((((hash << 1) >> 32) * cast(u64)table_len) >> 32);
 }
-
-// NOTE(bill): deprecated `case Type_Info_X:` and `.(Type_Info_X)` on `runtime.Type_Info.variant`, which now holds `^Type_Info_X`
-gb_internal Type *type_info_variant_shim_type(Type *u, Type *t) {
-	if (t_type_info_variant == nullptr) {
-		return nullptr;
-	}
-	if (u == nullptr || t == nullptr) {
-		return nullptr;
-	}
-	if (base_type(u) != t_type_info_variant) {
-		return nullptr;
-	}
-	if (union_is_variant_of(t_type_info_variant, t)) {
-		return nullptr;
-	}
-	for (Type *vt : t_type_info_variant->Union.variants) {
-		if (are_types_identical(type_deref(vt), t)) {
-			return vt;
-		}
-	}
-	return nullptr;
-}
-
 
 gb_internal i64 union_tag_size(Type *u) {
 	u = base_type(u);
@@ -4887,16 +4855,8 @@ gb_internal i64 type_align_of(Type *t) {
 }
 
 
-// The largest alignment the target permits. The i386 System V psABI caps every scalar at 4, unlike
-// Windows. Anything that derives its alignment from a COMPONENT rather than from its own size has
-// to be capped here too.
 gb_internal i64 type_target_max_align(void) {
-	i64 max_align = build_context.max_align;
-	if (build_context.metrics.arch == TargetArch_i386 &&
-	    build_context.metrics.os != TargetOs_windows) {
-		max_align = gb_min(max_align, 4);
-	}
-	return max_align;
+	return build_context.max_align;
 }
 
 gb_internal void wait_for_record_signal(Wait_Signal *signal, Futex *checking_thread) {

@@ -15,13 +15,7 @@ Strides are in bytes and 64 bits wide. A stride of 0 means the rows are packed w
 import "core:c"
 
 @(private)
-RESIZE_LIB :: (
-	     "../lib/stb_image_resize2.lib"      when ODIN_OS == .Windows
-	else "../lib/stb_image_resize2.a"        when ODIN_OS == .Linux || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD
-	else "../lib/darwin/stb_image_resize2.a" when ODIN_OS == .Darwin
-	else "../lib/stb_image_resize2_wasm.o"   when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32
-	else ""
-)
+RESIZE_LIB :: "../lib/darwin/stb_image_resize2.a" when ODIN_OS == .Darwin else "../lib/stb_image_resize2.a"
 
 when RESIZE_LIB != "" {
 	when !#exists(RESIZE_LIB) {

@@ -627,40 +627,38 @@ foreign lib {
 	@(link_name="NSFileHandleNotificationMonitorModes")
 	FileHandleNotificationMonitorModes: ^String
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="NSHTTPPropertyStatusCodeKey")
-		HTTPPropertyStatusCodeKey: ^String
+	@(link_name="NSHTTPPropertyStatusCodeKey")
+	HTTPPropertyStatusCodeKey: ^String
 
-		@(link_name="NSHTTPPropertyStatusReasonKey")
-		HTTPPropertyStatusReasonKey: ^String
+	@(link_name="NSHTTPPropertyStatusReasonKey")
+	HTTPPropertyStatusReasonKey: ^String
 
-		@(link_name="NSHTTPPropertyServerHTTPVersionKey")
-		HTTPPropertyServerHTTPVersionKey: ^String
+	@(link_name="NSHTTPPropertyServerHTTPVersionKey")
+	HTTPPropertyServerHTTPVersionKey: ^String
 
-		@(link_name="NSHTTPPropertyRedirectionHeadersKey")
-		HTTPPropertyRedirectionHeadersKey: ^String
+	@(link_name="NSHTTPPropertyRedirectionHeadersKey")
+	HTTPPropertyRedirectionHeadersKey: ^String
 
-		@(link_name="NSHTTPPropertyErrorPageDataKey")
-		HTTPPropertyErrorPageDataKey: ^String
+	@(link_name="NSHTTPPropertyErrorPageDataKey")
+	HTTPPropertyErrorPageDataKey: ^String
 
-		@(link_name="NSHTTPPropertyHTTPProxy")
-		HTTPPropertyHTTPProxy: ^String
+	@(link_name="NSHTTPPropertyHTTPProxy")
+	HTTPPropertyHTTPProxy: ^String
 
-		@(link_name="NSFTPPropertyUserLoginKey")
-		FTPPropertyUserLoginKey: ^String
+	@(link_name="NSFTPPropertyUserLoginKey")
+	FTPPropertyUserLoginKey: ^String
 
-		@(link_name="NSFTPPropertyUserPasswordKey")
-		FTPPropertyUserPasswordKey: ^String
+	@(link_name="NSFTPPropertyUserPasswordKey")
+	FTPPropertyUserPasswordKey: ^String
 
-		@(link_name="NSFTPPropertyActiveTransferModeKey")
-		FTPPropertyActiveTransferModeKey: ^String
+	@(link_name="NSFTPPropertyActiveTransferModeKey")
+	FTPPropertyActiveTransferModeKey: ^String
 
-		@(link_name="NSFTPPropertyFileOffsetKey")
-		FTPPropertyFileOffsetKey: ^String
+	@(link_name="NSFTPPropertyFileOffsetKey")
+	FTPPropertyFileOffsetKey: ^String
 
-		@(link_name="NSFTPPropertyFTPProxy")
-		FTPPropertyFTPProxy: ^String
-	}
+	@(link_name="NSFTPPropertyFTPProxy")
+	FTPPropertyFTPProxy: ^String
 
 	@(link_name="NSURLFileScheme")
 	URLFileScheme: ^String
@@ -1355,19 +1353,17 @@ foreign lib {
 	@(link_name="NSKeyValueChangeNotificationIsPriorKey")
 	KeyValueChangeNotificationIsPriorKey: ^String
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="NSZeroPoint")
-		ZeroPoint: CG.Point
+	@(link_name="NSZeroPoint")
+	ZeroPoint: CG.Point
 
-		@(link_name="NSZeroSize")
-		ZeroSize: Size
+	@(link_name="NSZeroSize")
+	ZeroSize: Size
 
-		@(link_name="NSZeroRect")
-		ZeroRect: Rect
+	@(link_name="NSZeroRect")
+	ZeroRect: Rect
 
-		@(link_name="NSEdgeInsetsZero")
-		EdgeInsetsZero: EdgeInsets
-	}
+	@(link_name="NSEdgeInsetsZero")
+	EdgeInsetsZero: EdgeInsets
 
 	@(link_name="NSInvalidArchiveOperationException")
 	InvalidArchiveOperationException: ^String
@@ -1645,85 +1641,83 @@ foreign lib {
 	@(link_name="NSUserDefaultsDidChangeNotification")
 	UserDefaultsDidChangeNotification: ^String
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="NSWeekDayNameArray")
-		WeekDayNameArray: ^String
+	@(link_name="NSWeekDayNameArray")
+	WeekDayNameArray: ^String
 
-		@(link_name="NSShortWeekDayNameArray")
-		ShortWeekDayNameArray: ^String
+	@(link_name="NSShortWeekDayNameArray")
+	ShortWeekDayNameArray: ^String
 
-		@(link_name="NSMonthNameArray")
-		MonthNameArray: ^String
+	@(link_name="NSMonthNameArray")
+	MonthNameArray: ^String
 
-		@(link_name="NSShortMonthNameArray")
-		ShortMonthNameArray: ^String
+	@(link_name="NSShortMonthNameArray")
+	ShortMonthNameArray: ^String
 
-		@(link_name="NSTimeFormatString")
-		TimeFormatString: ^String
+	@(link_name="NSTimeFormatString")
+	TimeFormatString: ^String
 
-		@(link_name="NSDateFormatString")
-		DateFormatString: ^String
+	@(link_name="NSDateFormatString")
+	DateFormatString: ^String
 
-		@(link_name="NSTimeDateFormatString")
-		TimeDateFormatString: ^String
+	@(link_name="NSTimeDateFormatString")
+	TimeDateFormatString: ^String
 
-		@(link_name="NSShortTimeDateFormatString")
-		ShortTimeDateFormatString: ^String
+	@(link_name="NSShortTimeDateFormatString")
+	ShortTimeDateFormatString: ^String
 
-		@(link_name="NSCurrencySymbol")
-		CurrencySymbol: ^String
+	@(link_name="NSCurrencySymbol")
+	CurrencySymbol: ^String
 
-		@(link_name="NSDecimalSeparator")
-		DecimalSeparator: ^String
+	@(link_name="NSDecimalSeparator")
+	DecimalSeparator: ^String
 
-		@(link_name="NSThousandsSeparator")
-		ThousandsSeparator: ^String
+	@(link_name="NSThousandsSeparator")
+	ThousandsSeparator: ^String
 
-		@(link_name="NSDecimalDigits")
-		DecimalDigits: ^String
+	@(link_name="NSDecimalDigits")
+	DecimalDigits: ^String
 
-		@(link_name="NSAMPMDesignation")
-		AMPMDesignation: ^String
+	@(link_name="NSAMPMDesignation")
+	AMPMDesignation: ^String
 
-		@(link_name="NSHourNameDesignations")
-		HourNameDesignations: ^String
+	@(link_name="NSHourNameDesignations")
+	HourNameDesignations: ^String
 
-		@(link_name="NSYearMonthWeekDesignations")
-		YearMonthWeekDesignations: ^String
+	@(link_name="NSYearMonthWeekDesignations")
+	YearMonthWeekDesignations: ^String
 
-		@(link_name="NSEarlierTimeDesignations")
-		EarlierTimeDesignations: ^String
+	@(link_name="NSEarlierTimeDesignations")
+	EarlierTimeDesignations: ^String
 
-		@(link_name="NSLaterTimeDesignations")
-		LaterTimeDesignations: ^String
+	@(link_name="NSLaterTimeDesignations")
+	LaterTimeDesignations: ^String
 
-		@(link_name="NSThisDayDesignations")
-		ThisDayDesignations: ^String
+	@(link_name="NSThisDayDesignations")
+	ThisDayDesignations: ^String
 
-		@(link_name="NSNextDayDesignations")
-		NextDayDesignations: ^String
+	@(link_name="NSNextDayDesignations")
+	NextDayDesignations: ^String
 
-		@(link_name="NSNextNextDayDesignations")
-		NextNextDayDesignations: ^String
+	@(link_name="NSNextNextDayDesignations")
+	NextNextDayDesignations: ^String
 
-		@(link_name="NSPriorDayDesignations")
-		PriorDayDesignations: ^String
+	@(link_name="NSPriorDayDesignations")
+	PriorDayDesignations: ^String
 
-		@(link_name="NSDateTimeOrdering")
-		DateTimeOrdering: ^String
+	@(link_name="NSDateTimeOrdering")
+	DateTimeOrdering: ^String
 
-		@(link_name="NSInternationalCurrencyString")
-		InternationalCurrencyString: ^String
+	@(link_name="NSInternationalCurrencyString")
+	InternationalCurrencyString: ^String
 
-		@(link_name="NSShortDateFormatString")
-		ShortDateFormatString: ^String
+	@(link_name="NSShortDateFormatString")
+	ShortDateFormatString: ^String
 
-		@(link_name="NSPositiveCurrencyFormatString")
-		PositiveCurrencyFormatString: ^String
+	@(link_name="NSPositiveCurrencyFormatString")
+	PositiveCurrencyFormatString: ^String
 
-		@(link_name="NSNegativeCurrencyFormatString")
-		NegativeCurrencyFormatString: ^String
-	}
+	@(link_name="NSNegativeCurrencyFormatString")
+	NegativeCurrencyFormatString: ^String
 
 	@(link_name="NSNegateBooleanTransformerName")
 	NegateBooleanTransformerName: ^String
@@ -2538,67 +2532,65 @@ foreign lib {
 	@(link_name="NSUserActivityTypeBrowsingWeb")
 	UserActivityTypeBrowsingWeb: ^String
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="NSAppleScriptErrorMessage")
-		AppleScriptErrorMessage: ^String
+	@(link_name="NSAppleScriptErrorMessage")
+	AppleScriptErrorMessage: ^String
 
-		@(link_name="NSAppleScriptErrorNumber")
-		AppleScriptErrorNumber: ^String
+	@(link_name="NSAppleScriptErrorNumber")
+	AppleScriptErrorNumber: ^String
 
-		@(link_name="NSAppleScriptErrorAppName")
-		AppleScriptErrorAppName: ^String
+	@(link_name="NSAppleScriptErrorAppName")
+	AppleScriptErrorAppName: ^String
 
-		@(link_name="NSAppleScriptErrorBriefMessage")
-		AppleScriptErrorBriefMessage: ^String
+	@(link_name="NSAppleScriptErrorBriefMessage")
+	AppleScriptErrorBriefMessage: ^String
 
-		@(link_name="NSAppleScriptErrorRange")
-		AppleScriptErrorRange: ^String
+	@(link_name="NSAppleScriptErrorRange")
+	AppleScriptErrorRange: ^String
 
-		@(link_name="NSConnectionReplyMode")
-		ConnectionReplyMode: ^String
+	@(link_name="NSConnectionReplyMode")
+	ConnectionReplyMode: ^String
 
-		@(link_name="NSConnectionDidDieNotification")
-		ConnectionDidDieNotification: ^String
+	@(link_name="NSConnectionDidDieNotification")
+	ConnectionDidDieNotification: ^String
 
-		@(link_name="NSFailedAuthenticationException")
-		FailedAuthenticationException: ^String
+	@(link_name="NSFailedAuthenticationException")
+	FailedAuthenticationException: ^String
 
-		@(link_name="NSConnectionDidInitializeNotification")
-		ConnectionDidInitializeNotification: ^String
+	@(link_name="NSConnectionDidInitializeNotification")
+	ConnectionDidInitializeNotification: ^String
 
-		@(link_name="NSLocalNotificationCenterType")
-		LocalNotificationCenterType: ^String
+	@(link_name="NSLocalNotificationCenterType")
+	LocalNotificationCenterType: ^String
 
-		@(link_name="NSTaskDidTerminateNotification")
-		TaskDidTerminateNotification: ^String
+	@(link_name="NSTaskDidTerminateNotification")
+	TaskDidTerminateNotification: ^String
 
-		@(link_name="NSAppleEventTimeOutDefault")
-		AppleEventTimeOutDefault: cffi.double
+	@(link_name="NSAppleEventTimeOutDefault")
+	AppleEventTimeOutDefault: cffi.double
 
-		@(link_name="NSAppleEventTimeOutNone")
-		AppleEventTimeOutNone: cffi.double
+	@(link_name="NSAppleEventTimeOutNone")
+	AppleEventTimeOutNone: cffi.double
 
-		@(link_name="NSAppleEventManagerWillProcessFirstEventNotification")
-		AppleEventManagerWillProcessFirstEventNotification: ^String
+	@(link_name="NSAppleEventManagerWillProcessFirstEventNotification")
+	AppleEventManagerWillProcessFirstEventNotification: ^String
 
-		@(link_name="NSClassDescriptionNeededForClassNotification")
-		ClassDescriptionNeededForClassNotification: ^String
+	@(link_name="NSClassDescriptionNeededForClassNotification")
+	ClassDescriptionNeededForClassNotification: ^String
 
-		@(link_name="NSOperationNotSupportedForKeyException")
-		OperationNotSupportedForKeyException: ^String
+	@(link_name="NSOperationNotSupportedForKeyException")
+	OperationNotSupportedForKeyException: ^String
 
-		@(link_name="NSGrammarRange")
-		GrammarRange: ^String
+	@(link_name="NSGrammarRange")
+	GrammarRange: ^String
 
-		@(link_name="NSGrammarUserDescription")
-		GrammarUserDescription: ^String
+	@(link_name="NSGrammarUserDescription")
+	GrammarUserDescription: ^String
 
-		@(link_name="NSGrammarCorrections")
-		GrammarCorrections: ^String
+	@(link_name="NSGrammarCorrections")
+	GrammarCorrections: ^String
 
-		@(link_name="NSUserNotificationDefaultSoundName")
-		UserNotificationDefaultSoundName: ^String
-	}
+	@(link_name="NSUserNotificationDefaultSoundName")
+	UserNotificationDefaultSoundName: ^String
 
 	@(link_name="NSStringFromSelector")
 	StringFromSelector :: proc(aSelector: SEL) -> ^String ---
@@ -2657,13 +2649,11 @@ foreign lib {
 	@(link_name="NSZoneFree")
 	ZoneFree :: proc(zone: ^Zone, ptr: rawptr) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="NSAllocateCollectable")
-		AllocateCollectable :: proc(size: UInteger, options: UInteger) -> rawptr ---
+	@(link_name="NSAllocateCollectable")
+	AllocateCollectable :: proc(size: UInteger, options: UInteger) -> rawptr ---
 
-		@(link_name="NSReallocateCollectable")
-		ReallocateCollectable :: proc(ptr: rawptr, size: UInteger, options: UInteger) -> rawptr ---
-	}
+	@(link_name="NSReallocateCollectable")
+	ReallocateCollectable :: proc(ptr: rawptr, size: UInteger, options: UInteger) -> rawptr ---
 
 	@(link_name="NSPageSize")
 	PageSize :: proc() -> UInteger ---
@@ -2836,73 +2826,71 @@ foreign lib {
 	@(link_name="NSCreateHashTable")
 	CreateHashTable :: proc(callBacks: HashTableCallBacks, capacity: UInteger) -> ^HashTable ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="NSEqualPoints")
-		EqualPoints :: proc(aPoint: CG.Point, bPoint: CG.Point) -> bool ---
+	@(link_name="NSEqualPoints")
+	EqualPoints :: proc(aPoint: CG.Point, bPoint: CG.Point) -> bool ---
 
-		@(link_name="NSEqualSizes")
-		EqualSizes :: proc(aSize: Size, bSize: Size) -> bool ---
+	@(link_name="NSEqualSizes")
+	EqualSizes :: proc(aSize: Size, bSize: Size) -> bool ---
 
-		@(link_name="NSEqualRects")
-		EqualRects :: proc(aRect: Rect, bRect: Rect) -> bool ---
+	@(link_name="NSEqualRects")
+	EqualRects :: proc(aRect: Rect, bRect: Rect) -> bool ---
 
-		@(link_name="NSIsEmptyRect")
-		IsEmptyRect :: proc(aRect: Rect) -> bool ---
+	@(link_name="NSIsEmptyRect")
+	IsEmptyRect :: proc(aRect: Rect) -> bool ---
 
-		@(link_name="NSEdgeInsetsEqual")
-		EdgeInsetsEqual :: proc(aInsets: EdgeInsets, bInsets: EdgeInsets) -> bool ---
+	@(link_name="NSEdgeInsetsEqual")
+	EdgeInsetsEqual :: proc(aInsets: EdgeInsets, bInsets: EdgeInsets) -> bool ---
 
-		@(link_name="NSInsetRect")
-		InsetRect :: proc(aRect: Rect, dX: CG.Float, dY: CG.Float) -> Rect ---
+	@(link_name="NSInsetRect")
+	InsetRect :: proc(aRect: Rect, dX: CG.Float, dY: CG.Float) -> Rect ---
 
-		@(link_name="NSIntegralRect")
-		IntegralRect :: proc(aRect: Rect) -> Rect ---
+	@(link_name="NSIntegralRect")
+	IntegralRect :: proc(aRect: Rect) -> Rect ---
 
-		@(link_name="NSIntegralRectWithOptions")
-		IntegralRectWithOptions :: proc(aRect: Rect, opts: AlignmentOptions) -> Rect ---
+	@(link_name="NSIntegralRectWithOptions")
+	IntegralRectWithOptions :: proc(aRect: Rect, opts: AlignmentOptions) -> Rect ---
 
-		@(link_name="NSUnionRect")
-		UnionRect :: proc(aRect: Rect, bRect: Rect) -> Rect ---
+	@(link_name="NSUnionRect")
+	UnionRect :: proc(aRect: Rect, bRect: Rect) -> Rect ---
 
-		@(link_name="NSIntersectionRect")
-		IntersectionRect :: proc(aRect: Rect, bRect: Rect) -> Rect ---
+	@(link_name="NSIntersectionRect")
+	IntersectionRect :: proc(aRect: Rect, bRect: Rect) -> Rect ---
 
-		@(link_name="NSOffsetRect")
-		OffsetRect :: proc(aRect: Rect, dX: CG.Float, dY: CG.Float) -> Rect ---
+	@(link_name="NSOffsetRect")
+	OffsetRect :: proc(aRect: Rect, dX: CG.Float, dY: CG.Float) -> Rect ---
 
-		@(link_name="NSDivideRect")
-		DivideRect :: proc(inRect: Rect, slice: ^Rect, rem: ^Rect, amount: CG.Float, edge: RectEdge) ---
+	@(link_name="NSDivideRect")
+	DivideRect :: proc(inRect: Rect, slice: ^Rect, rem: ^Rect, amount: CG.Float, edge: RectEdge) ---
 
-		@(link_name="NSPointInRect")
-		PointInRect :: proc(aPoint: CG.Point, aRect: Rect) -> bool ---
+	@(link_name="NSPointInRect")
+	PointInRect :: proc(aPoint: CG.Point, aRect: Rect) -> bool ---
 
-		@(link_name="NSMouseInRect")
-		MouseInRect :: proc(aPoint: CG.Point, aRect: Rect, flipped: bool) -> bool ---
+	@(link_name="NSMouseInRect")
+	MouseInRect :: proc(aPoint: CG.Point, aRect: Rect, flipped: bool) -> bool ---
 
-		@(link_name="NSContainsRect")
-		ContainsRect :: proc(aRect: Rect, bRect: Rect) -> bool ---
+	@(link_name="NSContainsRect")
+	ContainsRect :: proc(aRect: Rect, bRect: Rect) -> bool ---
 
-		@(link_name="NSIntersectsRect")
-		IntersectsRect :: proc(aRect: Rect, bRect: Rect) -> bool ---
+	@(link_name="NSIntersectsRect")
+	IntersectsRect :: proc(aRect: Rect, bRect: Rect) -> bool ---
 
-		@(link_name="NSStringFromPoint")
-		StringFromPoint :: proc(aPoint: CG.Point) -> ^String ---
+	@(link_name="NSStringFromPoint")
+	StringFromPoint :: proc(aPoint: CG.Point) -> ^String ---
 
-		@(link_name="NSStringFromSize")
-		StringFromSize :: proc(aSize: Size) -> ^String ---
+	@(link_name="NSStringFromSize")
+	StringFromSize :: proc(aSize: Size) -> ^String ---
 
-		@(link_name="NSStringFromRect")
-		StringFromRect :: proc(aRect: Rect) -> ^String ---
+	@(link_name="NSStringFromRect")
+	StringFromRect :: proc(aRect: Rect) -> ^String ---
 
-		@(link_name="NSPointFromString")
-		PointFromString :: proc(aString: ^String) -> CG.Point ---
+	@(link_name="NSPointFromString")
+	PointFromString :: proc(aString: ^String) -> CG.Point ---
 
-		@(link_name="NSSizeFromString")
-		SizeFromString :: proc(aString: ^String) -> Size ---
+	@(link_name="NSSizeFromString")
+	SizeFromString :: proc(aString: ^String) -> Size ---
 
-		@(link_name="NSRectFromString")
-		RectFromString :: proc(aString: ^String) -> Rect ---
-	}
+	@(link_name="NSRectFromString")
+	RectFromString :: proc(aString: ^String) -> Rect ---
 
 	@(link_name="NSFreeMapTable")
 	FreeMapTable :: proc(table: ^MapTable) ---
@@ -2961,24 +2949,20 @@ foreign lib {
 	@(link_name="NSCreateMapTable")
 	CreateMapTable :: proc(keyCallBacks: MapTableKeyCallBacks, valueCallBacks: MapTableValueCallBacks, capacity: UInteger) -> ^MapTable ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="NSFileTypeForHFSTypeCode")
-		FileTypeForHFSTypeCode :: proc(hfsFileTypeCode: CF.OSType) -> ^String ---
+	@(link_name="NSFileTypeForHFSTypeCode")
+	FileTypeForHFSTypeCode :: proc(hfsFileTypeCode: CF.OSType) -> ^String ---
 
-		@(link_name="NSHFSTypeCodeFromFileType")
-		HFSTypeCodeFromFileType :: proc(fileTypeString: ^String) -> CF.OSType ---
+	@(link_name="NSHFSTypeCodeFromFileType")
+	HFSTypeCodeFromFileType :: proc(fileTypeString: ^String) -> CF.OSType ---
 
-		@(link_name="NSHFSTypeOfFile")
-		HFSTypeOfFile :: proc(fullFilePath: ^String) -> ^String ---
-	}
+	@(link_name="NSHFSTypeOfFile")
+	HFSTypeOfFile :: proc(fullFilePath: ^String) -> ^String ---
 }
 
 
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	ScannedOption                                        :: 1
-	CollectorDisabledOption                              :: 2
-}
+ScannedOption                                        :: 1
+CollectorDisabledOption                              :: 2
 ASCIIStringEncoding                                  :: 1
 NEXTSTEPStringEncoding                               :: 2
 JapaneseEUCStringEncoding                            :: 3
@@ -3025,75 +3009,73 @@ OSF1OperatingSystem                                  :: 7
 TextCheckingAllSystemTypes                           :: 4294967295
 TextCheckingAllCustomTypes                           :: 18446744069414584320
 TextCheckingAllTypes                                 :: 18446744073709551615
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	L68kContextNotSupported                              :: -4170
-	LSchedulerError                                      :: -4171
-	LBadURLSyntax                                        :: -4172
-	LNoCarbonLib                                         :: -4173
-	LUILibraryNotAvailable                               :: -4174
-	LNotImplementedYet                                   :: -4175
-	LErrNullPtrError                                     :: -4176
-	LSomePluginsFailedToLoad                             :: -4177
-	LNullNeighborhoodPtr                                 :: -4178
-	LNoPluginsForSearch                                  :: -4179
-	LSearchAlreadyInProgress                             :: -4180
-	LNoPluginsFound                                      :: -4181
-	LPluginLoadFailed                                    :: -4182
-	LBadProtocolTypeErr                                  :: -4183
-	LNullListPtr                                         :: -4184
-	LBadClientInfoPtr                                    :: -4185
-	LCannotContinueLookup                                :: -4186
-	LBufferTooSmallForData                               :: -4187
-	LNoContextAvailable                                  :: -4188
-	LRequestBufferAlreadyInList                          :: -4189
-	LInvalidPluginSpec                                   :: -4190
-	LNoSupportForService                                 :: -4191
-	LBadNetConnection                                    :: -4192
-	LBadDataTypeErr                                      :: -4193
-	LBadServiceTypeErr                                   :: -4194
-	LBadReferenceErr                                     :: -4195
-	LNoElementsInList                                    :: -4196
-	LInsufficientOTVer                                   :: -4197
-	LInsufficientSysVer                                  :: -4198
-	LNotInitialized                                      :: -4199
-	LInitializationFailed                                :: -4200
-	pInitializationFailedErr                             :: -30360
-	pAlreadyInitializedErr                               :: -30361
-	pTopologyNotSupportedErr                             :: -30362
-	pPipeFullErr                                         :: -30364
-	pHostFailedErr                                       :: -30365
-	pProtocolNotAvailableErr                             :: -30366
-	pInvalidGameRefErr                                   :: -30367
-	pInvalidParameterErr                                 :: -30369
-	pOTNotPresentErr                                     :: -30370
-	pOTVersionTooOldErr                                  :: -30371
-	pMemAllocationErr                                    :: -30373
-	pAlreadyAdvertisingErr                               :: -30374
-	pNotAdvertisingErr                                   :: -30376
-	pInvalidAddressErr                                   :: -30377
-	pFreeQExhaustedErr                                   :: -30378
-	pRemovePlayerFailedErr                               :: -30379
-	pAddressInUseErr                                     :: -30380
-	pFeatureNotImplementedErr                            :: -30381
-	pNameRequiredErr                                     :: -30382
-	pInvalidPlayerIDErr                                  :: -30383
-	pInvalidGroupIDErr                                   :: -30384
-	pNoPlayersErr                                        :: -30385
-	pNoGroupsErr                                         :: -30386
-	pNoHostVolunteersErr                                 :: -30387
-	pCreateGroupFailedErr                                :: -30388
-	pAddPlayerFailedErr                                  :: -30389
-	pInvalidDefinitionErr                                :: -30390
-	pInvalidProtocolRefErr                               :: -30391
-	pInvalidProtocolListErr                              :: -30392
-	pTimeoutErr                                          :: -30393
-	pGameTerminatedErr                                   :: -30394
-	pConnectFailedErr                                    :: -30395
-	pSendFailedErr                                       :: -30396
-	pMessageTooBigErr                                    :: -30397
-	pCantBlockErr                                        :: -30398
-	pJoinFailedErr                                       :: -30399
-}
+L68kContextNotSupported                              :: -4170
+LSchedulerError                                      :: -4171
+LBadURLSyntax                                        :: -4172
+LNoCarbonLib                                         :: -4173
+LUILibraryNotAvailable                               :: -4174
+LNotImplementedYet                                   :: -4175
+LErrNullPtrError                                     :: -4176
+LSomePluginsFailedToLoad                             :: -4177
+LNullNeighborhoodPtr                                 :: -4178
+LNoPluginsForSearch                                  :: -4179
+LSearchAlreadyInProgress                             :: -4180
+LNoPluginsFound                                      :: -4181
+LPluginLoadFailed                                    :: -4182
+LBadProtocolTypeErr                                  :: -4183
+LNullListPtr                                         :: -4184
+LBadClientInfoPtr                                    :: -4185
+LCannotContinueLookup                                :: -4186
+LBufferTooSmallForData                               :: -4187
+LNoContextAvailable                                  :: -4188
+LRequestBufferAlreadyInList                          :: -4189
+LInvalidPluginSpec                                   :: -4190
+LNoSupportForService                                 :: -4191
+LBadNetConnection                                    :: -4192
+LBadDataTypeErr                                      :: -4193
+LBadServiceTypeErr                                   :: -4194
+LBadReferenceErr                                     :: -4195
+LNoElementsInList                                    :: -4196
+LInsufficientOTVer                                   :: -4197
+LInsufficientSysVer                                  :: -4198
+LNotInitialized                                      :: -4199
+LInitializationFailed                                :: -4200
+pInitializationFailedErr                             :: -30360
+pAlreadyInitializedErr                               :: -30361
+pTopologyNotSupportedErr                             :: -30362
+pPipeFullErr                                         :: -30364
+pHostFailedErr                                       :: -30365
+pProtocolNotAvailableErr                             :: -30366
+pInvalidGameRefErr                                   :: -30367
+pInvalidParameterErr                                 :: -30369
+pOTNotPresentErr                                     :: -30370
+pOTVersionTooOldErr                                  :: -30371
+pMemAllocationErr                                    :: -30373
+pAlreadyAdvertisingErr                               :: -30374
+pNotAdvertisingErr                                   :: -30376
+pInvalidAddressErr                                   :: -30377
+pFreeQExhaustedErr                                   :: -30378
+pRemovePlayerFailedErr                               :: -30379
+pAddressInUseErr                                     :: -30380
+pFeatureNotImplementedErr                            :: -30381
+pNameRequiredErr                                     :: -30382
+pInvalidPlayerIDErr                                  :: -30383
+pInvalidGroupIDErr                                   :: -30384
+pNoPlayersErr                                        :: -30385
+pNoGroupsErr                                         :: -30386
+pNoHostVolunteersErr                                 :: -30387
+pCreateGroupFailedErr                                :: -30388
+pAddPlayerFailedErr                                  :: -30389
+pInvalidDefinitionErr                                :: -30390
+pInvalidProtocolRefErr                               :: -30391
+pInvalidProtocolListErr                              :: -30392
+pTimeoutErr                                          :: -30393
+pGameTerminatedErr                                   :: -30394
+pConnectFailedErr                                    :: -30395
+pSendFailedErr                                       :: -30396
+pMessageTooBigErr                                    :: -30397
+pCantBlockErr                                        :: -30398
+pJoinFailedErr                                       :: -30399
 URLErrorCancelledReasonUserForceQuitApplication      :: 0
 URLErrorCancelledReasonBackgroundUpdatesDisabled     :: 1
 URLErrorCancelledReasonInsufficientSystemResources   :: 2
@@ -3234,26 +3216,24 @@ UbiquitousKeyValueStoreServerChange                  :: 0
 UbiquitousKeyValueStoreInitialSyncChange             :: 1
 UbiquitousKeyValueStoreQuotaViolationChange          :: 2
 UbiquitousKeyValueStoreAccountChange                 :: 3
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	NoScriptError                                        :: 0
-	ReceiverEvaluationScriptError                        :: 1
-	KeySpecifierEvaluationScriptError                    :: 2
-	ArgumentEvaluationScriptError                        :: 3
-	ReceiversCantHandleCommandScriptError                :: 4
-	RequiredArgumentsMissingScriptError                  :: 5
-	ArgumentsWrongScriptError                            :: 6
-	UnknownKeyScriptError                                :: 7
-	InternalScriptError                                  :: 8
-	OperationNotSupportedForKeyScriptError               :: 9
-	CannotCreateScriptCommandError                       :: 10
-	NoSpecifierError                                     :: 0
-	NoTopLevelContainersSpecifierError                   :: 1
-	ContainerSpecifierError                              :: 2
-	UnknownKeySpecifierError                             :: 3
-	InvalidIndexSpecifierError                           :: 4
-	InternalSpecifierError                               :: 5
-	OperationNotSupportedForKeySpecifierError            :: 6
-}
+NoScriptError                                        :: 0
+ReceiverEvaluationScriptError                        :: 1
+KeySpecifierEvaluationScriptError                    :: 2
+ArgumentEvaluationScriptError                        :: 3
+ReceiversCantHandleCommandScriptError                :: 4
+RequiredArgumentsMissingScriptError                  :: 5
+ArgumentsWrongScriptError                            :: 6
+UnknownKeyScriptError                                :: 7
+InternalScriptError                                  :: 8
+OperationNotSupportedForKeyScriptError               :: 9
+CannotCreateScriptCommandError                       :: 10
+NoSpecifierError                                     :: 0
+NoTopLevelContainersSpecifierError                   :: 1
+ContainerSpecifierError                              :: 2
+UnknownKeySpecifierError                             :: 3
+InvalidIndexSpecifierError                           :: 4
+InternalSpecifierError                               :: 5
+OperationNotSupportedForKeySpecifierError            :: 6
 NotFound                                             :: 9223372036854775807
 HashTableStrongMemory                                :: 0
 HashTableZeroingWeakMemory                           :: 1
@@ -3267,10 +3247,8 @@ MapTableObjectPointerPersonality                     :: 512
 MapTableWeakMemory                                   :: 5
 OperationQueueDefaultMaxConcurrentOperationCount     :: -1
 UndoCloseGroupingRunLoopOrdering                     :: 350000
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	NotificationDeliverImmediately                       :: 1
-	NotificationPostToAllSessions                        :: 2
-}
+NotificationDeliverImmediately                       :: 1
+NotificationPostToAllSessions                        :: 2
 Integer :: distinct cffi.long
 UInteger :: distinct cffi.ulong
 ExceptionName :: distinct ^String
@@ -3317,12 +3295,10 @@ KeyValueOperator :: distinct ^String
 KeyValueChangeKey :: distinct ^String
 PropertyListReadOptions :: distinct PropertyListMutabilityOptions
 PropertyListWriteOptions :: distinct UInteger
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	Size :: CG.Size
-	SizeArray :: distinct ^Size
-	Rect :: CG.Rect
-	RectArray :: distinct ^Rect
-}
+Size :: CG.Size
+SizeArray :: distinct ^Size
+Rect :: CG.Rect
+RectArray :: distinct ^Rect
 MapTableOptions :: distinct UInteger
 SocketNativeHandle :: distinct cffi.int
 TextCheckingTypes :: distinct cffi.uint64_t
@@ -3352,53 +3328,49 @@ xpc_listener_t :: distinct ^xpc_listener_s
 xpc_listener_incoming_session_handler_t :: ^Objc_Block(proc "c" ( peer: xpc_session_t ))
 xpc_array_applier_t :: ^Objc_Block(proc "c" ( index: cffi.size_t, value: xpc_object_t ) -> cffi.bool)
 xpc_dictionary_applier_t :: ^Objc_Block(proc "c" ( key: cstring, value: xpc_object_t ) -> cffi.bool)
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	DescType :: distinct CF.ResType
-	AEKeyword :: distinct CF.FourCharCode
-	AEDataStorageType :: distinct ^OpaqueAEDataStorageType
-	AEDataStorage :: distinct ^AEDataStorageType
-	AEDescPtr :: distinct ^AEDesc
-	AEDescList :: distinct AEDesc
-	AERecord :: distinct AEDescList
-	AEAddressDesc :: distinct AEDesc
-	AppleEvent :: distinct AERecord
-	AppleEventPtr :: distinct ^AppleEvent
-	AEReturnID :: distinct CF.SInt16
-	AETransactionID :: distinct CF.SInt32
-	AEEventClass :: distinct CF.FourCharCode
-	AEEventID :: distinct CF.FourCharCode
-	AEArrayType :: distinct CF.SInt8
-	AESendPriority :: distinct CF.SInt16
-	AESendMode :: distinct CF.SInt32
-	AECoerceDescProcPtr :: proc "c" ( fromDesc: ^AEDesc, toType: DescType, handlerRefcon: CF.SRefCon, toDesc: ^AEDesc ) -> CF.OSErr
-	AECoercePtrProcPtr :: proc "c" ( typeCode: DescType, dataPtr: rawptr, dataSize: CF.Size, toType: DescType, handlerRefcon: CF.SRefCon, result: ^AEDesc ) -> CF.OSErr
-	AECoerceDescUPP :: distinct AECoerceDescProcPtr
-	AECoercePtrUPP :: distinct AECoercePtrProcPtr
-	AECoercionHandlerUPP :: distinct AECoerceDescUPP
-	AEDisposeExternalProcPtr :: proc "c" ( dataPtr: rawptr, dataLength: CF.Size, refcon: CF.SRefCon )
-	AEDisposeExternalUPP :: distinct AEDisposeExternalProcPtr
-	AEEventHandlerProcPtr :: proc "c" ( theAppleEvent: ^AppleEvent, reply: ^AppleEvent, handlerRefcon: CF.SRefCon ) -> CF.OSErr
-	AEEventHandlerUPP :: distinct AEEventHandlerProcPtr
-	AEEventSource :: distinct CF.SInt8
-	AERemoteProcessResolverRef :: distinct ^AERemoteProcessResolver
-	AERemoteProcessResolverCallback :: proc "c" ( ref: AERemoteProcessResolverRef, info: rawptr )
-	AEBuildErrorCode :: distinct CF.UInt32
-	AEStreamRef :: distinct ^OpaqueAEStreamRef
-}
+DescType :: distinct CF.ResType
+AEKeyword :: distinct CF.FourCharCode
+AEDataStorageType :: distinct ^OpaqueAEDataStorageType
+AEDataStorage :: distinct ^AEDataStorageType
+AEDescPtr :: distinct ^AEDesc
+AEDescList :: distinct AEDesc
+AERecord :: distinct AEDescList
+AEAddressDesc :: distinct AEDesc
+AppleEvent :: distinct AERecord
+AppleEventPtr :: distinct ^AppleEvent
+AEReturnID :: distinct CF.SInt16
+AETransactionID :: distinct CF.SInt32
+AEEventClass :: distinct CF.FourCharCode
+AEEventID :: distinct CF.FourCharCode
+AEArrayType :: distinct CF.SInt8
+AESendPriority :: distinct CF.SInt16
+AESendMode :: distinct CF.SInt32
+AECoerceDescProcPtr :: proc "c" ( fromDesc: ^AEDesc, toType: DescType, handlerRefcon: CF.SRefCon, toDesc: ^AEDesc ) -> CF.OSErr
+AECoercePtrProcPtr :: proc "c" ( typeCode: DescType, dataPtr: rawptr, dataSize: CF.Size, toType: DescType, handlerRefcon: CF.SRefCon, result: ^AEDesc ) -> CF.OSErr
+AECoerceDescUPP :: distinct AECoerceDescProcPtr
+AECoercePtrUPP :: distinct AECoercePtrProcPtr
+AECoercionHandlerUPP :: distinct AECoerceDescUPP
+AEDisposeExternalProcPtr :: proc "c" ( dataPtr: rawptr, dataLength: CF.Size, refcon: CF.SRefCon )
+AEDisposeExternalUPP :: distinct AEDisposeExternalProcPtr
+AEEventHandlerProcPtr :: proc "c" ( theAppleEvent: ^AppleEvent, reply: ^AppleEvent, handlerRefcon: CF.SRefCon ) -> CF.OSErr
+AEEventHandlerUPP :: distinct AEEventHandlerProcPtr
+AEEventSource :: distinct CF.SInt8
+AERemoteProcessResolverRef :: distinct ^AERemoteProcessResolver
+AERemoteProcessResolverCallback :: proc "c" ( ref: AERemoteProcessResolverRef, info: rawptr )
+AEBuildErrorCode :: distinct CF.UInt32
+AEStreamRef :: distinct ^OpaqueAEStreamRef
 ValueTransformerName :: distinct ^String
 LinguisticTagScheme :: distinct ^String
 LinguisticTag :: distinct ^String
 UndoManagerUserInfoKey :: distinct ^String
 UserActivityPersistentIdentifier :: distinct ^String
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	BackgroundActivityCompletionHandler :: ^Objc_Block(proc "c" ( result: BackgroundActivityResult ))
-	DistributedNotificationCenterType :: distinct ^String
-	AppleEventManagerSuspensionID :: distinct ^__NSAppleEventManagerSuspension
-	UserScriptTaskCompletionHandler :: ^Objc_Block(proc "c" ( error: ^Error ))
-	UserUnixTaskCompletionHandler :: ^Objc_Block(proc "c" ( error: ^Error ))
-	UserAppleScriptTaskCompletionHandler :: ^Objc_Block(proc "c" ( result: ^AppleEventDescriptor, error: ^Error ))
-	UserAutomatorTaskCompletionHandler :: ^Objc_Block(proc "c" ( result: id, error: ^Error ))
-}
+BackgroundActivityCompletionHandler :: ^Objc_Block(proc "c" ( result: BackgroundActivityResult ))
+DistributedNotificationCenterType :: distinct ^String
+AppleEventManagerSuspensionID :: distinct ^__NSAppleEventManagerSuspension
+UserScriptTaskCompletionHandler :: ^Objc_Block(proc "c" ( error: ^Error ))
+UserUnixTaskCompletionHandler :: ^Objc_Block(proc "c" ( error: ^Error ))
+UserAppleScriptTaskCompletionHandler :: ^Objc_Block(proc "c" ( result: ^AppleEventDescriptor, error: ^Error ))
+UserAutomatorTaskCompletionHandler :: ^Objc_Block(proc "c" ( result: id, error: ^Error ))
 
 xpc_session_create_flags_t :: enum cffi.ulonglong {
 	NONE            = 0,
@@ -3707,17 +3679,10 @@ DateFormatterStyle :: enum cffi.ulong {
 	FullStyle   = 4,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	DateFormatterBehavior :: enum cffi.ulong {
-		Default = 0,
-		_10_0   = 1000,
-		_10_4   = 1040,
-	}
-} else when ODIN_PLATFORM_SUBTARGET_IOS {
-	DateFormatterBehavior :: enum cffi.ulong {
-		Default = 0,
-		_10_4   = 1040,
-	}
+DateFormatterBehavior :: enum cffi.ulong {
+	Default = 0,
+	_10_0   = 1000,
+	_10_4   = 1040,
 }
 
 DateIntervalFormatterStyle :: enum cffi.ulong {
@@ -3772,17 +3737,10 @@ EnergyFormatterUnit :: enum cffi.long {
 	Kilocalorie = 1794,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	NumberFormatterBehavior :: enum cffi.ulong {
-		Default = 0,
-		_10_0   = 1000,
-		_10_4   = 1040,
-	}
-} else when ODIN_PLATFORM_SUBTARGET_IOS {
-	NumberFormatterBehavior :: enum cffi.ulong {
-		Default = 0,
-		_10_4   = 1040,
-	}
+NumberFormatterBehavior :: enum cffi.ulong {
+	Default = 0,
+	_10_0   = 1000,
+	_10_4   = 1040,
 }
 
 NumberFormatterStyle :: enum cffi.ulong {
@@ -3909,13 +3867,11 @@ SearchPathDomainMaskFlag :: enum cffi.ulong {
 
 SearchPathDomainMask :: bit_set[SearchPathDomainMaskFlag; cffi.ulong]
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	URLHandleStatus :: enum cffi.ulong {
-		NotLoaded      = 0,
-		LoadSucceeded  = 1,
-		LoadInProgress = 2,
-		LoadFailed     = 3,
-	}
+URLHandleStatus :: enum cffi.ulong {
+	NotLoaded      = 0,
+	LoadSucceeded  = 1,
+	LoadInProgress = 2,
+	LoadFailed     = 3,
 }
 
 URLBookmarkCreationOption :: enum cffi.ulong {
@@ -4077,44 +4033,42 @@ PropertyListFormat :: enum cffi.ulong {
 	BinaryFormat_v1_0 = 200,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	RectEdge :: enum cffi.ulong {
-		MinX     = 0,
-		MinY     = 1,
-		MaxX     = 2,
-		MaxY     = 3,
-		MinXEdge = 0,
-		MinYEdge = 1,
-		MaxXEdge = 2,
-		MaxYEdge = 3,
-	}
-
-	AlignmentOption :: enum cffi.ulonglong {
-		AlignMinXInward    = 0,
-		AlignMinYInward    = 1,
-		AlignMaxXInward    = 2,
-		AlignMaxYInward    = 3,
-		AlignWidthInward   = 4,
-		AlignHeightInward  = 5,
-		AlignMinXOutward   = 8,
-		AlignMinYOutward   = 9,
-		AlignMaxXOutward   = 10,
-		AlignMaxYOutward   = 11,
-		AlignWidthOutward  = 12,
-		AlignHeightOutward = 13,
-		AlignMinXNearest   = 16,
-		AlignMinYNearest   = 17,
-		AlignMaxXNearest   = 18,
-		AlignMaxYNearest   = 19,
-		AlignWidthNearest  = 20,
-		AlignHeightNearest = 21,
-		AlignRectFlipped   = 63,
-	}
-	AlignmentOptions :: bit_set[AlignmentOption; cffi.ulonglong]
-	AlignmentOptions_AlignAllEdgesInward :: AlignmentOptions{.AlignMinXInward, .AlignMinYInward, .AlignMaxXInward, .AlignMaxYInward}
-	AlignmentOptions_AlignAllEdgesOutward :: AlignmentOptions{.AlignMinXOutward, .AlignMinYOutward, .AlignMaxXOutward, .AlignMaxYOutward}
-	AlignmentOptions_AlignAllEdgesNearest :: AlignmentOptions{.AlignMinXNearest, .AlignMinYNearest, .AlignMaxXNearest, .AlignMaxYNearest}
+RectEdge :: enum cffi.ulong {
+	MinX     = 0,
+	MinY     = 1,
+	MaxX     = 2,
+	MaxY     = 3,
+	MinXEdge = 0,
+	MinYEdge = 1,
+	MaxXEdge = 2,
+	MaxYEdge = 3,
 }
+
+AlignmentOption :: enum cffi.ulonglong {
+	AlignMinXInward    = 0,
+	AlignMinYInward    = 1,
+	AlignMaxXInward    = 2,
+	AlignMaxYInward    = 3,
+	AlignWidthInward   = 4,
+	AlignHeightInward  = 5,
+	AlignMinXOutward   = 8,
+	AlignMinYOutward   = 9,
+	AlignMaxXOutward   = 10,
+	AlignMaxYOutward   = 11,
+	AlignWidthOutward  = 12,
+	AlignHeightOutward = 13,
+	AlignMinXNearest   = 16,
+	AlignMinYNearest   = 17,
+	AlignMaxXNearest   = 18,
+	AlignMaxYNearest   = 19,
+	AlignWidthNearest  = 20,
+	AlignHeightNearest = 21,
+	AlignRectFlipped   = 63,
+}
+AlignmentOptions :: bit_set[AlignmentOption; cffi.ulonglong]
+AlignmentOptions_AlignAllEdgesInward :: AlignmentOptions{.AlignMinXInward, .AlignMinYInward, .AlignMaxXInward, .AlignMaxYInward}
+AlignmentOptions_AlignAllEdgesOutward :: AlignmentOptions{.AlignMinXOutward, .AlignMinYOutward, .AlignMaxXOutward, .AlignMaxYOutward}
+AlignmentOptions_AlignAllEdgesNearest :: AlignmentOptions{.AlignMinXNearest, .AlignMinYNearest, .AlignMaxXNearest, .AlignMaxYNearest}
 
 GrammaticalGender :: enum cffi.long {
 	NotSet    = 0,
@@ -4712,172 +4666,170 @@ URLSessionTaskMetricsDomainResolutionProtocol :: enum cffi.long {
 	HTTPS   = 4,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	BackgroundActivityResult :: enum cffi.long {
-		Finished = 1,
-		Deferred = 2,
-	}
+BackgroundActivityResult :: enum cffi.long {
+	Finished = 1,
+	Deferred = 2,
+}
 
-	NotificationSuspensionBehavior :: enum cffi.ulong {
-		Drop               = 1,
-		Coalesce           = 2,
-		Hold               = 3,
-		DeliverImmediately = 4,
-	}
+NotificationSuspensionBehavior :: enum cffi.ulong {
+	Drop               = 1,
+	Coalesce           = 2,
+	Hold               = 3,
+	DeliverImmediately = 4,
+}
 
-	DistributedNotificationOption :: enum cffi.ulong {
-		DeliverImmediately = 0,
-		PostToAllSessions  = 1,
-	}
-	DistributedNotificationOptions :: bit_set[DistributedNotificationOption; cffi.ulong]
+DistributedNotificationOption :: enum cffi.ulong {
+	DeliverImmediately = 0,
+	PostToAllSessions  = 1,
+}
+DistributedNotificationOptions :: bit_set[DistributedNotificationOption; cffi.ulong]
 
-	TaskTerminationReason :: enum cffi.long {
-		Exit           = 1,
-		UncaughtSignal = 2,
-	}
+TaskTerminationReason :: enum cffi.long {
+	Exit           = 1,
+	UncaughtSignal = 2,
+}
 
-	XMLNodeOption :: enum cffi.ulong {
-		IsCDATA                               = 0,
-		ExpandEmptyElement                    = 1,
-		CompactEmptyElement                   = 2,
-		UseSingleQuotes                       = 3,
-		UseDoubleQuotes                       = 4,
-		NeverEscapeContents                   = 5,
-		DocumentTidyHTML                      = 9,
-		DocumentTidyXML                       = 10,
-		DocumentValidate                      = 13,
-		LoadExternalEntitiesAlways            = 14,
-		LoadExternalEntitiesSameOriginOnly    = 15,
-		LoadExternalEntitiesNever             = 19,
-		DocumentXInclude                      = 16,
-		PrettyPrint                           = 17,
-		DocumentIncludeContentTypeDeclaration = 18,
-		PreserveNamespaceOrder                = 20,
-		PreserveAttributeOrder                = 21,
-		PreserveEntities                      = 22,
-		PreservePrefixes                      = 23,
-		PreserveCDATA                         = 24,
-		PreserveWhitespace                    = 25,
-		PreserveDTD                           = 26,
-		PreserveCharacterReferences           = 27,
-		PromoteSignificantWhitespace          = 28,
-	}
-	XMLNodeOptions :: bit_set[XMLNodeOption; cffi.ulong]
-	XMLNodeOptions_None :: XMLNodeOptions{}
-	XMLNodeOptions_PreserveEmptyElements :: XMLNodeOptions{.ExpandEmptyElement, .CompactEmptyElement}
-	XMLNodeOptions_PreserveQuotes :: XMLNodeOptions{.UseSingleQuotes, .UseDoubleQuotes}
-	XMLNodeOptions_PreserveAll :: transmute(XMLNodeOptions)cffi.ulong(0xfff0001e)
+XMLNodeOption :: enum cffi.ulong {
+	IsCDATA                               = 0,
+	ExpandEmptyElement                    = 1,
+	CompactEmptyElement                   = 2,
+	UseSingleQuotes                       = 3,
+	UseDoubleQuotes                       = 4,
+	NeverEscapeContents                   = 5,
+	DocumentTidyHTML                      = 9,
+	DocumentTidyXML                       = 10,
+	DocumentValidate                      = 13,
+	LoadExternalEntitiesAlways            = 14,
+	LoadExternalEntitiesSameOriginOnly    = 15,
+	LoadExternalEntitiesNever             = 19,
+	DocumentXInclude                      = 16,
+	PrettyPrint                           = 17,
+	DocumentIncludeContentTypeDeclaration = 18,
+	PreserveNamespaceOrder                = 20,
+	PreserveAttributeOrder                = 21,
+	PreserveEntities                      = 22,
+	PreservePrefixes                      = 23,
+	PreserveCDATA                         = 24,
+	PreserveWhitespace                    = 25,
+	PreserveDTD                           = 26,
+	PreserveCharacterReferences           = 27,
+	PromoteSignificantWhitespace          = 28,
+}
+XMLNodeOptions :: bit_set[XMLNodeOption; cffi.ulong]
+XMLNodeOptions_None :: XMLNodeOptions{}
+XMLNodeOptions_PreserveEmptyElements :: XMLNodeOptions{.ExpandEmptyElement, .CompactEmptyElement}
+XMLNodeOptions_PreserveQuotes :: XMLNodeOptions{.UseSingleQuotes, .UseDoubleQuotes}
+XMLNodeOptions_PreserveAll :: transmute(XMLNodeOptions)cffi.ulong(0xfff0001e)
 
-	XMLNodeKind :: enum cffi.ulong {
-		InvalidKind               = 0,
-		DocumentKind              = 1,
-		ElementKind               = 2,
-		AttributeKind             = 3,
-		NamespaceKind             = 4,
-		ProcessingInstructionKind = 5,
-		CommentKind               = 6,
-		TextKind                  = 7,
-		DTDKind                   = 8,
-		EntityDeclarationKind     = 9,
-		AttributeDeclarationKind  = 10,
-		ElementDeclarationKind    = 11,
-		NotationDeclarationKind   = 12,
-	}
+XMLNodeKind :: enum cffi.ulong {
+	InvalidKind               = 0,
+	DocumentKind              = 1,
+	ElementKind               = 2,
+	AttributeKind             = 3,
+	NamespaceKind             = 4,
+	ProcessingInstructionKind = 5,
+	CommentKind               = 6,
+	TextKind                  = 7,
+	DTDKind                   = 8,
+	EntityDeclarationKind     = 9,
+	AttributeDeclarationKind  = 10,
+	ElementDeclarationKind    = 11,
+	NotationDeclarationKind   = 12,
+}
 
-	XMLDTDNodeKind :: enum cffi.ulong {
-		EntityGeneralKind               = 1,
-		EntityParsedKind                = 2,
-		EntityUnparsedKind              = 3,
-		EntityParameterKind             = 4,
-		EntityPredefined                = 5,
-		AttributeCDATAKind              = 6,
-		AttributeIDKind                 = 7,
-		AttributeIDRefKind              = 8,
-		AttributeIDRefsKind             = 9,
-		AttributeEntityKind             = 10,
-		AttributeEntitiesKind           = 11,
-		AttributeNMTokenKind            = 12,
-		AttributeNMTokensKind           = 13,
-		AttributeEnumerationKind        = 14,
-		AttributeNotationKind           = 15,
-		ElementDeclarationUndefinedKind = 16,
-		ElementDeclarationEmptyKind     = 17,
-		ElementDeclarationAnyKind       = 18,
-		ElementDeclarationMixedKind     = 19,
-		ElementDeclarationElementKind   = 20,
-	}
+XMLDTDNodeKind :: enum cffi.ulong {
+	EntityGeneralKind               = 1,
+	EntityParsedKind                = 2,
+	EntityUnparsedKind              = 3,
+	EntityParameterKind             = 4,
+	EntityPredefined                = 5,
+	AttributeCDATAKind              = 6,
+	AttributeIDKind                 = 7,
+	AttributeIDRefKind              = 8,
+	AttributeIDRefsKind             = 9,
+	AttributeEntityKind             = 10,
+	AttributeEntitiesKind           = 11,
+	AttributeNMTokenKind            = 12,
+	AttributeNMTokensKind           = 13,
+	AttributeEnumerationKind        = 14,
+	AttributeNotationKind           = 15,
+	ElementDeclarationUndefinedKind = 16,
+	ElementDeclarationEmptyKind     = 17,
+	ElementDeclarationAnyKind       = 18,
+	ElementDeclarationMixedKind     = 19,
+	ElementDeclarationElementKind   = 20,
+}
 
-	XMLDocumentContentKind :: enum cffi.ulong {
-		XMLKind   = 0,
-		XHTMLKind = 1,
-		HTMLKind  = 2,
-		TextKind  = 3,
-	}
+XMLDocumentContentKind :: enum cffi.ulong {
+	XMLKind   = 0,
+	XHTMLKind = 1,
+	HTMLKind  = 2,
+	TextKind  = 3,
+}
 
-	AppleEventSendOption :: enum cffi.ulong {
-		CanSwitchLayer = 6,
-		DontRecord     = 12,
-		DontExecute    = 13,
-		DontAnnotate   = 16,
-		_Bit0          = 0,
-		_Bit1          = 1,
-		_Bit4          = 4,
-		_Bit5          = 5,
-	}
-	AppleEventSendOptions :: bit_set[AppleEventSendOption; cffi.ulong]
-	AppleEventSendOptions_NoReply :: AppleEventSendOptions{._Bit0}
-	AppleEventSendOptions_QueueReply :: AppleEventSendOptions{._Bit1}
-	AppleEventSendOptions_WaitForReply :: AppleEventSendOptions{._Bit0, ._Bit1}
-	AppleEventSendOptions_NeverInteract :: AppleEventSendOptions{._Bit4}
-	AppleEventSendOptions_CanInteract :: AppleEventSendOptions{._Bit5}
-	AppleEventSendOptions_AlwaysInteract :: AppleEventSendOptions{._Bit4, ._Bit5}
-	AppleEventSendOptions_DefaultOptions :: AppleEventSendOptions{._Bit0, ._Bit1, ._Bit5}
+AppleEventSendOption :: enum cffi.ulong {
+	CanSwitchLayer = 6,
+	DontRecord     = 12,
+	DontExecute    = 13,
+	DontAnnotate   = 16,
+	_Bit0          = 0,
+	_Bit1          = 1,
+	_Bit4          = 4,
+	_Bit5          = 5,
+}
+AppleEventSendOptions :: bit_set[AppleEventSendOption; cffi.ulong]
+AppleEventSendOptions_NoReply :: AppleEventSendOptions{._Bit0}
+AppleEventSendOptions_QueueReply :: AppleEventSendOptions{._Bit1}
+AppleEventSendOptions_WaitForReply :: AppleEventSendOptions{._Bit0, ._Bit1}
+AppleEventSendOptions_NeverInteract :: AppleEventSendOptions{._Bit4}
+AppleEventSendOptions_CanInteract :: AppleEventSendOptions{._Bit5}
+AppleEventSendOptions_AlwaysInteract :: AppleEventSendOptions{._Bit4, ._Bit5}
+AppleEventSendOptions_DefaultOptions :: AppleEventSendOptions{._Bit0, ._Bit1, ._Bit5}
 
-	InsertionPosition :: enum cffi.ulong {
-		After     = 0,
-		Before    = 1,
-		Beginning = 2,
-		End       = 3,
-		Replace   = 4,
-	}
+InsertionPosition :: enum cffi.ulong {
+	After     = 0,
+	Before    = 1,
+	Beginning = 2,
+	End       = 3,
+	Replace   = 4,
+}
 
-	RelativePosition :: enum cffi.ulong {
-		After  = 0,
-		Before = 1,
-	}
+RelativePosition :: enum cffi.ulong {
+	After  = 0,
+	Before = 1,
+}
 
-	WhoseSubelementIdentifier :: enum cffi.ulong {
-		IndexSubelement  = 0,
-		EverySubelement  = 1,
-		MiddleSubelement = 2,
-		RandomSubelement = 3,
-		NoSubelement     = 4,
-	}
+WhoseSubelementIdentifier :: enum cffi.ulong {
+	IndexSubelement  = 0,
+	EverySubelement  = 1,
+	MiddleSubelement = 2,
+	RandomSubelement = 3,
+	NoSubelement     = 4,
+}
 
-	SaveOptions :: enum cffi.ulong {
-		Yes = 0,
-		No  = 1,
-		Ask = 2,
-	}
+SaveOptions :: enum cffi.ulong {
+	Yes = 0,
+	No  = 1,
+	Ask = 2,
+}
 
-	TestComparisonOperation :: enum cffi.ulong {
-		EqualToComparison              = 0,
-		LessThanOrEqualToComparison    = 1,
-		LessThanComparison             = 2,
-		GreaterThanOrEqualToComparison = 3,
-		GreaterThanComparison          = 4,
-		BeginsWithComparison           = 5,
-		EndsWithComparison             = 6,
-		ContainsComparison             = 7,
-	}
+TestComparisonOperation :: enum cffi.ulong {
+	EqualToComparison              = 0,
+	LessThanOrEqualToComparison    = 1,
+	LessThanComparison             = 2,
+	GreaterThanOrEqualToComparison = 3,
+	GreaterThanComparison          = 4,
+	BeginsWithComparison           = 5,
+	EndsWithComparison             = 6,
+	ContainsComparison             = 7,
+}
 
-	UserNotificationActivationType :: enum cffi.long {
-		None                    = 0,
-		ContentsClicked         = 1,
-		ActionButtonClicked     = 2,
-		Replied                 = 3,
-		AdditionalActionClicked = 4,
-	}
+UserNotificationActivationType :: enum cffi.long {
+	None                    = 0,
+	ContentsClicked         = 1,
+	ActionButtonClicked     = 2,
+	Replied                 = 3,
+	AdditionalActionClicked = 4,
 }
 
 _NSZone :: struct {}
@@ -4927,13 +4879,11 @@ HashTableCallBacks :: struct #align (8) {
 	describe: proc "c" ( table: ^HashTable, _0: rawptr ) -> ^String,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	EdgeInsets :: struct #align (8) {
-		top:    CG.Float,
-		left:   CG.Float,
-		bottom: CG.Float,
-		right:  CG.Float,
-	}
+EdgeInsets :: struct #align (8) {
+	top:    CG.Float,
+	left:   CG.Float,
+	bottom: CG.Float,
+	right:  CG.Float,
 }
 
 MapEnumerator :: struct #align (8) {
@@ -4983,52 +4933,50 @@ xpc_session_s :: struct {}
 
 xpc_listener_s :: struct {}
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	OpaqueAEDataStorageType :: struct {}
+OpaqueAEDataStorageType :: struct {}
 
-	AEDesc :: struct #align (2) #max_field_align(2) {
-		descriptorType: DescType,
-		dataHandle:     AEDataStorage,
-	}
+AEDesc :: struct #align (2) #max_field_align(2) {
+	descriptorType: DescType,
+	dataHandle:     AEDataStorage,
+}
 
-	AEKeyDesc :: struct #align (2) {
-		descKey:     AEKeyword,
-		descContent: AEDesc,
-	}
+AEKeyDesc :: struct #align (2) {
+	descKey:     AEKeyword,
+	descContent: AEDesc,
+}
 
-	AERemoteProcessResolverContext :: struct #align (2) {
-		version:         CF.Index,
-		info:            rawptr,
-		retain:          CF.AllocatorRetainCallBack,
-		release:         CF.AllocatorReleaseCallBack,
-		copyDescription: CF.AllocatorCopyDescriptionCallBack,
-	}
+AERemoteProcessResolverContext :: struct #align (2) {
+	version:         CF.Index,
+	info:            rawptr,
+	retain:          CF.AllocatorRetainCallBack,
+	release:         CF.AllocatorReleaseCallBack,
+	copyDescription: CF.AllocatorCopyDescriptionCallBack,
+}
 
-	AERemoteProcessResolver :: struct {}
+AERemoteProcessResolver :: struct {}
 
-	AEBuildError :: struct #align (2) {
-		fError:    AEBuildErrorCode,
-		fErrorPos: CF.UInt32,
-	}
+AEBuildError :: struct #align (2) {
+	fError:    AEBuildErrorCode,
+	fErrorPos: CF.UInt32,
+}
 
-	OpaqueAEStreamRef :: struct {}
+OpaqueAEStreamRef :: struct {}
 
-	AffineTransformStruct :: struct #align (8) {
-		m11: CG.Float,
-		m12: CG.Float,
-		m21: CG.Float,
-		m22: CG.Float,
-		tX:  CG.Float,
-		tY:  CG.Float,
-	}
+AffineTransformStruct :: struct #align (8) {
+	m11: CG.Float,
+	m12: CG.Float,
+	m21: CG.Float,
+	m22: CG.Float,
+	tX:  CG.Float,
+	tY:  CG.Float,
+}
 
-	__NSAppleEventManagerSuspension :: struct {}
+__NSAppleEventManagerSuspension :: struct {}
 
-	AEArrayData :: struct #raw_union #align (2) {
-		kAEDataArray:    [1]CF.SInt16,
-		kAEPackedArray:  [1]cffi.char,
-		kAEHandleArray:  [1]CF.Handle,
-		kAEDescArray:    [1]AEDesc,
-		kAEKeyDescArray: [1]AEKeyDesc,
-	}
+AEArrayData :: struct #raw_union #align (2) {
+	kAEDataArray:    [1]CF.SInt16,
+	kAEPackedArray:  [1]cffi.char,
+	kAEHandleArray:  [1]CF.Handle,
+	kAEDescArray:    [1]AEDesc,
+	kAEKeyDescArray: [1]AEKeyDesc,
 }

@@ -3,25 +3,9 @@ package glfw_bindings
 import "core:c"
 import vk "vendor:vulkan"
 
-GLFW_SHARED :: #config(GLFW_SHARED, ODIN_OS != .Windows && ODIN_OS != .Darwin)
+GLFW_SHARED :: #config(GLFW_SHARED, ODIN_OS == .Linux)
 
-when ODIN_OS == .Windows {
-	when GLFW_SHARED {
-		foreign import glfw {
-			"../lib/glfw3dll.lib",
-			"system:user32.lib", 
-			"system:gdi32.lib", 
-			"system:shell32.lib",
-		}
-	} else {
-		foreign import glfw {
-			"../lib/glfw3_mt.lib",
-			"system:user32.lib",
-			"system:gdi32.lib",
-			"system:shell32.lib",
-		}
-	}
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	when GLFW_SHARED {
 		foreign import glfw {
 			"system:glfw",
@@ -212,9 +196,9 @@ foreign glfw {
 	// Functions added in 3.4, Linux links against system glfw so we define these as weak to be able
 	// to check at runtime if they are available.
 
-	@(linkage="strong" when ODIN_OS == .Windows else "weak")
+	@(linkage="weak")
 	GetPlatform       :: proc() -> c.int ---
-	@(linkage="strong" when ODIN_OS == .Windows else "weak")
+	@(linkage="weak")
 	PlatformSupported :: proc(platform: c.int) -> b32 ---
 }
 

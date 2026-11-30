@@ -4,6 +4,7 @@
 #include <llvm/ADT/ArrayRef.h>
 #include <llvm/Support/InitLLVM.h>
 #include <llvm/Support/TargetSelect.h>
+#include <llvm/TargetParser/Triple.h>
 
 // Dumps the default set of supported features for the given microarch.
 int main(int argc, char **argv) {
@@ -12,18 +13,21 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
-	llvm::InitializeAllTargets();
-	llvm::InitializeAllTargetMCs();
+	LLVMInitializeX86TargetInfo();
+	LLVMInitializeX86TargetMC();
+	LLVMInitializeAArch64TargetInfo();
+	LLVMInitializeAArch64TargetMC();
 
 	std::string error;
-	const llvm::Target* target = llvm::TargetRegistry::lookupTarget(argv[1], error);
+	llvm::Triple triple(argv[1]);
+	const llvm::Target* target = llvm::TargetRegistry::lookupTarget(triple, error);
 
 	if (!target) {
 		llvm::errs() << "Error: " << error << "\n";
 		return 1;
 	}
 
-	auto STI = target->createMCSubtargetInfo(argv[1], argv[2], "");
+	auto STI = target->createMCSubtargetInfo(triple, argv[2], "");
 
 	std::string plus = "+";
 	llvm::ArrayRef<llvm::SubtargetFeatureKV> features = STI->getAllProcessorFeatures();

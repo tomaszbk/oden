@@ -1,4 +1,4 @@
-#+build i386, amd64
+#+build linux
 package simd_x86
 
 import "base:intrinsics"
@@ -1906,51 +1906,49 @@ _mm256_cvtss_f32 :: #force_inline proc "c" (a: __m256) -> f32 {
 	return simd.extract(a, 0)
 }
 
-when ODIN_ARCH == .amd64 {
-	// Store 256-bits of integer data from `a` into memory using a non-temporal memory hint.
-	// `mem_addr` must be aligned on a 32-byte boundary or a general-protection exception may be generated.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_stream_si256)
-	// @(enable_target_feature="avx")
-	// _mm256_stream_si256 :: asm (mem_addr: ^__m256i, a: __m256i) {
-	// 	vmovntdq [mem_addr], a
-	// }
+// Store 256-bits of integer data from `a` into memory using a non-temporal memory hint.
+// `mem_addr` must be aligned on a 32-byte boundary or a general-protection exception may be generated.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_stream_si256)
+// @(enable_target_feature="avx")
+// _mm256_stream_si256 :: asm (mem_addr: ^__m256i, a: __m256i) {
+// 	vmovntdq [mem_addr], a
+// }
 
-	// Store 256-bits (composed of 4 packed double-precision (64-bit) floating-point elements)
-	// from `a` into memory using a non-temporal memory hint. `mem_addr` must be aligned on a 32-byte
-	// boundary or a general-protection exception may be generated.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_stream_pd)
-	// @(enable_target_feature="avx")
-	// _mm256_stream_pd :: asm (mem_addr: ^f64, a: __m256d) {
-	// 	vmovntpd [mem_addr], a
-	// }
+// Store 256-bits (composed of 4 packed double-precision (64-bit) floating-point elements)
+// from `a` into memory using a non-temporal memory hint. `mem_addr` must be aligned on a 32-byte
+// boundary or a general-protection exception may be generated.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_stream_pd)
+// @(enable_target_feature="avx")
+// _mm256_stream_pd :: asm (mem_addr: ^f64, a: __m256d) {
+// 	vmovntpd [mem_addr], a
+// }
 
-	// Store 256-bits (composed of 8 packed single-precision (32-bit) floating-point elements)
-	// from `a` into memory using a non-temporal memory hint. `mem_addr` must be aligned on a 32-byte
-	// boundary or a general-protection exception may be generated.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_stream_ps)
-	// @(enable_target_feature="avx")
-	// _mm256_stream_ps :: asm (mem_addr: ^f32, a: __m256) {
-	// 	vmovntps [mem_addr], a
-	// }
+// Store 256-bits (composed of 8 packed single-precision (32-bit) floating-point elements)
+// from `a` into memory using a non-temporal memory hint. `mem_addr` must be aligned on a 32-byte
+// boundary or a general-protection exception may be generated.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_stream_ps)
+// @(enable_target_feature="avx")
+// _mm256_stream_ps :: asm (mem_addr: ^f32, a: __m256) {
+// 	vmovntps [mem_addr], a
+// }
 
-	// Copy `a` to `dst`, and insert the 64-bit integer `i` into `dst` at the location specified by `index`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_insert_epi64)
-	@(require_results, enable_target_feature="avx")
-	_mm256_insert_epi64 :: #force_inline proc "c" (a: __m256i, i: i64, $INDEX: i32) -> __m256i where 0 <= INDEX, INDEX < 4 {
-		return simd.replace(a, INDEX, i)
-	}
+// Copy `a` to `dst`, and insert the 64-bit integer `i` into `dst` at the location specified by `index`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_insert_epi64)
+@(require_results, enable_target_feature="avx")
+_mm256_insert_epi64 :: #force_inline proc "c" (a: __m256i, i: i64, $INDEX: i32) -> __m256i where 0 <= INDEX, INDEX < 4 {
+	return simd.replace(a, INDEX, i)
+}
 
-	// Extract a 64-bit integer from `a`, selected with `index`, and store the result in `dst`.
-	//
-	// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_extract_epi64)
-	@(require_results, enable_target_feature="avx")
-	_mm256_extract_epi64 :: #force_inline proc "c" (a: __m256i, $INDEX: i32) -> i64 where 0 <= INDEX, INDEX < 4 {
-		return simd.extract(a, INDEX)
-	}
+// Extract a 64-bit integer from `a`, selected with `index`, and store the result in `dst`.
+//
+// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm256_extract_epi64)
+@(require_results, enable_target_feature="avx")
+_mm256_extract_epi64 :: #force_inline proc "c" (a: __m256i, $INDEX: i32) -> i64 where 0 <= INDEX, INDEX < 4 {
+	return simd.extract(a, INDEX)
 }
 
 @(private="file", default_calling_convention="none")

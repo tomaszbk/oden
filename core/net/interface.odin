@@ -1,4 +1,3 @@
-#+build windows, linux, darwin, freebsd, netbsd, openbsd
 package net
 
 /*

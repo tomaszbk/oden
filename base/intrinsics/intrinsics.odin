@@ -96,10 +96,7 @@ expect   :: proc(val, expected_val: $T) -> T ---
 likely   :: proc(val: $T) -> T where type_is_boolean(T) ---
 unlikely :: proc(val: $T) -> T where type_is_boolean(T) ---
 
-// Linux and Darwin Only
 syscall :: proc(id: uintptr, args: ..uintptr) -> uintptr ---
-// FreeBSD, NetBSD, et cetera
-syscall_bsd :: proc(id: uintptr, args: ..uintptr) -> (uintptr, bool) ---
 
 
 // Atomics

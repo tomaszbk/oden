@@ -510,28 +510,6 @@ gb_internal String asm_register_family_name(Asm_arm64 *asm_ctx, String name) {
 	return asm_register_name_from_code(asm_ctx, full);
 }
 
-gb_internal String asm_register_family_name(Asm_riscv *asm_ctx, String name) {
-	auto r = asm_ctx->register_lookup(name);
-	if (r == Asm_riscv::REG_INVALID) {
-		return {};
-	}
-	u16 code = asm_ctx->register_codes[r];
-	u16 num  = code & 0xFF;
-	switch (asm_ctx->reg_class(code)) {
-	case Asm_riscv::REG_CLASS_GPR:
-		switch (num) {
-		case 0: // zero
-		case 2: // sp
-		case 3: // gp
-		case 4: // tp
-			return {};
-		}
-		return asm_ctx->register_strings[r];
-	case Asm_riscv::REG_CLASS_FPR:
-		return asm_ctx->register_strings[r];
-	}
-	return {};
-}
 
 // NOTE(bill): the registers a call out of a template may write, which is every register but the stack and frame pointers,
 // as the callee's calling convention is not assumed. Below them are the registers an operand is pinned to when a template calls out,
@@ -575,7 +553,7 @@ gb_internal void asm_call_pin_candidates(Asm_amd64 *asm_ctx, AsmRegClass reg_cla
 
 gb_internal bool asm_arm64_x18_is_reserved(void) {
 	// NOTE(bill): LLVM reserves x18 as the platform register on these by default
-	return build_context.metrics.os == TargetOs_darwin || selected_subtarget == Subtarget_Android;
+	return build_context.metrics.os == TargetOs_darwin;
 }
 gb_internal void asm_call_clobber_families(Asm_arm64 *asm_ctx, Array<String> *families) {
 	for (u32 num = 0; num < 31; num++) {
@@ -606,42 +584,6 @@ gb_internal void asm_call_pin_candidates(Asm_arm64 *asm_ctx, AsmRegClass reg_cla
 	}
 }
 
-gb_internal void asm_call_clobber_families(Asm_riscv *asm_ctx, Array<String> *families) {
-	for (u16 num = 1; num < 32; num++) {
-		switch (num) {
-		case 2: // sp
-		case 3: // gp
-		case 4: // tp
-		case 8: // s0, the frame pointer
-			continue;
-		}
-		array_add(families, asm_register_name_from_code(asm_ctx, Asm_riscv::REG_CLASS_GPR | num));
-	}
-	for (u16 num = 0; num < 32; num++) {
-		array_add(families, asm_register_name_from_code(asm_ctx, Asm_riscv::REG_CLASS_FPR | num));
-	}
-}
-gb_internal void asm_call_pin_candidates(Asm_riscv *asm_ctx, AsmRegClass reg_class, Array<String> *candidates) {
-	switch (reg_class) {
-	case AsmRegClass_Integer: {
-		// s1 to s11, then t0 to t6, then a0 to a7
-		static u16 const nums[] = {9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 5, 6, 7, 28, 29, 30, 31, 10, 11, 12, 13, 14, 15, 16, 17};
-		for (u16 num : nums) {
-			array_add(candidates, asm_register_name_from_code(asm_ctx, Asm_riscv::REG_CLASS_GPR | num));
-		}
-		break;
-	}
-	case AsmRegClass_Float:
-	case AsmRegClass_Vector: {
-		// fs0 to fs11, then ft0 to ft11, then fa0 to fa7
-		static u16 const nums[] = {8, 9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 0, 1, 2, 3, 4, 5, 6, 7, 28, 29, 30, 31, 10, 11, 12, 13, 14, 15, 16, 17};
-		for (u16 num : nums) {
-			array_add(candidates, asm_register_name_from_code(asm_ctx, Asm_riscv::REG_CLASS_FPR | num));
-		}
-		break;
-	}
-	}
-}
 
 // NOTE(bill): an output's register is already declared as written, and clobbering it as well
 // lets LLVM drop the moves into it of an input tied to that output
@@ -695,10 +637,6 @@ gb_internal bool asm_instruction_is_call(Asm_amd64 *asm_ctx, u16 mnemonic, Asm_a
 gb_internal bool asm_instruction_is_call(Asm_arm64 *asm_ctx, u16 mnemonic, Asm_arm64::Clobber const &clobber, u16 produced) {
 	// bl, blr, and their authenticated forms write the link register
 	return clobber.has_control() && (cast(u32)clobber.implicit_wr & Asm_arm64::ClobberReg_LR) != 0;
-}
-gb_internal bool asm_instruction_is_call(Asm_riscv *asm_ctx, u16 mnemonic, Asm_riscv::Clobber const &clobber, u16 produced) {
-	// jal and jalr are calls when they link through ra, and jumps when they link through zero
-	return clobber.has_control() && (produced & Asm_riscv::ClobberReg_RA) != 0;
 }
 
 // NOTE(bill): a call returns to the next instruction unless its callee is declared diverging (-> !).
@@ -1458,73 +1396,8 @@ enum CheckMnemomicResult {
 	CheckMnemomic_Invalid,
 	CheckMnemomic_Mnemonic,
 	CheckMnemomic_PseudoMnemonic,
-	CheckMnemomic_PseudoMacroMnemonic,
 	CheckMnemomic_Prefix,
 };
-
-template <typename AsmCtx>
-gb_internal bool check_pseudo_macro_mnemonic(AsmCtx *asm_ctx, Entity *tmpl_entity,
-                                             AstAsmInstruction *instr, Slice<Operand> const &operands) {
-	if (build_context.metrics.arch != TargetArch_riscv64) {
-		return false;
-	}
-
-	/*
-		NOTE(bill): this is probably not even a complete list when it comes to
-		of the pseudo macro mnemonics, but this currently covers most of them.
-		It just handles those edge cases directly as the LLVM assembler will
-		handle them directly any way.
-	*/
-
-	int const XLEN = cast(int)(build_context.metrics.ptr_size*8);
-
-	String name = instr->name->Ident.token.string;
-
-	auto want_int_reg = [&](Operand const *o, char const *role) {
-		if (determine_asm_operand_kind(o) != AsmOperand_Register ||
-		    check_asm_reg_class_from_type(o->type) != AsmRegClass_Integer) {
-			error(o->expr, "'%.*s' %s must be an integer register", LIT(name), role);
-			return false;
-		}
-		int width = check_asm_operand_bit_width(o->type);
-		if (width > XLEN) {
-			error(o->expr, "'%.*s' %s is wider than the %d-bit register width, got %d-bits", LIT(name), role, XLEN, width);
-			return false;
-		}
-		return true;
-	};
-
-	if (name != "li" && name != "la" && name != "lla") {
-		return false;
-	}
-	if (operands.count != 2) {
-		error(instr->name, "'%.*s' expects 2 operands, got %td", LIT(name), operands.count);
-		return true; // NOTE(bill): it exists but incorrectly handled
-	}
-	want_int_reg(&operands[0], "destination");
-
-	if (name == "li") { // li rd, imm  — dest reg + assemble-time integer that fits XLEN (or a $-immediate)
-		Operand const *imm = &operands[1];
-		if (imm->mode == Addressing_Constant) {
-			ExactValue ev = exact_value_to_integer(imm->value);
-			if (ev.kind != ExactValue_Integer) {
-				error(imm->expr, "'%.*s' immediate must be an integer constant", LIT(name));
-				return true;
-			}
-			AsmMismatch m = AsmMismatch_None; i32 needed = 0;
-			if (!check_asm_immediate_value_fits(ev, XLEN, &needed, &m)) {
-				gbString vs = exact_value_to_string(ev);
-				error(imm->expr, "'%.*s' immediate %s does not fit in a %d-bit register (needs %d bits)", LIT(name), vs, XLEN, needed);
-				gb_string_free(vs);
-			}
-		} else if (!check_asm_is_immediate_param(tmpl_entity, imm)) {
-			error(imm->expr, "'li' source must be a constant integer or a $ immediate parameter");
-		}
-	} else if (determine_asm_operand_kind(&operands[1]) != AsmOperand_Label) { // la / lla rd, symbol  — dest reg + a label
-		error(operands[1].expr, "'%.*s' source must be a label", LIT(name));
-	}
-	return true;
-}
 
 template <typename AsmCtx>
 gb_internal CheckMnemomicResult check_mnemonic_name(AsmCtx *asm_ctx, AstAsmInstruction *instr, u16 *mnemonic_, u8 *suffix_flags_) {
@@ -1546,10 +1419,6 @@ gb_internal CheckMnemomicResult check_mnemonic_name(AsmCtx *asm_ctx, AstAsmInstr
 	if (auto om = asm_ctx->mnemonic_lookup_ordered(name, suffix_flags_)) {
 		*mnemonic_ = cast(u16)om;
 		return CheckMnemomic_Mnemonic;
-	}
-	if (auto pmm = asm_ctx->pseudo_macro_mnemonic_lookup(name)) {
-		*mnemonic_ = cast(u16)pmm;
-		return CheckMnemomic_PseudoMacroMnemonic;
 	}
 
 	ERROR_BLOCK();
@@ -2288,22 +2157,6 @@ gb_internal bool check_mnemonic(AsmCtx *asm_ctx, CheckerContext *ctx, Entity *tm
  			}
 		}
 
-		if (is_pseudo &&
-		    build_context.metrics.arch == TargetArch_riscv64) {
-			// Synthesized register sources (e.g. ra in `jal off` -> `jal ra, off`) also
-			// write a physical register; record them so ra is treated as produced/clobbered.
-			u16 synth = 0;
-			for (int i = 0; i < gb_count_of(alias.src); i++) {
-				if ((written_ops & (1u << i)) == 0) {
-					continue;
-				}
-				if (alias.src[i] == asm_ctx->AliasSrc_LINK) {
-					synth |= 1<<0; // ClobberReg_RA
-				}
-			}
-			produced        |= synth;
-			explicit_writes |= synth;
-		}
 
 		facts->gen_regs   = produced | pinned_param_writes;
 		facts->gen_flags  = cast(u16)clobber.flags_wr_call();
@@ -2820,11 +2673,7 @@ gb_internal void check_asm_mem_displacement(Operand *disp, bool has_register, Ar
 		defer (gb_string_free(vs));
 		if (!check_asm_immediate_value_fits(disp->value, 32, &needed, &m)) {
 			error(expr, "A memory displacement must fit in a signed 32-bit value, got %s (needs %d bits)", vs, cast(int)needed);
-		} else if (build_context.metrics.arch == TargetArch_riscv64) {
-			i64 v = exact_value_to_i64(disp->value);
-			if (v < -2048 || v > 2047) {
-				error(expr, "A RISC-V memory displacement must be from -2048 to 2047, got %s", vs);
-			}
+
 		}
 		return;
 	}
@@ -3589,25 +3438,18 @@ gb_internal void check_asm_template_body(AsmCtx *asm_ctx, CheckerContext *ctx, E
 				if (is_preserve) {
 					// #preserve applies only to registers, not flags/memory.
 					error(clobber->value, "Expected a register for a '#preserve' specification, got '%.*s'", LIT(str));
-				} else if (str == "flags") {
-					// Deprecated bare-identifier spelling; `%flags` is the register form.
-					warning(clobber->value, "#clobber flags is deprecated; use '#clobber %%flags' instead");
-					if (ate->clobber_flags) {
-						error(clobber->value, "#clobber flags has already been defined");
-					}
-					ate->clobber_flags = true;
 				} else if (str == "memory") {
 					if (ate->clobber_memory) {
 						error(clobber->value, "#clobber memory has already been defined");
 					}
 					ate->clobber_memory = true;
 				} else {
-					error(clobber->value, "Expected either a register, 'flags', or 'memory' for a '#%.*s' specification, got '%.*s'", LIT(clobber->name.string), LIT(str));
+					error(clobber->value, "Expected either a register or 'memory' for a '#%.*s' specification, got '%.*s'", LIT(clobber->name.string), LIT(str));
 				}
 			case_end;
 			default:
 				error(clobber->value, "Expected a register%s for a '#%.*s' specification",
-				      is_preserve ? "" : ", 'flags', or 'memory'",
+				      is_preserve ? "" : " or 'memory'",
 				      LIT(clobber->name.string));
 				break;
 			}
@@ -3756,9 +3598,6 @@ gb_internal void check_asm_template_body(AsmCtx *asm_ctx, CheckerContext *ctx, E
 				                                        &cfg);
 				break;
 			}
-			case CheckMnemomic_PseudoMacroMnemonic:
-				all_instructions_good &= check_pseudo_macro_mnemonic(asm_ctx, entity, instr, slice_from_array(operands));
-				break;
 			}
 			cfg.saw_any_instructions |= res != CheckMnemomic_Invalid;
 
@@ -3990,7 +3829,6 @@ gb_internal void check_asm_template_from_entity(CheckerContext *c, Entity *e, De
 	}
 	switch (build_context.metrics.arch) {
 	case TargetArch_amd64:
-	case TargetArch_riscv64:
 	case TargetArch_arm64:
 		check_asm_template_body_later(c, e);
 		break;
@@ -4017,8 +3855,6 @@ gb_internal void check_asm_template_body_from_entity(CheckerContext *c, Entity *
 
 	if (build_context.metrics.arch == TargetArch_amd64) {
 		check_asm_template_body(&g_asm_amd64, &ctx, e, d);
-	} else if (build_context.metrics.arch == TargetArch_riscv64) {
-		check_asm_template_body(&g_asm_riscv, &ctx, e, d);
 	} else if (build_context.metrics.arch == TargetArch_arm64) {
 		check_asm_template_body(&g_asm_arm64, &ctx, e, d);
 	} else {

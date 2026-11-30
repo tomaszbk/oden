@@ -7,13 +7,8 @@ import "core:os"
 import "core:strings"
 import "core:testing"
 
-when ODIN_OS == .Windows {
-	@(private="file") SPLIT_INPUT  :: `a;"b;c";;d`
-	@(private="file") SPLIT_SECOND :: "b;c"
-} else {
-	@(private="file") SPLIT_INPUT  :: `a:"b:c"::d`
-	@(private="file") SPLIT_SECOND :: "b:c"
-}
+@(private="file") SPLIT_INPUT  :: `a:"b:c"::d`
+@(private="file") SPLIT_SECOND :: "b:c"
 
 @(private="file")
 Failing_Allocator :: struct {
@@ -494,19 +489,9 @@ test_leaks_pipe :: proc(t: ^testing.T) {
 
 @(test)
 test_leaks_process_exec_env :: proc(t: ^testing.T) {
-	when ODIN_OS == .Windows {
-		command  := []string{"cmd.exe", "/d", "/c", "echo %ODIN_LEAKS_ENV%"}
-		expected := "leaks\r\n"
-		root     := os.get_env("SystemRoot", context.allocator)
-		defer delete(root)
-		system_root := strings.concatenate({"SystemRoot=", root})
-		defer delete(system_root)
-		env := []string{"ODIN_LEAKS_ENV=leaks", system_root}
-	} else {
-		command  := []string{"sh", "-c", "echo $ODIN_LEAKS_ENV"}
-		expected := "leaks\n"
-		env      := []string{"ODIN_LEAKS_ENV=leaks"}
-	}
+	command  := []string{"sh", "-c", "echo $ODIN_LEAKS_ENV"}
+	expected := "leaks\n"
+	env      := []string{"ODIN_LEAKS_ENV=leaks"}
 	state, stdout, stderr, err := os.process_exec({
 		command = command,
 		env     = env,
@@ -526,15 +511,7 @@ test_leaks_process_exec_env :: proc(t: ^testing.T) {
 
 @(test)
 test_leaks_process_exec_oom :: proc(t: ^testing.T) {
-	when ODIN_OS == .Windows {
-		c := Exec_Case{command = []string{"cmd.exe", "/d", "/c", "echo leaks"}, expected = "leaks\r\n"}
-	} else {
-		c := Exec_Case{command = []string{"sh", "-c", "echo leaks"}, expected = "leaks\n"}
-	}
+	c := Exec_Case{command = []string{"sh", "-c", "echo leaks"}, expected = "leaks\n"}
 	sweep(t, case_process_exec, &c)
 }
-when ODIN_OS == .Windows {
-	@(private="file") ENV_SET :: "SystemRoot"
-} else {
-	@(private="file") ENV_SET :: "HOME"
-}
+@(private="file") ENV_SET :: "HOME"

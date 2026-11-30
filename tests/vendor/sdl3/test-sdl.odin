@@ -14,11 +14,7 @@ test_sdl :: proc(t: ^testing.T) {
 	linked := SDL.GetVersion()
 	major, minor, micro := SDL.VERSIONNUM_MAJOR(linked), SDL.VERSIONNUM_MINOR(linked), SDL.VERSIONNUM_MICRO(linked)
 	log.infof("VERSION SDL3 %v.%v.%v", major, minor, micro)
-	when ODIN_OS == .Windows {
-		got      := [3]int{int(major), int(minor), int(micro)}
-		bindings := [3]int{SDL.MAJOR_VERSION, SDL.MINOR_VERSION, SDL.MICRO_VERSION}
-		testing.expectf(t, got == bindings, "the SDL3 DLL is %v but the bindings are for %v", got, bindings)
-	}
+
 
 	revision := SDL.GetRevision()
 	testing.expect(t, revision != nil)

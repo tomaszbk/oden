@@ -609,12 +609,6 @@ gb_internal void check_type_decl(CheckerContext *ctx, Entity *e, Ast *init_expr,
 			error(e->token, "@(objc_implement) may only be applied when the @(objc_class) attribute is also applied");
 		}
 
-		if (ac.raddbg_type_view) {
-			RaddbgTypeView type_view = {};
-			type_view.type = e->type;
-			type_view.view = ac.raddbg_type_view_string;
-			mpsc_enqueue(&ctx->info->raddbg_type_views_queue, type_view);
-		}
 	}
 
 
@@ -1248,12 +1242,6 @@ gb_internal void check_target_feature_attributes(AttributeContext &ac, Entity *e
 			entity->flags |= EntityFlag_Disabled;
 		}
 	} else if (ac.enable_target_feature.len != 0) {
-
-		// NOTE: disallow wasm, features on that arch are always global to the module.
-		if (is_arch_wasm()) {
-			error(entity->token, "@(enable_target_feature=\"...\") is not allowed on wasm, features for wasm must be declared globally");
-		}
-
 		pt->enable_target_feature = ac.enable_target_feature;
 		String invalid;
 		if (!check_target_feature_is_valid_globally(ac.enable_target_feature, &invalid)) {
@@ -1297,7 +1285,7 @@ gb_internal void check_link_name_uses(Checker *c) {
 			continue;
 		}
 		String name = u->name;
-		bool is_entry_name = name == "main" || (name == "wmain" && build_context.metrics.os == TargetOs_windows);
+		bool is_entry_name = name == "main";
 		if (is_entry_name && u->kind != LinkNameUse_Variable) {
 			if (u->kind == LinkNameUse_ForeignProcedure || u->entity->pkg->kind != Package_Runtime) {
 				error(u->decl->proc_lit, "The link name '%.*s' is reserved for internal use", LIT(name));
@@ -1744,10 +1732,7 @@ gb_internal void check_proc_decl(CheckerContext *ctx, Entity *e, DeclInfo *d) {
 		e->Procedure.link_name = name;
 		e->Procedure.foreign_library = foreign_library;
 
-		if (is_arch_wasm() && foreign_library != nullptr) {
-			// NOTE(bill): this must be delayed because the foreign import paths might not be evaluated yet until much later
-			mpsc_enqueue(&ctx->info->foreign_decls_to_check, e);
-		} else if (!e->Procedure.is_objc_impl_or_import) {
+		if (!e->Procedure.is_objc_impl_or_import) {
 			check_foreign_procedure(ctx, e, d);
 		}
 	} else {
@@ -1802,11 +1787,6 @@ gb_internal void check_global_variable_decl(CheckerContext *ctx, Entity *e, Ast 
 	}
 	ac.link_name = handle_link_name(ctx, e->token, ac.link_name, ac.link_prefix, ac.link_suffix);
 
-	if (is_arch_wasm() && e->Variable.thread_local_model.len != 0) {
-		e->Variable.thread_local_model.len = 0;
-		// NOTE(bill): ignore this message for the time being
-		// error(e->token, "@(thread_local) is not supported for this target platform");
-	}
 	if(build_context.no_thread_local) {
 		e->Variable.thread_local_model.len = 0;
 	}
@@ -1836,9 +1816,6 @@ gb_internal void check_global_variable_decl(CheckerContext *ctx, Entity *e, Ast 
 			error(e->token, "A foreign variable declaration cannot have a default value");
 		}
 		init_entity_foreign_library(ctx, e);
-		if (is_arch_wasm() && e->Variable.foreign_library != nullptr) {
-			error(e->token, "A foreign variable declaration can not be scoped to a module and must be declared in a 'foreign {' (without a library) block");
-		}
 	}
 	if (ac.link_name.len > 0) {
 		e->Variable.link_name = ac.link_name;

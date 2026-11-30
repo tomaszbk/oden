@@ -1,4 +1,4 @@
-#+build darwin, netbsd, freebsd, openbsd
+#+build darwin
 #+private
 package mem_virtual
 

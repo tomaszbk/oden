@@ -192,17 +192,6 @@ gb_internal void init_keyword_hash_table(void) {
 		add_keyword_hash_entry(token_strings[kind], cast(TokenKind)kind);
 	}
 
-	static struct {
-		String s;
-		TokenKind kind;
-	} const legacy_keywords[] = {
-		{str_lit("notin"), Token_not_in},
-	};
-
-	for (i32 i = 0; i < gb_count_of(legacy_keywords); i++) {
-		add_keyword_hash_entry(legacy_keywords[i].s, legacy_keywords[i].kind);
-	}
-
 	GB_ASSERT(max_keyword_size < 16);
 }
 

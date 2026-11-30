@@ -1,4 +1,3 @@
-#+build !js
 package image
 
 import "base:runtime"

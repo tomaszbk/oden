@@ -3,13 +3,8 @@ package sdl2
 import "core:c"
 import vk "vendor:vulkan"
 
-when ODIN_OS == .Windows {
-	@(ignore_duplicates)
-	foreign import lib "SDL2.lib"
-} else {
-	@(ignore_duplicates)
-	foreign import lib "system:SDL2"
-}
+@(ignore_duplicates)
+foreign import lib "system:SDL2"
 
 VkInstance   :: vk.Instance
 VkSurfaceKHR :: vk.SurfaceKHR

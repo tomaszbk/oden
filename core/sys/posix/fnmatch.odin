@@ -1,4 +1,3 @@
-#+build darwin, linux, openbsd, freebsd, netbsd
 package posix
 
 import "core:c"
@@ -47,7 +46,7 @@ FNM_Flag_Bits :: enum c.int {
 FNM_Flags :: bit_set[FNM_Flag_Bits; c.int]
 
 // Bionic (Android) uses the BSD values.
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD || ODIN_PLATFORM_SUBTARGET == .Android {
+when ODIN_OS == .Darwin {
 
 	FNM_NOMATCH  :: 1
 
@@ -55,7 +54,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 	FNM_PERIOD   :: 0x04
 	FNM_NOESCAPE :: 0x01
 
-} else when ODIN_OS == .Linux {
+} else {
 
 	FNM_NOMATCH  :: 1
 

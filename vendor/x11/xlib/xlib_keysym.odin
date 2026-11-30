@@ -1,4 +1,4 @@
-#+build linux, freebsd, openbsd
+#+build linux
 package xlib
 
 KeySym :: enum uint {

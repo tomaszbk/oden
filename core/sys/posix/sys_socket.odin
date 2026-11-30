@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -322,13 +321,9 @@ Sock_Option :: enum c.int {
 	TYPE       = SO_TYPE,
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LSOCKET :: "__socket30"
-} else {
-	@(private) LSOCKET :: "socket"
-}
+@(private) LSOCKET :: "socket"
 
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD || ODIN_OS == .Linux {
+when ODIN_OS == .Darwin || ODIN_OS == .Linux {
 
 	socklen_t :: distinct c.uint
 
@@ -353,12 +348,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 	}
 
 
-	when ODIN_OS == .OpenBSD {
-		@(private)
-		_SS_PAD1SIZE :: 6
-		@(private)
-		_SS_PAD2SIZE :: 240
-	} else when ODIN_OS == .Linux {
+	when ODIN_OS == .Linux {
 		@(private)
 		_SS_SIZE :: 128
 		@(private)
@@ -488,13 +478,8 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 		SO_LINGER     :: 13
 
 		// Bionic keeps the old values: the new ones need Linux 5.1, and Android still runs older kernels.
-		when ODIN_PLATFORM_SUBTARGET == .Android {
-			SO_RCVTIMEO :: 20
-			SO_SNDTIMEO :: 21
-		} else {
-			SO_RCVTIMEO :: 66
-			SO_SNDTIMEO :: 67
-		}
+		SO_RCVTIMEO :: 66
+		SO_SNDTIMEO :: 67
 	} else {
 		SOL_SOCKET :: 0xffff
 
@@ -512,23 +497,9 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 		SO_SNDLOWAT   :: 0x1003
 		SO_TYPE       :: 0x1008
 
-		when ODIN_OS == .Darwin {
-			SO_LINGER   :: 0x1080
-			SO_RCVTIMEO :: 0x1006
-			SO_SNDTIMEO :: 0x1005
-		} else when ODIN_OS == .FreeBSD {
-			SO_LINGER   :: 0x0080
-			SO_RCVTIMEO :: 0x1006
-			SO_SNDTIMEO :: 0x1005
-		} else when ODIN_OS == .NetBSD {
-			SO_LINGER   :: 0x0080
-			SO_RCVTIMEO :: 0x100c
-			SO_SNDTIMEO :: 0x100b
-		} else when ODIN_OS == .OpenBSD {
-			SO_LINGER   :: 0x0080
-			SO_RCVTIMEO :: 0x1006
-			SO_SNDTIMEO :: 0x1005
-		}
+		SO_LINGER   :: 0x1080
+		SO_RCVTIMEO :: 0x1006
+		SO_SNDTIMEO :: 0x1005
 	}
 
 	// The maximum backlog queue length for listen().
@@ -552,13 +523,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 		MSG_TRUNC     :: 0x10
 		MSG_WAITALL   :: 0x40
 
-		when ODIN_OS == .Darwin {
-			MSG_NOSIGNAL :: 0x80000
-		} else when ODIN_OS == .FreeBSD {
-			MSG_NOSIGNAL :: 0x00020000
-		} else when ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD {
-			MSG_NOSIGNAL :: 0x0400
-		}
+		MSG_NOSIGNAL :: 0x80000
 	}
 
 	AF_INET :: 2
@@ -566,11 +531,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 
 	when ODIN_OS == .Darwin {
 		AF_INET6 :: 30
-	} else when ODIN_OS == .FreeBSD {
-		AF_INET6 :: 28
-	} else when ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD {
-		AF_INET6 :: 24
-	} else when ODIN_OS == .Linux {
+	} else {
 		AF_INET6 :: 10
 	}
 

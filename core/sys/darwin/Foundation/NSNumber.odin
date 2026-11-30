@@ -723,55 +723,53 @@ foreign lib {
 	@(objc_type=NumberFormatter, objc_selector="setPartialStringValidationEnabled:", objc_name="setPartialStringValidationEnabled")
 	NumberFormatter_setPartialStringValidationEnabled :: proc(self: ^NumberFormatter, partialStringValidationEnabled: bool) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=NumberFormatter, objc_selector="hasThousandSeparators", objc_name="hasThousandSeparators")
-		NumberFormatter_hasThousandSeparators :: proc(self: ^NumberFormatter) -> bool ---
+	@(objc_type=NumberFormatter, objc_selector="hasThousandSeparators", objc_name="hasThousandSeparators")
+	NumberFormatter_hasThousandSeparators :: proc(self: ^NumberFormatter) -> bool ---
 
-		@(objc_type=NumberFormatter, objc_selector="setHasThousandSeparators:", objc_name="setHasThousandSeparators")
-		NumberFormatter_setHasThousandSeparators :: proc(self: ^NumberFormatter, hasThousandSeparators: bool) ---
+	@(objc_type=NumberFormatter, objc_selector="setHasThousandSeparators:", objc_name="setHasThousandSeparators")
+	NumberFormatter_setHasThousandSeparators :: proc(self: ^NumberFormatter, hasThousandSeparators: bool) ---
 
-		@(objc_type=NumberFormatter, objc_selector="thousandSeparator", objc_name="thousandSeparator")
-		NumberFormatter_thousandSeparator :: proc(self: ^NumberFormatter) -> ^String ---
+	@(objc_type=NumberFormatter, objc_selector="thousandSeparator", objc_name="thousandSeparator")
+	NumberFormatter_thousandSeparator :: proc(self: ^NumberFormatter) -> ^String ---
 
-		@(objc_type=NumberFormatter, objc_selector="setThousandSeparator:", objc_name="setThousandSeparator")
-		NumberFormatter_setThousandSeparator :: proc(self: ^NumberFormatter, thousandSeparator: ^String) ---
+	@(objc_type=NumberFormatter, objc_selector="setThousandSeparator:", objc_name="setThousandSeparator")
+	NumberFormatter_setThousandSeparator :: proc(self: ^NumberFormatter, thousandSeparator: ^String) ---
 
-		@(objc_type=NumberFormatter, objc_selector="localizesFormat", objc_name="localizesFormat")
-		NumberFormatter_localizesFormat :: proc(self: ^NumberFormatter) -> bool ---
+	@(objc_type=NumberFormatter, objc_selector="localizesFormat", objc_name="localizesFormat")
+	NumberFormatter_localizesFormat :: proc(self: ^NumberFormatter) -> bool ---
 
-		@(objc_type=NumberFormatter, objc_selector="setLocalizesFormat:", objc_name="setLocalizesFormat")
-		NumberFormatter_setLocalizesFormat :: proc(self: ^NumberFormatter, localizesFormat: bool) ---
+	@(objc_type=NumberFormatter, objc_selector="setLocalizesFormat:", objc_name="setLocalizesFormat")
+	NumberFormatter_setLocalizesFormat :: proc(self: ^NumberFormatter, localizesFormat: bool) ---
 
-		@(objc_type=NumberFormatter, objc_selector="format", objc_name="format")
-		NumberFormatter_format :: proc(self: ^NumberFormatter) -> ^String ---
+	@(objc_type=NumberFormatter, objc_selector="format", objc_name="format")
+	NumberFormatter_format :: proc(self: ^NumberFormatter) -> ^String ---
 
-		@(objc_type=NumberFormatter, objc_selector="setFormat:", objc_name="setFormat")
-		NumberFormatter_setFormat :: proc(self: ^NumberFormatter, format: ^String) ---
+	@(objc_type=NumberFormatter, objc_selector="setFormat:", objc_name="setFormat")
+	NumberFormatter_setFormat :: proc(self: ^NumberFormatter, format: ^String) ---
 
-		@(objc_type=NumberFormatter, objc_selector="attributedStringForZero", objc_name="attributedStringForZero")
-		NumberFormatter_attributedStringForZero :: proc(self: ^NumberFormatter) -> ^AttributedString ---
+	@(objc_type=NumberFormatter, objc_selector="attributedStringForZero", objc_name="attributedStringForZero")
+	NumberFormatter_attributedStringForZero :: proc(self: ^NumberFormatter) -> ^AttributedString ---
 
-		@(objc_type=NumberFormatter, objc_selector="setAttributedStringForZero:", objc_name="setAttributedStringForZero")
-		NumberFormatter_setAttributedStringForZero :: proc(self: ^NumberFormatter, attributedStringForZero: ^AttributedString) ---
+	@(objc_type=NumberFormatter, objc_selector="setAttributedStringForZero:", objc_name="setAttributedStringForZero")
+	NumberFormatter_setAttributedStringForZero :: proc(self: ^NumberFormatter, attributedStringForZero: ^AttributedString) ---
 
-		@(objc_type=NumberFormatter, objc_selector="attributedStringForNil", objc_name="attributedStringForNil")
-		NumberFormatter_attributedStringForNil :: proc(self: ^NumberFormatter) -> ^AttributedString ---
+	@(objc_type=NumberFormatter, objc_selector="attributedStringForNil", objc_name="attributedStringForNil")
+	NumberFormatter_attributedStringForNil :: proc(self: ^NumberFormatter) -> ^AttributedString ---
 
-		@(objc_type=NumberFormatter, objc_selector="setAttributedStringForNil:", objc_name="setAttributedStringForNil")
-		NumberFormatter_setAttributedStringForNil :: proc(self: ^NumberFormatter, attributedStringForNil: ^AttributedString) ---
+	@(objc_type=NumberFormatter, objc_selector="setAttributedStringForNil:", objc_name="setAttributedStringForNil")
+	NumberFormatter_setAttributedStringForNil :: proc(self: ^NumberFormatter, attributedStringForNil: ^AttributedString) ---
 
-		@(objc_type=NumberFormatter, objc_selector="attributedStringForNotANumber", objc_name="attributedStringForNotANumber")
-		NumberFormatter_attributedStringForNotANumber :: proc(self: ^NumberFormatter) -> ^AttributedString ---
+	@(objc_type=NumberFormatter, objc_selector="attributedStringForNotANumber", objc_name="attributedStringForNotANumber")
+	NumberFormatter_attributedStringForNotANumber :: proc(self: ^NumberFormatter) -> ^AttributedString ---
 
-		@(objc_type=NumberFormatter, objc_selector="setAttributedStringForNotANumber:", objc_name="setAttributedStringForNotANumber")
-		NumberFormatter_setAttributedStringForNotANumber :: proc(self: ^NumberFormatter, attributedStringForNotANumber: ^AttributedString) ---
+	@(objc_type=NumberFormatter, objc_selector="setAttributedStringForNotANumber:", objc_name="setAttributedStringForNotANumber")
+	NumberFormatter_setAttributedStringForNotANumber :: proc(self: ^NumberFormatter, attributedStringForNotANumber: ^AttributedString) ---
 
-		@(objc_type=NumberFormatter, objc_selector="roundingBehavior", objc_name="roundingBehavior")
-		NumberFormatter_roundingBehavior :: proc(self: ^NumberFormatter) -> ^DecimalNumberHandler ---
+	@(objc_type=NumberFormatter, objc_selector="roundingBehavior", objc_name="roundingBehavior")
+	NumberFormatter_roundingBehavior :: proc(self: ^NumberFormatter) -> ^DecimalNumberHandler ---
 
-		@(objc_type=NumberFormatter, objc_selector="setRoundingBehavior:", objc_name="setRoundingBehavior")
-		NumberFormatter_setRoundingBehavior :: proc(self: ^NumberFormatter, roundingBehavior: ^DecimalNumberHandler) ---
-	}
+	@(objc_type=NumberFormatter, objc_selector="setRoundingBehavior:", objc_name="setRoundingBehavior")
+	NumberFormatter_setRoundingBehavior :: proc(self: ^NumberFormatter, roundingBehavior: ^DecimalNumberHandler) ---
 }
 
 

@@ -83,25 +83,23 @@ foreign lib {
 	@(link_name="kCMTimeMappingTargetKey")
 	kTimeMappingTargetKey: CF.StringRef
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="kCMSEncoderDigestAlgorithmSHA1")
-		kSEncoderDigestAlgorithmSHA1: CF.StringRef
+	@(link_name="kCMSEncoderDigestAlgorithmSHA1")
+	kSEncoderDigestAlgorithmSHA1: CF.StringRef
 
-		@(link_name="kCMSEncoderDigestAlgorithmSHA256")
-		kSEncoderDigestAlgorithmSHA256: CF.StringRef
+	@(link_name="kCMSEncoderDigestAlgorithmSHA256")
+	kSEncoderDigestAlgorithmSHA256: CF.StringRef
 
-		@(link_name="kCMMInitializeLinkProfileProcName")
-		kMInitializeLinkProfileProcName: CF.StringRef
+	@(link_name="kCMMInitializeLinkProfileProcName")
+	kMInitializeLinkProfileProcName: CF.StringRef
 
-		@(link_name="kCMMInitializeTransformProcName")
-		kMInitializeTransformProcName: CF.StringRef
+	@(link_name="kCMMInitializeTransformProcName")
+	kMInitializeTransformProcName: CF.StringRef
 
-		@(link_name="kCMMApplyTransformProcName")
-		kMApplyTransformProcName: CF.StringRef
+	@(link_name="kCMMApplyTransformProcName")
+	kMApplyTransformProcName: CF.StringRef
 
-		@(link_name="kCMMCreateTransformPropertyProcName")
-		kMCreateTransformPropertyProcName: CF.StringRef
-	}
+	@(link_name="kCMMCreateTransformPropertyProcName")
+	kMCreateTransformPropertyProcName: CF.StringRef
 
 	@(link_name="kCMFormatDescriptionExtension_OriginalCompressionSettings")
 	kFormatDescriptionExtension_OriginalCompressionSettings: CF.StringRef
@@ -1291,133 +1289,131 @@ foreign lib {
 	@(link_name="CMTimeMappingShow")
 	TimeMappingShow :: proc(mapping: TimeMapping) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="CMSDecoderGetTypeID")
-		SDecoderGetTypeID :: proc() -> CF.TypeID ---
+	@(link_name="CMSDecoderGetTypeID")
+	SDecoderGetTypeID :: proc() -> CF.TypeID ---
 
-		@(link_name="CMSDecoderCreate")
-		SDecoderCreate :: proc(cmsDecoderOut: ^SDecoderRef) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCreate")
+	SDecoderCreate :: proc(cmsDecoderOut: ^SDecoderRef) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderUpdateMessage")
-		SDecoderUpdateMessage :: proc(cmsDecoder: SDecoderRef, msgBytes: rawptr, msgBytesLen: cffi.size_t) -> CF.OSStatus ---
+	@(link_name="CMSDecoderUpdateMessage")
+	SDecoderUpdateMessage :: proc(cmsDecoder: SDecoderRef, msgBytes: rawptr, msgBytesLen: cffi.size_t) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderFinalizeMessage")
-		SDecoderFinalizeMessage :: proc(cmsDecoder: SDecoderRef) -> CF.OSStatus ---
+	@(link_name="CMSDecoderFinalizeMessage")
+	SDecoderFinalizeMessage :: proc(cmsDecoder: SDecoderRef) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderSetDetachedContent")
-		SDecoderSetDetachedContent :: proc(cmsDecoder: SDecoderRef, detachedContent: CF.DataRef) -> CF.OSStatus ---
+	@(link_name="CMSDecoderSetDetachedContent")
+	SDecoderSetDetachedContent :: proc(cmsDecoder: SDecoderRef, detachedContent: CF.DataRef) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderCopyDetachedContent")
-		SDecoderCopyDetachedContent :: proc(cmsDecoder: SDecoderRef, detachedContentOut: ^CF.DataRef) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCopyDetachedContent")
+	SDecoderCopyDetachedContent :: proc(cmsDecoder: SDecoderRef, detachedContentOut: ^CF.DataRef) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderSetSearchKeychain")
-		SDecoderSetSearchKeychain :: proc(cmsDecoder: SDecoderRef, keychainOrArray: CF.TypeRef) -> CF.OSStatus ---
+	@(link_name="CMSDecoderSetSearchKeychain")
+	SDecoderSetSearchKeychain :: proc(cmsDecoder: SDecoderRef, keychainOrArray: CF.TypeRef) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderGetNumSigners")
-		SDecoderGetNumSigners :: proc(cmsDecoder: SDecoderRef, numSignersOut: ^cffi.size_t) -> CF.OSStatus ---
+	@(link_name="CMSDecoderGetNumSigners")
+	SDecoderGetNumSigners :: proc(cmsDecoder: SDecoderRef, numSignersOut: ^cffi.size_t) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderCopySignerStatus")
-		SDecoderCopySignerStatus :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, policyOrArray: CF.TypeRef, evaluateSecTrust: CF.Boolean, signerStatusOut: ^SSignerStatus, secTrustOut: ^Sec.SecTrustRef, certVerifyResultCodeOut: ^CF.OSStatus) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCopySignerStatus")
+	SDecoderCopySignerStatus :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, policyOrArray: CF.TypeRef, evaluateSecTrust: CF.Boolean, signerStatusOut: ^SSignerStatus, secTrustOut: ^Sec.SecTrustRef, certVerifyResultCodeOut: ^CF.OSStatus) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderCopySignerEmailAddress")
-		SDecoderCopySignerEmailAddress :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, signerEmailAddressOut: ^CF.StringRef) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCopySignerEmailAddress")
+	SDecoderCopySignerEmailAddress :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, signerEmailAddressOut: ^CF.StringRef) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderCopySignerCert")
-		SDecoderCopySignerCert :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, signerCertOut: ^Sec.SecCertificateRef) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCopySignerCert")
+	SDecoderCopySignerCert :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, signerCertOut: ^Sec.SecCertificateRef) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderIsContentEncrypted")
-		SDecoderIsContentEncrypted :: proc(cmsDecoder: SDecoderRef, isEncryptedOut: ^CF.Boolean) -> CF.OSStatus ---
+	@(link_name="CMSDecoderIsContentEncrypted")
+	SDecoderIsContentEncrypted :: proc(cmsDecoder: SDecoderRef, isEncryptedOut: ^CF.Boolean) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderCopyEncapsulatedContentType")
-		SDecoderCopyEncapsulatedContentType :: proc(cmsDecoder: SDecoderRef, eContentTypeOut: ^CF.DataRef) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCopyEncapsulatedContentType")
+	SDecoderCopyEncapsulatedContentType :: proc(cmsDecoder: SDecoderRef, eContentTypeOut: ^CF.DataRef) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderCopyAllCerts")
-		SDecoderCopyAllCerts :: proc(cmsDecoder: SDecoderRef, certsOut: ^CF.ArrayRef) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCopyAllCerts")
+	SDecoderCopyAllCerts :: proc(cmsDecoder: SDecoderRef, certsOut: ^CF.ArrayRef) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderCopyContent")
-		SDecoderCopyContent :: proc(cmsDecoder: SDecoderRef, contentOut: ^CF.DataRef) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCopyContent")
+	SDecoderCopyContent :: proc(cmsDecoder: SDecoderRef, contentOut: ^CF.DataRef) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderCopySignerSigningTime")
-		SDecoderCopySignerSigningTime :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, signingTime: ^CF.CFAbsoluteTime) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCopySignerSigningTime")
+	SDecoderCopySignerSigningTime :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, signingTime: ^CF.CFAbsoluteTime) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderCopySignerTimestamp")
-		SDecoderCopySignerTimestamp :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, timestamp: ^CF.CFAbsoluteTime) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCopySignerTimestamp")
+	SDecoderCopySignerTimestamp :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, timestamp: ^CF.CFAbsoluteTime) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderCopySignerTimestampWithPolicy")
-		SDecoderCopySignerTimestampWithPolicy :: proc(cmsDecoder: SDecoderRef, timeStampPolicy: CF.TypeRef, signerIndex: cffi.size_t, timestamp: ^CF.CFAbsoluteTime) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCopySignerTimestampWithPolicy")
+	SDecoderCopySignerTimestampWithPolicy :: proc(cmsDecoder: SDecoderRef, timeStampPolicy: CF.TypeRef, signerIndex: cffi.size_t, timestamp: ^CF.CFAbsoluteTime) -> CF.OSStatus ---
 
-		@(link_name="CMSDecoderCopySignerTimestampCertificates")
-		SDecoderCopySignerTimestampCertificates :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, certificateRefs: ^CF.ArrayRef) -> CF.OSStatus ---
+	@(link_name="CMSDecoderCopySignerTimestampCertificates")
+	SDecoderCopySignerTimestampCertificates :: proc(cmsDecoder: SDecoderRef, signerIndex: cffi.size_t, certificateRefs: ^CF.ArrayRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderGetTypeID")
-		SEncoderGetTypeID :: proc() -> CF.TypeID ---
+	@(link_name="CMSEncoderGetTypeID")
+	SEncoderGetTypeID :: proc() -> CF.TypeID ---
 
-		@(link_name="CMSEncoderCreate")
-		SEncoderCreate :: proc(cmsEncoderOut: ^SEncoderRef) -> CF.OSStatus ---
+	@(link_name="CMSEncoderCreate")
+	SEncoderCreate :: proc(cmsEncoderOut: ^SEncoderRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderSetSignerAlgorithm")
-		SEncoderSetSignerAlgorithm :: proc(cmsEncoder: SEncoderRef, digestAlgorithm: CF.StringRef) -> CF.OSStatus ---
+	@(link_name="CMSEncoderSetSignerAlgorithm")
+	SEncoderSetSignerAlgorithm :: proc(cmsEncoder: SEncoderRef, digestAlgorithm: CF.StringRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderAddSigners")
-		SEncoderAddSigners :: proc(cmsEncoder: SEncoderRef, signerOrArray: CF.TypeRef) -> CF.OSStatus ---
+	@(link_name="CMSEncoderAddSigners")
+	SEncoderAddSigners :: proc(cmsEncoder: SEncoderRef, signerOrArray: CF.TypeRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderCopySigners")
-		SEncoderCopySigners :: proc(cmsEncoder: SEncoderRef, signersOut: ^CF.ArrayRef) -> CF.OSStatus ---
+	@(link_name="CMSEncoderCopySigners")
+	SEncoderCopySigners :: proc(cmsEncoder: SEncoderRef, signersOut: ^CF.ArrayRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderAddRecipients")
-		SEncoderAddRecipients :: proc(cmsEncoder: SEncoderRef, recipientOrArray: CF.TypeRef) -> CF.OSStatus ---
+	@(link_name="CMSEncoderAddRecipients")
+	SEncoderAddRecipients :: proc(cmsEncoder: SEncoderRef, recipientOrArray: CF.TypeRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderCopyRecipients")
-		SEncoderCopyRecipients :: proc(cmsEncoder: SEncoderRef, recipientsOut: ^CF.ArrayRef) -> CF.OSStatus ---
+	@(link_name="CMSEncoderCopyRecipients")
+	SEncoderCopyRecipients :: proc(cmsEncoder: SEncoderRef, recipientsOut: ^CF.ArrayRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderSetHasDetachedContent")
-		SEncoderSetHasDetachedContent :: proc(cmsEncoder: SEncoderRef, detachedContent: CF.Boolean) -> CF.OSStatus ---
+	@(link_name="CMSEncoderSetHasDetachedContent")
+	SEncoderSetHasDetachedContent :: proc(cmsEncoder: SEncoderRef, detachedContent: CF.Boolean) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderGetHasDetachedContent")
-		SEncoderGetHasDetachedContent :: proc(cmsEncoder: SEncoderRef, detachedContentOut: ^CF.Boolean) -> CF.OSStatus ---
+	@(link_name="CMSEncoderGetHasDetachedContent")
+	SEncoderGetHasDetachedContent :: proc(cmsEncoder: SEncoderRef, detachedContentOut: ^CF.Boolean) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderSetEncapsulatedContentType")
-		SEncoderSetEncapsulatedContentType :: proc(cmsEncoder: SEncoderRef, eContentType: ^Sec.cssm_data) -> CF.OSStatus ---
+	@(link_name="CMSEncoderSetEncapsulatedContentType")
+	SEncoderSetEncapsulatedContentType :: proc(cmsEncoder: SEncoderRef, eContentType: ^Sec.cssm_data) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderSetEncapsulatedContentTypeOID")
-		SEncoderSetEncapsulatedContentTypeOID :: proc(cmsEncoder: SEncoderRef, eContentTypeOID: CF.TypeRef) -> CF.OSStatus ---
+	@(link_name="CMSEncoderSetEncapsulatedContentTypeOID")
+	SEncoderSetEncapsulatedContentTypeOID :: proc(cmsEncoder: SEncoderRef, eContentTypeOID: CF.TypeRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderCopyEncapsulatedContentType")
-		SEncoderCopyEncapsulatedContentType :: proc(cmsEncoder: SEncoderRef, eContentTypeOut: ^CF.DataRef) -> CF.OSStatus ---
+	@(link_name="CMSEncoderCopyEncapsulatedContentType")
+	SEncoderCopyEncapsulatedContentType :: proc(cmsEncoder: SEncoderRef, eContentTypeOut: ^CF.DataRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderAddSupportingCerts")
-		SEncoderAddSupportingCerts :: proc(cmsEncoder: SEncoderRef, certOrArray: CF.TypeRef) -> CF.OSStatus ---
+	@(link_name="CMSEncoderAddSupportingCerts")
+	SEncoderAddSupportingCerts :: proc(cmsEncoder: SEncoderRef, certOrArray: CF.TypeRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderCopySupportingCerts")
-		SEncoderCopySupportingCerts :: proc(cmsEncoder: SEncoderRef, certsOut: ^CF.ArrayRef) -> CF.OSStatus ---
+	@(link_name="CMSEncoderCopySupportingCerts")
+	SEncoderCopySupportingCerts :: proc(cmsEncoder: SEncoderRef, certsOut: ^CF.ArrayRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderAddSignedAttributes")
-		SEncoderAddSignedAttributes :: proc(cmsEncoder: SEncoderRef, signedAttributes: SSignedAttributes) -> CF.OSStatus ---
+	@(link_name="CMSEncoderAddSignedAttributes")
+	SEncoderAddSignedAttributes :: proc(cmsEncoder: SEncoderRef, signedAttributes: SSignedAttributes) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderSetCertificateChainMode")
-		SEncoderSetCertificateChainMode :: proc(cmsEncoder: SEncoderRef, chainMode: SCertificateChainMode) -> CF.OSStatus ---
+	@(link_name="CMSEncoderSetCertificateChainMode")
+	SEncoderSetCertificateChainMode :: proc(cmsEncoder: SEncoderRef, chainMode: SCertificateChainMode) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderGetCertificateChainMode")
-		SEncoderGetCertificateChainMode :: proc(cmsEncoder: SEncoderRef, chainModeOut: ^SCertificateChainMode) -> CF.OSStatus ---
+	@(link_name="CMSEncoderGetCertificateChainMode")
+	SEncoderGetCertificateChainMode :: proc(cmsEncoder: SEncoderRef, chainModeOut: ^SCertificateChainMode) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderUpdateContent")
-		SEncoderUpdateContent :: proc(cmsEncoder: SEncoderRef, content: rawptr, contentLen: cffi.size_t) -> CF.OSStatus ---
+	@(link_name="CMSEncoderUpdateContent")
+	SEncoderUpdateContent :: proc(cmsEncoder: SEncoderRef, content: rawptr, contentLen: cffi.size_t) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderCopyEncodedContent")
-		SEncoderCopyEncodedContent :: proc(cmsEncoder: SEncoderRef, encodedContentOut: ^CF.DataRef) -> CF.OSStatus ---
+	@(link_name="CMSEncoderCopyEncodedContent")
+	SEncoderCopyEncodedContent :: proc(cmsEncoder: SEncoderRef, encodedContentOut: ^CF.DataRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncode")
-		SEncode :: proc(signers: CF.TypeRef, recipients: CF.TypeRef, eContentType: ^Sec.cssm_data, detachedContent: CF.Boolean, signedAttributes: SSignedAttributes, content: rawptr, contentLen: cffi.size_t, encodedContentOut: ^CF.DataRef) -> CF.OSStatus ---
+	@(link_name="CMSEncode")
+	SEncode :: proc(signers: CF.TypeRef, recipients: CF.TypeRef, eContentType: ^Sec.cssm_data, detachedContent: CF.Boolean, signedAttributes: SSignedAttributes, content: rawptr, contentLen: cffi.size_t, encodedContentOut: ^CF.DataRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncodeContent")
-		SEncodeContent :: proc(signers: CF.TypeRef, recipients: CF.TypeRef, eContentTypeOID: CF.TypeRef, detachedContent: CF.Boolean, signedAttributes: SSignedAttributes, content: rawptr, contentLen: cffi.size_t, encodedContentOut: ^CF.DataRef) -> CF.OSStatus ---
+	@(link_name="CMSEncodeContent")
+	SEncodeContent :: proc(signers: CF.TypeRef, recipients: CF.TypeRef, eContentTypeOID: CF.TypeRef, detachedContent: CF.Boolean, signedAttributes: SSignedAttributes, content: rawptr, contentLen: cffi.size_t, encodedContentOut: ^CF.DataRef) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderCopySignerTimestamp")
-		SEncoderCopySignerTimestamp :: proc(cmsEncoder: SEncoderRef, signerIndex: cffi.size_t, timestamp: ^CF.CFAbsoluteTime) -> CF.OSStatus ---
+	@(link_name="CMSEncoderCopySignerTimestamp")
+	SEncoderCopySignerTimestamp :: proc(cmsEncoder: SEncoderRef, signerIndex: cffi.size_t, timestamp: ^CF.CFAbsoluteTime) -> CF.OSStatus ---
 
-		@(link_name="CMSEncoderCopySignerTimestampWithPolicy")
-		SEncoderCopySignerTimestampWithPolicy :: proc(cmsEncoder: SEncoderRef, timeStampPolicy: CF.TypeRef, signerIndex: cffi.size_t, timestamp: ^CF.CFAbsoluteTime) -> CF.OSStatus ---
-	}
+	@(link_name="CMSEncoderCopySignerTimestampWithPolicy")
+	SEncoderCopySignerTimestampWithPolicy :: proc(cmsEncoder: SEncoderRef, timeStampPolicy: CF.TypeRef, signerIndex: cffi.size_t, timestamp: ^CF.CFAbsoluteTime) -> CF.OSStatus ---
 
 	@(link_name="CMFormatDescriptionCreate")
 	FormatDescriptionCreate :: proc(allocator: CF.AllocatorRef, mediaType: MediaType, mediaSubType: CF.FourCharCode, extensions: CF.DictionaryRef, formatDescriptionOut: ^FormatDescriptionRef) -> CF.OSStatus ---
@@ -2385,30 +2381,26 @@ foreign lib {
 	@(link_name="CMAudioClockCreate")
 	AudioClockCreate :: proc(allocator: CF.AllocatorRef, clockOut: ^ClockRef) -> CF.OSStatus ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="CMAudioDeviceClockCreate")
-		AudioDeviceClockCreate :: proc(allocator: CF.AllocatorRef, deviceUID: CF.StringRef, clockOut: ^ClockRef) -> CF.OSStatus ---
+	@(link_name="CMAudioDeviceClockCreate")
+	AudioDeviceClockCreate :: proc(allocator: CF.AllocatorRef, deviceUID: CF.StringRef, clockOut: ^ClockRef) -> CF.OSStatus ---
 
-		@(link_name="CMAudioDeviceClockCreateFromAudioDeviceID")
-		AudioDeviceClockCreateFromAudioDeviceID :: proc(allocator: CF.AllocatorRef, deviceID: AT.DeviceID, clockOut: ^ClockRef) -> CF.OSStatus ---
+	@(link_name="CMAudioDeviceClockCreateFromAudioDeviceID")
+	AudioDeviceClockCreateFromAudioDeviceID :: proc(allocator: CF.AllocatorRef, deviceID: AT.DeviceID, clockOut: ^ClockRef) -> CF.OSStatus ---
 
-		@(link_name="CMAudioDeviceClockSetAudioDeviceUID")
-		AudioDeviceClockSetAudioDeviceUID :: proc(clock: ClockRef, deviceUID: CF.StringRef) -> CF.OSStatus ---
+	@(link_name="CMAudioDeviceClockSetAudioDeviceUID")
+	AudioDeviceClockSetAudioDeviceUID :: proc(clock: ClockRef, deviceUID: CF.StringRef) -> CF.OSStatus ---
 
-		@(link_name="CMAudioDeviceClockSetAudioDeviceID")
-		AudioDeviceClockSetAudioDeviceID :: proc(clock: ClockRef, deviceID: AT.DeviceID) -> CF.OSStatus ---
+	@(link_name="CMAudioDeviceClockSetAudioDeviceID")
+	AudioDeviceClockSetAudioDeviceID :: proc(clock: ClockRef, deviceID: AT.DeviceID) -> CF.OSStatus ---
 
-		@(link_name="CMAudioDeviceClockGetAudioDevice")
-		AudioDeviceClockGetAudioDevice :: proc(clock: ClockRef, deviceUIDOut: ^CF.StringRef, deviceIDOut: ^AT.DeviceID, trackingDefaultDeviceOut: ^CF.Boolean) -> CF.OSStatus ---
-	}
+	@(link_name="CMAudioDeviceClockGetAudioDevice")
+	AudioDeviceClockGetAudioDevice :: proc(clock: ClockRef, deviceUIDOut: ^CF.StringRef, deviceIDOut: ^AT.DeviceID, trackingDefaultDeviceOut: ^CF.Boolean) -> CF.OSStatus ---
 }
 
 
 
 ASK                             :: 22
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	BITMAPCALLBACKPROCPTR_DEFINED   :: 1
-}
+BITMAPCALLBACKPROCPTR_DEFINED   :: 1
 TIMEBASE_USE_SOURCE_TERMINOLOGY :: 1
 kPersistentTrackID_Invalid                                      :: 0
 kFormatDescriptionError_InvalidParameter                        :: -12710
@@ -2670,54 +2662,52 @@ PersistentTrackID :: cffi.int32_t
 TimeValue :: cffi.int64_t
 TimeScale :: cffi.int32_t
 TimeEpoch :: cffi.int64_t
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	SDecoderRef :: ^_CMSDecoder
-	SEncoderRef :: ^_CMSEncoder
-	IconRef :: ^OpaqueIconRef
-	ColorSyncMutableProfileRef :: ^CG.ColorSyncProfile
-	ColorSyncProfileIterateCallback :: proc "c" ( profileInfo: CF.DictionaryRef, userInfo: rawptr ) -> cffi.bool
-	ColorSyncTransformRef :: ^ColorSyncTransform
-	ColorSyncDataLayout :: cffi.uint32_t
-	ColorSyncCMMRef :: ^ColorSyncCMM
-	ColorSyncCMMIterateCallback :: proc "c" ( cmm: ColorSyncCMMRef, userInfo: rawptr ) -> cffi.bool
-	MInitializeLinkProfileProc :: proc "c" ( _0: ColorSyncMutableProfileRef, profileInfo: CF.ArrayRef, options: CF.DictionaryRef ) -> cffi.bool
-	MInitializeTransformProc :: proc "c" ( _0: ColorSyncTransformRef, profileInfo: CF.ArrayRef, options: CF.DictionaryRef ) -> cffi.bool
-	MApplyTransformProc :: proc "c" ( transform: ColorSyncTransformRef, width: cffi.size_t, height: cffi.size_t, dstPlanes: cffi.size_t, dst: ^rawptr, dstDepth: ColorSyncDataDepth, dstFormat: ColorSyncDataLayout, dstBytesPerRow: cffi.size_t, srcPlanes: cffi.size_t, src: ^rawptr, srcDepth: ColorSyncDataDepth, srcFormat: ColorSyncDataLayout, srcBytesPerRow: cffi.size_t, options: CF.DictionaryRef ) -> cffi.bool
-	MCreateTransformPropertyProc :: proc "c" ( transform: ColorSyncTransformRef, key: CF.TypeRef, options: CF.DictionaryRef ) -> CF.TypeRef
-	ColorSyncDeviceProfileIterateCallback :: proc "c" ( colorSyncDeviceProfileInfo: CF.DictionaryRef, userInfo: rawptr ) -> cffi.bool
-	XYZComponent :: CF.UInt16
-	ProfileMD5 :: [16]cffi.uchar
-	ProfileMD5Ptr :: ^ProfileMD5
-	_2ProfilePtr :: ^_2Profile
-	_2ProfileHandle :: ^^_2Profile
-	MultiFunctLutA2BType :: MultiFunctLutType
-	MultiFunctLutB2AType :: MultiFunctLutType
-	ProfileRef :: ^OpaqueCMProfileRef
-	WorldRef :: ^OpaqueCMWorldRef
-	DisplayIDType :: CF.UInt32
-	ChromaticAdaptation :: CF.UInt32
-	FlattenProcPtr :: proc "c" ( command: CF.SInt32, size: ^cffi.long, data: rawptr, refCon: rawptr ) -> CF.OSErr
-	FlattenUPP :: FlattenProcPtr
-	BitmapCallBackProcPtr :: proc "c" ( progress: CF.SInt32, refCon: rawptr ) -> CF.Boolean
-	BitmapCallBackUPP :: BitmapCallBackProcPtr
-	ConcatCallBackProcPtr :: proc "c" ( progress: CF.SInt32, refCon: rawptr ) -> CF.Boolean
-	ConcatCallBackUPP :: ConcatCallBackProcPtr
-	BitmapColorSpace :: CF.UInt32
-	ProfileIterateProcPtr :: proc "c" ( iterateData: ^ProfileIterateData, refCon: rawptr ) -> CF.OSErr
-	ProfileIterateUPP :: ProfileIterateProcPtr
-	MIterateProcPtr :: proc "c" ( iterateData: ^MInfo, refCon: rawptr ) -> CF.OSErr
-	MIterateUPP :: MIterateProcPtr
-	LabToLabProcPtr :: proc "c" ( L: ^cffi.float, a: ^cffi.float, b: ^cffi.float, refcon: rawptr )
-	DeviceState :: CF.UInt32
-	DeviceID :: CF.UInt32
-	DeviceProfileID :: CF.UInt32
-	DeviceClass :: CF.OSType
-	DeviceProfileScope :: DeviceScope
-	DeviceInfoPtr :: ^DeviceInfo
-	DeviceProfileArrayPtr :: ^DeviceProfileArray
-	IterateDeviceInfoProcPtr :: proc "c" ( deviceInfo: ^DeviceInfo, refCon: rawptr ) -> CF.OSErr
-	IterateDeviceProfileProcPtr :: proc "c" ( deviceInfo: ^DeviceInfo, profileInfo: ^NCMDeviceProfileInfo, refCon: rawptr ) -> CF.OSErr
-}
+SDecoderRef :: ^_CMSDecoder
+SEncoderRef :: ^_CMSEncoder
+IconRef :: ^OpaqueIconRef
+ColorSyncMutableProfileRef :: ^CG.ColorSyncProfile
+ColorSyncProfileIterateCallback :: proc "c" ( profileInfo: CF.DictionaryRef, userInfo: rawptr ) -> cffi.bool
+ColorSyncTransformRef :: ^ColorSyncTransform
+ColorSyncDataLayout :: cffi.uint32_t
+ColorSyncCMMRef :: ^ColorSyncCMM
+ColorSyncCMMIterateCallback :: proc "c" ( cmm: ColorSyncCMMRef, userInfo: rawptr ) -> cffi.bool
+MInitializeLinkProfileProc :: proc "c" ( _0: ColorSyncMutableProfileRef, profileInfo: CF.ArrayRef, options: CF.DictionaryRef ) -> cffi.bool
+MInitializeTransformProc :: proc "c" ( _0: ColorSyncTransformRef, profileInfo: CF.ArrayRef, options: CF.DictionaryRef ) -> cffi.bool
+MApplyTransformProc :: proc "c" ( transform: ColorSyncTransformRef, width: cffi.size_t, height: cffi.size_t, dstPlanes: cffi.size_t, dst: ^rawptr, dstDepth: ColorSyncDataDepth, dstFormat: ColorSyncDataLayout, dstBytesPerRow: cffi.size_t, srcPlanes: cffi.size_t, src: ^rawptr, srcDepth: ColorSyncDataDepth, srcFormat: ColorSyncDataLayout, srcBytesPerRow: cffi.size_t, options: CF.DictionaryRef ) -> cffi.bool
+MCreateTransformPropertyProc :: proc "c" ( transform: ColorSyncTransformRef, key: CF.TypeRef, options: CF.DictionaryRef ) -> CF.TypeRef
+ColorSyncDeviceProfileIterateCallback :: proc "c" ( colorSyncDeviceProfileInfo: CF.DictionaryRef, userInfo: rawptr ) -> cffi.bool
+XYZComponent :: CF.UInt16
+ProfileMD5 :: [16]cffi.uchar
+ProfileMD5Ptr :: ^ProfileMD5
+_2ProfilePtr :: ^_2Profile
+_2ProfileHandle :: ^^_2Profile
+MultiFunctLutA2BType :: MultiFunctLutType
+MultiFunctLutB2AType :: MultiFunctLutType
+ProfileRef :: ^OpaqueCMProfileRef
+WorldRef :: ^OpaqueCMWorldRef
+DisplayIDType :: CF.UInt32
+ChromaticAdaptation :: CF.UInt32
+FlattenProcPtr :: proc "c" ( command: CF.SInt32, size: ^cffi.long, data: rawptr, refCon: rawptr ) -> CF.OSErr
+FlattenUPP :: FlattenProcPtr
+BitmapCallBackProcPtr :: proc "c" ( progress: CF.SInt32, refCon: rawptr ) -> CF.Boolean
+BitmapCallBackUPP :: BitmapCallBackProcPtr
+ConcatCallBackProcPtr :: proc "c" ( progress: CF.SInt32, refCon: rawptr ) -> CF.Boolean
+ConcatCallBackUPP :: ConcatCallBackProcPtr
+BitmapColorSpace :: CF.UInt32
+ProfileIterateProcPtr :: proc "c" ( iterateData: ^ProfileIterateData, refCon: rawptr ) -> CF.OSErr
+ProfileIterateUPP :: ProfileIterateProcPtr
+MIterateProcPtr :: proc "c" ( iterateData: ^MInfo, refCon: rawptr ) -> CF.OSErr
+MIterateUPP :: MIterateProcPtr
+LabToLabProcPtr :: proc "c" ( L: ^cffi.float, a: ^cffi.float, b: ^cffi.float, refcon: rawptr )
+DeviceState :: CF.UInt32
+DeviceID :: CF.UInt32
+DeviceProfileID :: CF.UInt32
+DeviceClass :: CF.OSType
+DeviceProfileScope :: DeviceScope
+DeviceInfoPtr :: ^DeviceInfo
+DeviceProfileArrayPtr :: ^DeviceProfileArray
+IterateDeviceInfoProcPtr :: proc "c" ( deviceInfo: ^DeviceInfo, refCon: rawptr ) -> CF.OSErr
+IterateDeviceProfileProcPtr :: proc "c" ( deviceInfo: ^DeviceInfo, profileInfo: ^NCMDeviceProfileInfo, refCon: rawptr ) -> CF.OSErr
 FormatDescriptionRef :: ^opaqueCMFormatDescription
 MediaType :: CF.FourCharCode
 AudioCodecType :: CF.FourCharCode
@@ -2805,64 +2795,62 @@ TimeRoundingMethod :: enum cffi.uint {
 	Default                     = 1,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	SSignerStatus :: enum cffi.uint {
-		Unsigned             = 0,
-		Valid                = 1,
-		NeedsDetachedContent = 2,
-		InvalidSignature     = 3,
-		InvalidCert          = 4,
-		InvalidIndex         = 5,
-	}
-
-	SSignedAttributes :: enum cffi.uint {
-		None                          = 0,
-		SmimeCapabilities             = 1,
-		SmimeEncryptionKeyPrefs       = 2,
-		SmimeMSEncryptionKeyPrefs     = 4,
-		SigningTime                   = 8,
-		AppleCodesigningHashAgility   = 16,
-		AppleCodesigningHashAgilityV2 = 32,
-		AppleExpirationTime           = 64,
-	}
-
-	SCertificateChainMode :: enum cffi.uint {
-		None                = 0,
-		SignerOnly          = 1,
-		Chain               = 2,
-		ChainWithRoot       = 3,
-		ChainWithRootOrFail = 4,
-	}
-
-	ColorSyncDataDepth :: enum cffi.uint {
-		_1BitGamut            = 1,
-		_8BitInteger          = 2,
-		_16BitInteger         = 3,
-		_16BitFloat           = 4,
-		_32BitInteger         = 5,
-		_32BitNamedColorIndex = 6,
-		_32BitFloat           = 7,
-		_10BitInteger         = 8,
-	}
-
-	ColorSyncAlphaInfo :: enum cffi.uint {
-		None               = 0,
-		PremultipliedLast  = 1,
-		PremultipliedFirst = 2,
-		Last               = 3,
-		First              = 4,
-		NoneSkipLast       = 5,
-		NoneSkipFirst      = 6,
-	}
-
-	FloatBitmapFlag :: enum cffi.uint {
-		Alpha        = 0,
-		AlphaPremul  = 1,
-		RangeClipped = 2,
-	}
-
-	FloatBitmapFlags :: bit_set[FloatBitmapFlag; cffi.uint]
+SSignerStatus :: enum cffi.uint {
+	Unsigned             = 0,
+	Valid                = 1,
+	NeedsDetachedContent = 2,
+	InvalidSignature     = 3,
+	InvalidCert          = 4,
+	InvalidIndex         = 5,
 }
+
+SSignedAttributes :: enum cffi.uint {
+	None                          = 0,
+	SmimeCapabilities             = 1,
+	SmimeEncryptionKeyPrefs       = 2,
+	SmimeMSEncryptionKeyPrefs     = 4,
+	SigningTime                   = 8,
+	AppleCodesigningHashAgility   = 16,
+	AppleCodesigningHashAgilityV2 = 32,
+	AppleExpirationTime           = 64,
+}
+
+SCertificateChainMode :: enum cffi.uint {
+	None                = 0,
+	SignerOnly          = 1,
+	Chain               = 2,
+	ChainWithRoot       = 3,
+	ChainWithRootOrFail = 4,
+}
+
+ColorSyncDataDepth :: enum cffi.uint {
+	_1BitGamut            = 1,
+	_8BitInteger          = 2,
+	_16BitInteger         = 3,
+	_16BitFloat           = 4,
+	_32BitInteger         = 5,
+	_32BitNamedColorIndex = 6,
+	_32BitFloat           = 7,
+	_10BitInteger         = 8,
+}
+
+ColorSyncAlphaInfo :: enum cffi.uint {
+	None               = 0,
+	PremultipliedLast  = 1,
+	PremultipliedFirst = 2,
+	Last               = 3,
+	First              = 4,
+	NoneSkipLast       = 5,
+	NoneSkipFirst      = 6,
+}
+
+FloatBitmapFlag :: enum cffi.uint {
+	Alpha        = 0,
+	AlphaPremul  = 1,
+	RangeClipped = 2,
+}
+
+FloatBitmapFlags :: bit_set[FloatBitmapFlag; cffi.uint]
 
 TagError :: enum cffi.int {
 	ParamErr         = -15730,
@@ -2954,597 +2942,595 @@ TimeMapping :: struct #align (4) {
 	target: TimeRange,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	_CMSDecoder :: struct {}
-
-	_CMSEncoder :: struct {}
-
-	OpaqueIconRef :: struct {}
-
-	ColorSyncMD5 :: struct #packed {
-		digest: [16]cffi.uint8_t,
-	}
-
-	ColorSyncTransform :: struct {}
-
-	ColorSyncCMM :: struct {}
-
-	DateTime :: struct #align (2) {
-		year:          CF.UInt16,
-		month:         CF.UInt16,
-		dayOfTheMonth: CF.UInt16,
-		hours:         CF.UInt16,
-		minutes:       CF.UInt16,
-		seconds:       CF.UInt16,
-	}
-
-	FixedXYColor :: struct #align (2) {
-		x: cffi.int,
-		y: cffi.int,
-	}
-
-	FixedXYZColor :: struct #align (2) {
-		X: cffi.int,
-		Y: cffi.int,
-		Z: cffi.int,
-	}
-
-	XYZColor :: struct #align (2) {
-		X: XYZComponent,
-		Y: XYZComponent,
-		Z: XYZComponent,
-	}
-
-	_2Header :: struct #align (2) {
-		size:                   CF.UInt32,
-		CMMType:                CF.OSType,
-		profileVersion:         CF.UInt32,
-		profileClass:           CF.OSType,
-		dataColorSpace:         CF.OSType,
-		profileConnectionSpace: CF.OSType,
-		dateTime:               DateTime,
-		CS2profileSignature:    CF.OSType,
-		platform:               CF.OSType,
-		flags:                  CF.UInt32,
-		deviceManufacturer:     CF.OSType,
-		deviceModel:            CF.UInt32,
-		deviceAttributes:       [2]CF.UInt32,
-		renderingIntent:        CF.UInt32,
-		white:                  FixedXYZColor,
-		creator:                CF.OSType,
-		reserved:               [44]cffi.char,
-	}
-
-	_4Header :: struct #align (2) {
-		size:                   CF.UInt32,
-		CMMType:                CF.OSType,
-		profileVersion:         CF.UInt32,
-		profileClass:           CF.OSType,
-		dataColorSpace:         CF.OSType,
-		profileConnectionSpace: CF.OSType,
-		dateTime:               DateTime,
-		CS2profileSignature:    CF.OSType,
-		platform:               CF.OSType,
-		flags:                  CF.UInt32,
-		deviceManufacturer:     CF.OSType,
-		deviceModel:            CF.UInt32,
-		deviceAttributes:       [2]CF.UInt32,
-		renderingIntent:        CF.UInt32,
-		white:                  FixedXYZColor,
-		creator:                CF.OSType,
-		digest:                 ProfileMD5,
-		reserved:               [28]cffi.char,
-	}
-
-	TagRecord :: struct #align (2) {
-		tag:           CF.OSType,
-		elementOffset: CF.UInt32,
-		elementSize:   CF.UInt32,
-	}
-
-	TagElemTable :: struct #align (2) {
-		count:   CF.UInt32,
-		tagList: [1]TagRecord,
-	}
-
-	_2Profile :: struct #align (2) {
-		header:   _2Header,
-		tagTable: TagElemTable,
-		elemData: [1]cffi.char,
-	}
-
-	AdaptationMatrixType :: struct #align (2) {
-		typeDescriptor:   CF.OSType,
-		reserved:         CF.UInt32,
-		adaptationMatrix: [9]cffi.int,
-	}
-
-	CurveType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		countValue:     CF.UInt32,
-		data:           [1]CF.UInt16,
-	}
-
-	DataType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		dataFlag:       CF.UInt32,
-		data:           [1]cffi.char,
-	}
-
-	DateTimeType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		dateTime:       DateTime,
-	}
-
-	Lut16Type :: struct #align (2) {
-		typeDescriptor:     CF.OSType,
-		reserved:           CF.UInt32,
-		inputChannels:      CF.UInt8,
-		outputChannels:     CF.UInt8,
-		gridPoints:         CF.UInt8,
-		reserved2:          CF.UInt8,
-		_matrix:            [3][3]cffi.int,
-		inputTableEntries:  CF.UInt16,
-		outputTableEntries: CF.UInt16,
-		inputTable:         [1]CF.UInt16,
-	}
-
-	Lut8Type :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		inputChannels:  CF.UInt8,
-		outputChannels: CF.UInt8,
-		gridPoints:     CF.UInt8,
-		reserved2:      CF.UInt8,
-		_matrix:        [3][3]cffi.int,
-		inputTable:     [1]CF.UInt8,
-	}
-
-	MultiFunctLutType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		inputChannels:  CF.UInt8,
-		outputChannels: CF.UInt8,
-		reserved2:      CF.UInt16,
-		offsetBcurves:  CF.UInt32,
-		offsetMatrix:   CF.UInt32,
-		offsetMcurves:  CF.UInt32,
-		offsetCLUT:     CF.UInt32,
-		offsetAcurves:  CF.UInt32,
-		data:           [1]CF.UInt8,
-	}
-
-	MultiFunctCLUTType :: struct #packed {
-		gridPoints: [16]CF.UInt8,
-		entrySize:  CF.UInt8,
-		reserved:   [3]CF.UInt8,
-		data:       [2]CF.UInt8,
-	}
-
-	MeasurementType :: struct #align (2) {
-		typeDescriptor:   CF.OSType,
-		reserved:         CF.UInt32,
-		standardObserver: CF.UInt32,
-		backingXYZ:       FixedXYZColor,
-		geometry:         CF.UInt32,
-		flare:            CF.UInt32,
-		illuminant:       CF.UInt32,
-	}
-
-	NamedColorType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		vendorFlag:     CF.UInt32,
-		count:          CF.UInt32,
-		prefixName:     [1]CF.UInt8,
-	}
-
-	NamedColor2EntryType :: struct #align (2) {
-		rootName:          [32]CF.UInt8,
-		PCSColorCoords:    [3]CF.UInt16,
-		DeviceColorCoords: [1]CF.UInt16,
-	}
-
-	NamedColor2Type :: struct #align (2) {
-		typeDescriptor:     CF.OSType,
-		reserved:           CF.UInt32,
-		vendorFlag:         CF.UInt32,
-		count:              CF.UInt32,
-		deviceChannelCount: CF.UInt32,
-		prefixName:         [32]CF.UInt8,
-		suffixName:         [32]CF.UInt8,
-		data:               [1]cffi.char,
-	}
-
-	NativeDisplayInfo :: struct #align (2) {
-		dataSize:        CF.UInt32,
-		redPhosphor:     FixedXYColor,
-		greenPhosphor:   FixedXYColor,
-		bluePhosphor:    FixedXYColor,
-		whitePoint:      FixedXYColor,
-		redGammaValue:   cffi.int,
-		greenGammaValue: cffi.int,
-		blueGammaValue:  cffi.int,
-		gammaChannels:   CF.UInt16,
-		gammaEntryCount: CF.UInt16,
-		gammaEntrySize:  CF.UInt16,
-		gammaData:       [1]cffi.char,
-	}
-
-	NativeDisplayInfoType :: struct #align (2) {
-		typeDescriptor:    CF.OSType,
-		reserved:          CF.UInt32,
-		nativeDisplayInfo: NativeDisplayInfo,
-	}
-
-	ParametricCurveType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		functionType:   CF.UInt16,
-		reserved2:      CF.UInt16,
-		value:          [1]cffi.int,
-	}
-
-	TextDescriptionType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		ASCIICount:     CF.UInt32,
-		ASCIIName:      [2]CF.UInt8,
-	}
-
-	TextType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		text:           [1]CF.UInt8,
-	}
-
-	UnicodeTextType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		text:           [1]CF.UniChar,
-	}
-
-	ScreeningChannelRec :: struct #align (2) {
-		frequency:    cffi.int,
-		angle:        cffi.int,
-		spotFunction: CF.UInt32,
-	}
-
-	ScreeningType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		screeningFlag:  CF.UInt32,
-		channelCount:   CF.UInt32,
-		channelInfo:    [1]ScreeningChannelRec,
-	}
-
-	SignatureType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		signature:      CF.OSType,
-	}
-
-	S15Fixed16ArrayType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		value:          [1]cffi.int,
-	}
-
-	U16Fixed16ArrayType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		value:          [1]CF.UInt32,
-	}
-
-	UInt8ArrayType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		value:          [1]CF.UInt8,
-	}
-
-	UInt16ArrayType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		value:          [1]CF.UInt16,
-	}
-
-	UInt32ArrayType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		value:          [1]CF.UInt32,
-	}
-
-	UInt64ArrayType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		value:          [1]CF.UInt32,
-	}
-
-	ViewingConditionsType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		illuminant:     FixedXYZColor,
-		surround:       FixedXYZColor,
-		stdIlluminant:  CF.UInt32,
-	}
-
-	XYZType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		XYZ:            [1]FixedXYZColor,
-	}
-
-	ProfileSequenceDescType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		count:          CF.UInt32,
-		data:           [1]cffi.char,
-	}
-
-	UcrBgType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		ucrCount:       CF.UInt32,
-		ucrValues:      [1]CF.UInt16,
-	}
-
-	IntentCRDVMSize :: struct #align (2) {
-		renderingIntent: CF.UInt32,
-		VMSize:          CF.UInt32,
-	}
-
-	PS2CRDVMSizeType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		count:          CF.UInt32,
-		intentCRD:      [1]IntentCRDVMSize,
-	}
-
-	VideoCardGammaTable :: struct #align (2) {
-		channels:   CF.UInt16,
-		entryCount: CF.UInt16,
-		entrySize:  CF.UInt16,
-		data:       [1]cffi.char,
-	}
-
-	VideoCardGammaFormula :: struct #align (2) {
-		redGamma:   cffi.int,
-		redMin:     cffi.int,
-		redMax:     cffi.int,
-		greenGamma: cffi.int,
-		greenMin:   cffi.int,
-		greenMax:   cffi.int,
-		blueGamma:  cffi.int,
-		blueMin:    cffi.int,
-		blueMax:    cffi.int,
-	}
-
-	VideoCardGamma :: struct #align (2) {
-		tagType: CF.UInt32,
-		u : struct #raw_union  {
-			table:   VideoCardGammaTable,
-			formula: VideoCardGammaFormula,
-		},
-	}
-
-	VideoCardGammaType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		gamma:          VideoCardGamma,
-	}
-
-	MakeAndModel :: struct #align (2) {
-		manufacturer:    CF.OSType,
-		model:           CF.UInt32,
-		serialNumber:    CF.UInt32,
-		manufactureDate: CF.UInt32,
-		reserved1:       CF.UInt32,
-		reserved2:       CF.UInt32,
-		reserved3:       CF.UInt32,
-		reserved4:       CF.UInt32,
-	}
-
-	MakeAndModelType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		makeAndModel:   MakeAndModel,
-	}
-
-	MultiLocalizedUniCodeEntryRec :: struct #align (2) {
-		languageCode: [2]cffi.char,
-		regionCode:   [2]cffi.char,
-		textLength:   CF.UInt32,
-		textOffset:   CF.UInt32,
-	}
-
-	MultiLocalizedUniCodeType :: struct #align (2) {
-		typeDescriptor: CF.OSType,
-		reserved:       CF.UInt32,
-		entryCount:     CF.UInt32,
-		entrySize:      CF.UInt32,
-	}
-
-	OpaqueCMProfileRef :: struct {}
-
-	OpaqueCMWorldRef :: struct {}
-
-	ConcatProfileSet :: struct #align (8) {
-		keyIndex:   CF.UInt16,
-		count:      CF.UInt16,
-		profileSet: [1]ProfileRef,
-	}
-
-	RGBColor :: struct #align (2) {
-		red:   CF.UInt16,
-		green: CF.UInt16,
-		blue:  CF.UInt16,
-	}
-
-	CMYKColor :: struct #align (2) {
-		cyan:    CF.UInt16,
-		magenta: CF.UInt16,
-		yellow:  CF.UInt16,
-		black:   CF.UInt16,
-	}
-
-	CMYColor :: struct #align (2) {
-		cyan:    CF.UInt16,
-		magenta: CF.UInt16,
-		yellow:  CF.UInt16,
-	}
-
-	HLSColor :: struct #align (2) {
-		hue:        CF.UInt16,
-		lightness:  CF.UInt16,
-		saturation: CF.UInt16,
-	}
-
-	HSVColor :: struct #align (2) {
-		hue:        CF.UInt16,
-		saturation: CF.UInt16,
-		value:      CF.UInt16,
-	}
-
-	LabColor :: struct #align (2) {
-		L: CF.UInt16,
-		a: CF.UInt16,
-		b: CF.UInt16,
-	}
-
-	LuvColor :: struct #align (2) {
-		L: CF.UInt16,
-		u: CF.UInt16,
-		v: CF.UInt16,
-	}
-
-	YxyColor :: struct #align (2) {
-		capY: CF.UInt16,
-		x:    CF.UInt16,
-		y:    CF.UInt16,
-	}
-
-	GrayColor :: struct #align (2) {
-		gray: CF.UInt16,
-	}
-
-	Multichannel5Color :: struct #packed {
-		components: [5]CF.UInt8,
-	}
-
-	Multichannel6Color :: struct #packed {
-		components: [6]CF.UInt8,
-	}
-
-	Multichannel7Color :: struct #packed {
-		components: [7]CF.UInt8,
-	}
-
-	Multichannel8Color :: struct #packed {
-		components: [8]CF.UInt8,
-	}
-
-	NamedColor :: struct #align (4) {
-		namedColorIndex: CF.UInt32,
-	}
-
-	MInfo :: struct #align (8) {
-		dataSize:         cffi.size_t,
-		CMMType:          CF.OSType,
-		CMMMfr:           CF.OSType,
-		CMMVersion:       CF.UInt32,
-		ASCIIName:        [32]cffi.uchar,
-		ASCIIDesc:        [256]cffi.uchar,
-		UniCodeNameCount: CF.UniCharCount,
-		UniCodeName:      [32]CF.UniChar,
-		UniCodeDescCount: CF.UniCharCount,
-		UniCodeDesc:      [256]CF.UniChar,
-	}
-
-	Bitmap :: struct #align (8) {
-		image:     cstring,
-		width:     cffi.size_t,
-		height:    cffi.size_t,
-		rowBytes:  cffi.size_t,
-		pixelSize: cffi.size_t,
-		space:     BitmapColorSpace,
-		user1:     CF.UInt32,
-		user2:     CF.UInt32,
-	}
-
-	HandleLocation :: struct #align (8) {
-		h: CF.Handle,
-	}
-
-	PathLocation :: struct #packed {
-		path: [1024]cffi.char,
-	}
-
-	BufferLocation :: struct #align (8) {
-		buffer: rawptr,
-		size:   CF.UInt32,
-	}
-
-	ProfileLocation :: struct #align (8) {
-		locType: cffi.short,
-		u:       ProfLoc,
-	}
-
-	ProfileIterateData :: struct #align (8) {
-		dataVersion:      CF.UInt32,
-		header:           _2Header,
-		code:             CF.ScriptCode,
-		name:             CF.Str255,
-		location:         ProfileLocation,
-		uniCodeNameCount: CF.UniCharCount,
-		uniCodeName:      ^CF.UniChar,
-		asciiName:        ^cffi.uchar,
-		makeAndModel:     ^MakeAndModel,
-		digest:           ^ProfileMD5,
-	}
-
-	FloatBitmap :: struct #align (8) {
-		version:   cffi.ulong,
-		buffers:   [16]^cffi.float,
-		height:    cffi.size_t,
-		width:     cffi.size_t,
-		rowStride: cffi.ptrdiff_t,
-		colStride: cffi.ptrdiff_t,
-		space:     CF.OSType,
-		flags:     FloatBitmapFlags,
-	}
-
-	DeviceScope :: struct #align (8) {
-		deviceUser: CF.StringRef,
-		deviceHost: CF.StringRef,
-	}
-
-	DeviceInfo :: struct #align (8) {
-		dataVersion:      CF.UInt32,
-		deviceClass:      DeviceClass,
-		deviceID:         DeviceID,
-		deviceScope:      DeviceScope,
-		deviceState:      DeviceState,
-		defaultProfileID: DeviceProfileID,
-		deviceName:       ^CF.DictionaryRef,
-		profileCount:     CF.UInt32,
-		reserved:         CF.UInt32,
-	}
-
-	DeviceProfileInfo :: struct #align (8) {
-		dataVersion: CF.UInt32,
-		profileID:   DeviceProfileID,
-		profileLoc:  ProfileLocation,
-		profileName: CF.DictionaryRef,
-		reserved:    CF.UInt32,
-	}
-
-	DeviceProfileArray :: struct #align (8) {
-		profileCount: CF.UInt32,
-		profiles:     [1]DeviceProfileInfo,
-	}
+_CMSDecoder :: struct {}
+
+_CMSEncoder :: struct {}
+
+OpaqueIconRef :: struct {}
+
+ColorSyncMD5 :: struct #packed {
+	digest: [16]cffi.uint8_t,
+}
+
+ColorSyncTransform :: struct {}
+
+ColorSyncCMM :: struct {}
+
+DateTime :: struct #align (2) {
+	year:          CF.UInt16,
+	month:         CF.UInt16,
+	dayOfTheMonth: CF.UInt16,
+	hours:         CF.UInt16,
+	minutes:       CF.UInt16,
+	seconds:       CF.UInt16,
+}
+
+FixedXYColor :: struct #align (2) {
+	x: cffi.int,
+	y: cffi.int,
+}
+
+FixedXYZColor :: struct #align (2) {
+	X: cffi.int,
+	Y: cffi.int,
+	Z: cffi.int,
+}
+
+XYZColor :: struct #align (2) {
+	X: XYZComponent,
+	Y: XYZComponent,
+	Z: XYZComponent,
+}
+
+_2Header :: struct #align (2) {
+	size:                   CF.UInt32,
+	CMMType:                CF.OSType,
+	profileVersion:         CF.UInt32,
+	profileClass:           CF.OSType,
+	dataColorSpace:         CF.OSType,
+	profileConnectionSpace: CF.OSType,
+	dateTime:               DateTime,
+	CS2profileSignature:    CF.OSType,
+	platform:               CF.OSType,
+	flags:                  CF.UInt32,
+	deviceManufacturer:     CF.OSType,
+	deviceModel:            CF.UInt32,
+	deviceAttributes:       [2]CF.UInt32,
+	renderingIntent:        CF.UInt32,
+	white:                  FixedXYZColor,
+	creator:                CF.OSType,
+	reserved:               [44]cffi.char,
+}
+
+_4Header :: struct #align (2) {
+	size:                   CF.UInt32,
+	CMMType:                CF.OSType,
+	profileVersion:         CF.UInt32,
+	profileClass:           CF.OSType,
+	dataColorSpace:         CF.OSType,
+	profileConnectionSpace: CF.OSType,
+	dateTime:               DateTime,
+	CS2profileSignature:    CF.OSType,
+	platform:               CF.OSType,
+	flags:                  CF.UInt32,
+	deviceManufacturer:     CF.OSType,
+	deviceModel:            CF.UInt32,
+	deviceAttributes:       [2]CF.UInt32,
+	renderingIntent:        CF.UInt32,
+	white:                  FixedXYZColor,
+	creator:                CF.OSType,
+	digest:                 ProfileMD5,
+	reserved:               [28]cffi.char,
+}
+
+TagRecord :: struct #align (2) {
+	tag:           CF.OSType,
+	elementOffset: CF.UInt32,
+	elementSize:   CF.UInt32,
+}
+
+TagElemTable :: struct #align (2) {
+	count:   CF.UInt32,
+	tagList: [1]TagRecord,
+}
+
+_2Profile :: struct #align (2) {
+	header:   _2Header,
+	tagTable: TagElemTable,
+	elemData: [1]cffi.char,
+}
+
+AdaptationMatrixType :: struct #align (2) {
+	typeDescriptor:   CF.OSType,
+	reserved:         CF.UInt32,
+	adaptationMatrix: [9]cffi.int,
+}
+
+CurveType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	countValue:     CF.UInt32,
+	data:           [1]CF.UInt16,
+}
+
+DataType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	dataFlag:       CF.UInt32,
+	data:           [1]cffi.char,
+}
+
+DateTimeType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	dateTime:       DateTime,
+}
+
+Lut16Type :: struct #align (2) {
+	typeDescriptor:     CF.OSType,
+	reserved:           CF.UInt32,
+	inputChannels:      CF.UInt8,
+	outputChannels:     CF.UInt8,
+	gridPoints:         CF.UInt8,
+	reserved2:          CF.UInt8,
+	_matrix:            [3][3]cffi.int,
+	inputTableEntries:  CF.UInt16,
+	outputTableEntries: CF.UInt16,
+	inputTable:         [1]CF.UInt16,
+}
+
+Lut8Type :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	inputChannels:  CF.UInt8,
+	outputChannels: CF.UInt8,
+	gridPoints:     CF.UInt8,
+	reserved2:      CF.UInt8,
+	_matrix:        [3][3]cffi.int,
+	inputTable:     [1]CF.UInt8,
+}
+
+MultiFunctLutType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	inputChannels:  CF.UInt8,
+	outputChannels: CF.UInt8,
+	reserved2:      CF.UInt16,
+	offsetBcurves:  CF.UInt32,
+	offsetMatrix:   CF.UInt32,
+	offsetMcurves:  CF.UInt32,
+	offsetCLUT:     CF.UInt32,
+	offsetAcurves:  CF.UInt32,
+	data:           [1]CF.UInt8,
+}
+
+MultiFunctCLUTType :: struct #packed {
+	gridPoints: [16]CF.UInt8,
+	entrySize:  CF.UInt8,
+	reserved:   [3]CF.UInt8,
+	data:       [2]CF.UInt8,
+}
+
+MeasurementType :: struct #align (2) {
+	typeDescriptor:   CF.OSType,
+	reserved:         CF.UInt32,
+	standardObserver: CF.UInt32,
+	backingXYZ:       FixedXYZColor,
+	geometry:         CF.UInt32,
+	flare:            CF.UInt32,
+	illuminant:       CF.UInt32,
+}
+
+NamedColorType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	vendorFlag:     CF.UInt32,
+	count:          CF.UInt32,
+	prefixName:     [1]CF.UInt8,
+}
+
+NamedColor2EntryType :: struct #align (2) {
+	rootName:          [32]CF.UInt8,
+	PCSColorCoords:    [3]CF.UInt16,
+	DeviceColorCoords: [1]CF.UInt16,
+}
+
+NamedColor2Type :: struct #align (2) {
+	typeDescriptor:     CF.OSType,
+	reserved:           CF.UInt32,
+	vendorFlag:         CF.UInt32,
+	count:              CF.UInt32,
+	deviceChannelCount: CF.UInt32,
+	prefixName:         [32]CF.UInt8,
+	suffixName:         [32]CF.UInt8,
+	data:               [1]cffi.char,
+}
+
+NativeDisplayInfo :: struct #align (2) {
+	dataSize:        CF.UInt32,
+	redPhosphor:     FixedXYColor,
+	greenPhosphor:   FixedXYColor,
+	bluePhosphor:    FixedXYColor,
+	whitePoint:      FixedXYColor,
+	redGammaValue:   cffi.int,
+	greenGammaValue: cffi.int,
+	blueGammaValue:  cffi.int,
+	gammaChannels:   CF.UInt16,
+	gammaEntryCount: CF.UInt16,
+	gammaEntrySize:  CF.UInt16,
+	gammaData:       [1]cffi.char,
+}
+
+NativeDisplayInfoType :: struct #align (2) {
+	typeDescriptor:    CF.OSType,
+	reserved:          CF.UInt32,
+	nativeDisplayInfo: NativeDisplayInfo,
+}
+
+ParametricCurveType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	functionType:   CF.UInt16,
+	reserved2:      CF.UInt16,
+	value:          [1]cffi.int,
+}
+
+TextDescriptionType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	ASCIICount:     CF.UInt32,
+	ASCIIName:      [2]CF.UInt8,
+}
+
+TextType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	text:           [1]CF.UInt8,
+}
+
+UnicodeTextType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	text:           [1]CF.UniChar,
+}
+
+ScreeningChannelRec :: struct #align (2) {
+	frequency:    cffi.int,
+	angle:        cffi.int,
+	spotFunction: CF.UInt32,
+}
+
+ScreeningType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	screeningFlag:  CF.UInt32,
+	channelCount:   CF.UInt32,
+	channelInfo:    [1]ScreeningChannelRec,
+}
+
+SignatureType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	signature:      CF.OSType,
+}
+
+S15Fixed16ArrayType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	value:          [1]cffi.int,
+}
+
+U16Fixed16ArrayType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	value:          [1]CF.UInt32,
+}
+
+UInt8ArrayType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	value:          [1]CF.UInt8,
+}
+
+UInt16ArrayType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	value:          [1]CF.UInt16,
+}
+
+UInt32ArrayType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	value:          [1]CF.UInt32,
+}
+
+UInt64ArrayType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	value:          [1]CF.UInt32,
+}
+
+ViewingConditionsType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	illuminant:     FixedXYZColor,
+	surround:       FixedXYZColor,
+	stdIlluminant:  CF.UInt32,
+}
+
+XYZType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	XYZ:            [1]FixedXYZColor,
+}
+
+ProfileSequenceDescType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	count:          CF.UInt32,
+	data:           [1]cffi.char,
+}
+
+UcrBgType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	ucrCount:       CF.UInt32,
+	ucrValues:      [1]CF.UInt16,
+}
+
+IntentCRDVMSize :: struct #align (2) {
+	renderingIntent: CF.UInt32,
+	VMSize:          CF.UInt32,
+}
+
+PS2CRDVMSizeType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	count:          CF.UInt32,
+	intentCRD:      [1]IntentCRDVMSize,
+}
+
+VideoCardGammaTable :: struct #align (2) {
+	channels:   CF.UInt16,
+	entryCount: CF.UInt16,
+	entrySize:  CF.UInt16,
+	data:       [1]cffi.char,
+}
+
+VideoCardGammaFormula :: struct #align (2) {
+	redGamma:   cffi.int,
+	redMin:     cffi.int,
+	redMax:     cffi.int,
+	greenGamma: cffi.int,
+	greenMin:   cffi.int,
+	greenMax:   cffi.int,
+	blueGamma:  cffi.int,
+	blueMin:    cffi.int,
+	blueMax:    cffi.int,
+}
+
+VideoCardGamma :: struct #align (2) {
+	tagType: CF.UInt32,
+	u : struct #raw_union  {
+		table:   VideoCardGammaTable,
+		formula: VideoCardGammaFormula,
+	},
+}
+
+VideoCardGammaType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	gamma:          VideoCardGamma,
+}
+
+MakeAndModel :: struct #align (2) {
+	manufacturer:    CF.OSType,
+	model:           CF.UInt32,
+	serialNumber:    CF.UInt32,
+	manufactureDate: CF.UInt32,
+	reserved1:       CF.UInt32,
+	reserved2:       CF.UInt32,
+	reserved3:       CF.UInt32,
+	reserved4:       CF.UInt32,
+}
+
+MakeAndModelType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	makeAndModel:   MakeAndModel,
+}
+
+MultiLocalizedUniCodeEntryRec :: struct #align (2) {
+	languageCode: [2]cffi.char,
+	regionCode:   [2]cffi.char,
+	textLength:   CF.UInt32,
+	textOffset:   CF.UInt32,
+}
+
+MultiLocalizedUniCodeType :: struct #align (2) {
+	typeDescriptor: CF.OSType,
+	reserved:       CF.UInt32,
+	entryCount:     CF.UInt32,
+	entrySize:      CF.UInt32,
+}
+
+OpaqueCMProfileRef :: struct {}
+
+OpaqueCMWorldRef :: struct {}
+
+ConcatProfileSet :: struct #align (8) {
+	keyIndex:   CF.UInt16,
+	count:      CF.UInt16,
+	profileSet: [1]ProfileRef,
+}
+
+RGBColor :: struct #align (2) {
+	red:   CF.UInt16,
+	green: CF.UInt16,
+	blue:  CF.UInt16,
+}
+
+CMYKColor :: struct #align (2) {
+	cyan:    CF.UInt16,
+	magenta: CF.UInt16,
+	yellow:  CF.UInt16,
+	black:   CF.UInt16,
+}
+
+CMYColor :: struct #align (2) {
+	cyan:    CF.UInt16,
+	magenta: CF.UInt16,
+	yellow:  CF.UInt16,
+}
+
+HLSColor :: struct #align (2) {
+	hue:        CF.UInt16,
+	lightness:  CF.UInt16,
+	saturation: CF.UInt16,
+}
+
+HSVColor :: struct #align (2) {
+	hue:        CF.UInt16,
+	saturation: CF.UInt16,
+	value:      CF.UInt16,
+}
+
+LabColor :: struct #align (2) {
+	L: CF.UInt16,
+	a: CF.UInt16,
+	b: CF.UInt16,
+}
+
+LuvColor :: struct #align (2) {
+	L: CF.UInt16,
+	u: CF.UInt16,
+	v: CF.UInt16,
+}
+
+YxyColor :: struct #align (2) {
+	capY: CF.UInt16,
+	x:    CF.UInt16,
+	y:    CF.UInt16,
+}
+
+GrayColor :: struct #align (2) {
+	gray: CF.UInt16,
+}
+
+Multichannel5Color :: struct #packed {
+	components: [5]CF.UInt8,
+}
+
+Multichannel6Color :: struct #packed {
+	components: [6]CF.UInt8,
+}
+
+Multichannel7Color :: struct #packed {
+	components: [7]CF.UInt8,
+}
+
+Multichannel8Color :: struct #packed {
+	components: [8]CF.UInt8,
+}
+
+NamedColor :: struct #align (4) {
+	namedColorIndex: CF.UInt32,
+}
+
+MInfo :: struct #align (8) {
+	dataSize:         cffi.size_t,
+	CMMType:          CF.OSType,
+	CMMMfr:           CF.OSType,
+	CMMVersion:       CF.UInt32,
+	ASCIIName:        [32]cffi.uchar,
+	ASCIIDesc:        [256]cffi.uchar,
+	UniCodeNameCount: CF.UniCharCount,
+	UniCodeName:      [32]CF.UniChar,
+	UniCodeDescCount: CF.UniCharCount,
+	UniCodeDesc:      [256]CF.UniChar,
+}
+
+Bitmap :: struct #align (8) {
+	image:     cstring,
+	width:     cffi.size_t,
+	height:    cffi.size_t,
+	rowBytes:  cffi.size_t,
+	pixelSize: cffi.size_t,
+	space:     BitmapColorSpace,
+	user1:     CF.UInt32,
+	user2:     CF.UInt32,
+}
+
+HandleLocation :: struct #align (8) {
+	h: CF.Handle,
+}
+
+PathLocation :: struct #packed {
+	path: [1024]cffi.char,
+}
+
+BufferLocation :: struct #align (8) {
+	buffer: rawptr,
+	size:   CF.UInt32,
+}
+
+ProfileLocation :: struct #align (8) {
+	locType: cffi.short,
+	u:       ProfLoc,
+}
+
+ProfileIterateData :: struct #align (8) {
+	dataVersion:      CF.UInt32,
+	header:           _2Header,
+	code:             CF.ScriptCode,
+	name:             CF.Str255,
+	location:         ProfileLocation,
+	uniCodeNameCount: CF.UniCharCount,
+	uniCodeName:      ^CF.UniChar,
+	asciiName:        ^cffi.uchar,
+	makeAndModel:     ^MakeAndModel,
+	digest:           ^ProfileMD5,
+}
+
+FloatBitmap :: struct #align (8) {
+	version:   cffi.ulong,
+	buffers:   [16]^cffi.float,
+	height:    cffi.size_t,
+	width:     cffi.size_t,
+	rowStride: cffi.ptrdiff_t,
+	colStride: cffi.ptrdiff_t,
+	space:     CF.OSType,
+	flags:     FloatBitmapFlags,
+}
+
+DeviceScope :: struct #align (8) {
+	deviceUser: CF.StringRef,
+	deviceHost: CF.StringRef,
+}
+
+DeviceInfo :: struct #align (8) {
+	dataVersion:      CF.UInt32,
+	deviceClass:      DeviceClass,
+	deviceID:         DeviceID,
+	deviceScope:      DeviceScope,
+	deviceState:      DeviceState,
+	defaultProfileID: DeviceProfileID,
+	deviceName:       ^CF.DictionaryRef,
+	profileCount:     CF.UInt32,
+	reserved:         CF.UInt32,
+}
+
+DeviceProfileInfo :: struct #align (8) {
+	dataVersion: CF.UInt32,
+	profileID:   DeviceProfileID,
+	profileLoc:  ProfileLocation,
+	profileName: CF.DictionaryRef,
+	reserved:    CF.UInt32,
+}
+
+DeviceProfileArray :: struct #align (8) {
+	profileCount: CF.UInt32,
+	profiles:     [1]DeviceProfileInfo,
 }
 
 opaqueCMFormatDescription :: struct {}
@@ -3616,33 +3602,31 @@ OpaqueCMClock :: struct {}
 
 OpaqueCMTimebase :: struct {}
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	AppleProfileHeader :: struct #raw_union #align (2) {
-		cm2: _2Header,
-		cm4: _4Header,
-	}
+AppleProfileHeader :: struct #raw_union #align (2) {
+	cm2: _2Header,
+	cm4: _4Header,
+}
 
-	Color :: struct #raw_union #align (4) {
-		rgb:        RGBColor,
-		hsv:        HSVColor,
-		hls:        HLSColor,
-		XYZ:        XYZColor,
-		Lab:        LabColor,
-		Luv:        LuvColor,
-		Yxy:        YxyColor,
-		cmyk:       CMYKColor,
-		cmy:        CMYColor,
-		gray:       GrayColor,
-		mc5:        Multichannel5Color,
-		mc6:        Multichannel6Color,
-		mc7:        Multichannel7Color,
-		mc8:        Multichannel8Color,
-		namedColor: NamedColor,
-	}
+Color :: struct #raw_union #align (4) {
+	rgb:        RGBColor,
+	hsv:        HSVColor,
+	hls:        HLSColor,
+	XYZ:        XYZColor,
+	Lab:        LabColor,
+	Luv:        LuvColor,
+	Yxy:        YxyColor,
+	cmyk:       CMYKColor,
+	cmy:        CMYColor,
+	gray:       GrayColor,
+	mc5:        Multichannel5Color,
+	mc6:        Multichannel6Color,
+	mc7:        Multichannel7Color,
+	mc8:        Multichannel8Color,
+	namedColor: NamedColor,
+}
 
-	ProfLoc :: struct #raw_union #align (8) {
-		handleLoc: HandleLocation,
-		pathLoc:   PathLocation,
-		bufferLoc: BufferLocation,
-	}
+ProfLoc :: struct #raw_union #align (8) {
+	handleLoc: HandleLocation,
+	pathLoc:   PathLocation,
+	bufferLoc: BufferLocation,
 }

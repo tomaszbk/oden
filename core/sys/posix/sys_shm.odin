@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -53,11 +52,7 @@ SHM_Flag_Bits :: enum c.int {
 }
 SHM_Flags :: bit_set[SHM_Flag_Bits; c.int]
 
-when ODIN_OS == .NetBSD {
-	@(private) LSHMCTL :: "__shmctl50"
-} else {
-	@(private) LSHMCTL :: "shmctl"
-}
+@(private) LSHMCTL :: "shmctl"
 
 when ODIN_OS == .Darwin {
 
@@ -80,65 +75,7 @@ when ODIN_OS == .Darwin {
 		shm_internal: rawptr,
 	}
 
-} else when ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD {
-
-	SHM_RDONLY :: 0o10000
-	SHM_RND    :: 0o20000
-
-	SHMLBA     :: PAGESIZE
-
-	shmatt_t :: distinct c.uint
-
-	when ODIN_OS == .FreeBSD {
-		shmid_ds :: struct {
-			shm_perm:     ipc_perm, /* [PSX] operation permission structure */
-			shm_segsz:    c.size_t, /* [PSX] size of segment in bytes */
-			shm_lpid:     pid_t,    /* [PSX] process ID of last shared memory operation */
-			shm_cpid:     pid_t,    /* [PSX] process ID of creator */
-			shm_nattch:   shmatt_t, /* [PSX] number of current attaches */
-			shm_atime:    time_t,   /* [PSX] time of last shmat() */
-			shm_dtime:    time_t,   /* [PSX] time of last shmdt() */
-			shm_ctime:    time_t,   /* [PSX] time of last change by shmctl() */
-		}
-	} else {
-		shmid_ds :: struct {
-			shm_perm:      ipc_perm, /* [PSX] operation permission structure */
-			shm_segsz:     c.size_t, /* [PSX] size of segment in bytes */
-			shm_lpid:      pid_t,    /* [PSX] process ID of last shared memory operation */
-			shm_cpid:      pid_t,    /* [PSX] process ID of creator */
-			shm_nattch:    shmatt_t, /* [PSX] number of current attaches */
-			shm_atime:     time_t,   /* [PSX] time of last shmat() */
-			shm_dtime:     time_t,   /* [PSX] time of last shmdt() */
-			shm_ctime:     time_t,   /* [PSX] time of last change by shmctl() */
-			_shm_internal: rawptr,
-		}
-	}
-
-} else when ODIN_OS == .OpenBSD {
-
-	SHM_RDONLY :: 0o10000
-	SHM_RND    :: 0o20000
-
-	SHMLBA     :: 1 << 12
-
-	shmatt_t :: distinct c.short
-
-	shmid_ds :: struct {
-		shm_perm:        ipc_perm, /* [PSX] operation permission structure */
-		shm_segsz:       c.int,    /* [PSX] size of segment in bytes */
-		shm_lpid:        pid_t,    /* [PSX] process ID of last shared memory operation */
-		shm_cpid:        pid_t,    /* [PSX] process ID of creator */
-		shm_nattch:      shmatt_t, /* [PSX] number of current attaches */
-		shm_atime:       time_t,   /* [PSX] time of last shmat() */
-		__shm_atimensec: c.long,
-		shm_dtime:       time_t,   /* [PSX] time of last shmdt() */
-		__shm_dtimensec: c.long,
-		shm_ctime:       time_t,   /* [PSX] time of last change by shmctl() */
-		__shm_ctimensec: c.long,
-		_shm_internal:   rawptr,
-	}
-
-} else when ODIN_OS == .Linux {
+} else {
 
 	SHM_RDONLY :: 0o10000
 	SHM_RND    :: 0o20000

@@ -1,4 +1,4 @@
-#+build !arm64
+#+build linux
 package sha2
 
 // is_hardware_accelerated_512 returns true if and only if (⟺) hardware

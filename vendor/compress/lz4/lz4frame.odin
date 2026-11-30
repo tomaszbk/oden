@@ -1,10 +1,6 @@
 package vendor_compress_lz4
 
-when ODIN_OS == .Windows {
-	foreign import lib "lib/liblz4_static.lib"
-} else {
-	foreign import lib "system:lz4"
-}
+foreign import lib "system:lz4"
 
 import "core:c"
 

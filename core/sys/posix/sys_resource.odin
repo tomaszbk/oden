@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -90,13 +89,9 @@ Resource :: enum c.int {
 	AS     = RLIMIT_AS,
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LGETRUSAGE :: "__getrusage50"
-} else {
-	@(private) LGETRUSAGE :: "getrusage"
-}
+@(private) LGETRUSAGE :: "getrusage"
 
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD || ODIN_OS == .Linux {
+when ODIN_OS == .Darwin || ODIN_OS == .Linux {
 
 	PRIO_PROCESS :: 0
 	PRIO_PGRP    :: 1
@@ -154,10 +149,8 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS 
 	
 	when ODIN_OS == .Linux {
 		RLIMIT_AS :: 9
-	} else when ODIN_OS == .Darwin || ODIN_OS == .OpenBSD {
-		RLIMIT_AS :: 5
 	} else {
-		RLIMIT_AS :: 10
+		RLIMIT_AS :: 5
 	}
 
 }

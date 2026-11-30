@@ -1,17 +1,11 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
 
 when ODIN_OS == .Darwin {
 	foreign import lib "system:System"
-} else when ODIN_PLATFORM_SUBTARGET == .Android {
-	// Bionic keeps pthreads in libc.
-	foreign import lib "system:c"
-} else when ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .Linux || ODIN_OS == .OpenBSD {
-	foreign import lib "system:pthread"
 } else {
-	foreign import lib "system:c"
+	foreign import lib "system:pthread"
 }
 
 // pthread.h - threads
@@ -429,137 +423,7 @@ when ODIN_OS == .Darwin {
 		_:              [4]c.char,
 	}
 
-} else when ODIN_OS == .FreeBSD {
-
-	PTHREAD_CANCEL_ASYNCHRONOUS :: 0x02
-	PTHREAD_CANCEL_DEFERRED     :: 0x00
-
-	PTHREAD_CANCEL_DISABLE      :: 0x01
-	PTHREAD_CANCEL_ENABLE       :: 0x00
-
-	PTHREAD_CANCELED :: rawptr(uintptr(1))
-
-	PTHREAD_CREATE_DETACHED :: 1
-	PTHREAD_CREATE_JOINABLE :: 0
-
-	PTHREAD_EXPLICIT_SCHED :: 0
-	PTHREAD_INHERIT_SCHED  :: 4
-
-	PTHREAD_PRIO_INHERIT :: 1
-	PTHREAD_PRIO_NONE    :: 0
-	PTHREAD_PRIO_PROTECT :: 2
-
-	PTHREAD_PROCESS_SHARED  :: 1
-	PTHREAD_PROCESS_PRIVATE :: 0
-
-	PTHREAD_SCOPE_PROCESS   :: 0
-	PTHREAD_SCOPE_SYSTEM    :: 2
-
-	pthread_t :: distinct u64
-
-	pthread_attr_t :: struct #align(8) {
-		_: [8]byte,
-	}
-
-	pthread_key_t :: distinct c.int
-
-	pthread_mutex_t :: struct #align(8) {
-		_: [8]byte,
-	}
-
-	pthread_cond_t  :: struct #align(8) {
-		_: [8]byte,
-	}
-
-	sched_param :: struct {
-		sched_priority: c.int,     /* [PSX] process or thread execution scheduling priority */
-	}
-
-} else when ODIN_OS == .NetBSD {
-
-	PTHREAD_CANCEL_ASYNCHRONOUS :: 1
-	PTHREAD_CANCEL_DEFERRED     :: 0
-
-	PTHREAD_CANCEL_DISABLE      :: 1
-	PTHREAD_CANCEL_ENABLE       :: 0
-
-	PTHREAD_CANCELED :: rawptr(uintptr(1))
-
-	PTHREAD_CREATE_DETACHED :: 1
-	PTHREAD_CREATE_JOINABLE :: 0
-
-	PTHREAD_EXPLICIT_SCHED :: 1
-	PTHREAD_INHERIT_SCHED  :: 0
-
-	PTHREAD_PRIO_INHERIT :: 1
-	PTHREAD_PRIO_NONE    :: 0
-	PTHREAD_PRIO_PROTECT :: 2
-
-	PTHREAD_PROCESS_SHARED  :: 1
-	PTHREAD_PROCESS_PRIVATE :: 0
-
-	PTHREAD_SCOPE_PROCESS   :: 0
-	PTHREAD_SCOPE_SYSTEM    :: 1
-
-	pthread_t :: distinct rawptr
-
-	pthread_attr_t :: struct {
-		pta_magic:   c.uint,
-		pta_flags:   c.int,
-		pta_private: rawptr,
-	}
-
-	pthread_key_t :: distinct c.int
-
-	pthread_cond_t :: struct #align(8) {
-		_: [40]byte,
-	}
-
-	pthread_mutex_t :: struct #align(8) {
-		_: [48]byte,
-	}
-
-	sched_param :: struct {
-		sched_priority: c.int,     /* [PSX] process or thread execution scheduling priority */
-	}
-
-} else when ODIN_OS == .OpenBSD {
-
-	PTHREAD_CANCEL_ASYNCHRONOUS :: 2
-	PTHREAD_CANCEL_DEFERRED     :: 0
-
-	PTHREAD_CANCEL_DISABLE      :: 1
-	PTHREAD_CANCEL_ENABLE       :: 0
-
-	PTHREAD_CANCELED :: rawptr(uintptr(1))
-
-	PTHREAD_CREATE_DETACHED :: 0x1
-	PTHREAD_CREATE_JOINABLE :: 0
-
-	PTHREAD_EXPLICIT_SCHED :: 0
-	PTHREAD_INHERIT_SCHED  :: 0x4
-
-	PTHREAD_PRIO_INHERIT :: 1
-	PTHREAD_PRIO_NONE    :: 0
-	PTHREAD_PRIO_PROTECT :: 2
-
-	PTHREAD_PROCESS_SHARED  :: 1
-	PTHREAD_PROCESS_PRIVATE :: 0
-
-	PTHREAD_SCOPE_PROCESS   :: 0
-	PTHREAD_SCOPE_SYSTEM    :: 0x2
-
-	pthread_t       :: distinct rawptr
-	pthread_attr_t  :: distinct rawptr
-	pthread_key_t   :: distinct c.int
-	pthread_mutex_t :: distinct rawptr
-	pthread_cond_t  :: distinct rawptr
-
-	sched_param :: struct {
-		sched_priority: c.int,     /* [PSX] process or thread execution scheduling priority */
-	}
-
-} else when ODIN_OS == .Linux {
+} else {
 
 	PTHREAD_CANCEL_DEFERRED     :: 0
 	PTHREAD_CANCEL_ASYNCHRONOUS :: 1
@@ -572,13 +436,8 @@ when ODIN_OS == .Darwin {
 	PTHREAD_CREATE_JOINABLE :: 0
 	PTHREAD_CREATE_DETACHED :: 1
 
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		PTHREAD_INHERIT_SCHED  :: 1
-		PTHREAD_EXPLICIT_SCHED :: 0
-	} else {
-		PTHREAD_INHERIT_SCHED  :: 0
-		PTHREAD_EXPLICIT_SCHED :: 1
-	}
+	PTHREAD_INHERIT_SCHED  :: 0
+	PTHREAD_EXPLICIT_SCHED :: 1
 
 	PTHREAD_PRIO_NONE    :: 0
 	PTHREAD_PRIO_INHERIT :: 1
@@ -592,16 +451,8 @@ when ODIN_OS == .Darwin {
 
 	pthread_t :: distinct c.ulong
 
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		@(private)
-		__SIZEOF_PTHREAD_ATTR_T :: 56 when size_of(rawptr) == 8 else 24
-	} else when ODIN_ARCH == .arm64 {
-		@(private)
-		__SIZEOF_PTHREAD_ATTR_T :: 64
-	} else {
-		@(private)
-		__SIZEOF_PTHREAD_ATTR_T :: 56
-	}
+	@(private)
+	__SIZEOF_PTHREAD_ATTR_T :: 56
 
 	pthread_attr_t :: struct #raw_union {
 		__size: [__SIZEOF_PTHREAD_ATTR_T]c.char,
@@ -610,25 +461,14 @@ when ODIN_OS == .Darwin {
 
 	pthread_key_t :: distinct c.uint
 
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		// NOTE(bill): bionic's are arrays of `int32_t`, so only 4-byte aligned. Only one `int32_t` each on 32-bit.
-		pthread_cond_t :: struct {
-			__private: [12 when size_of(rawptr) == 8 else 1]i32,
-		}
+	pthread_cond_t :: struct {
+		__size: [40]c.char, // NOTE: may be smaller depending on libc or arch, but never larger.
+		__align: c.long,
+	}
 
-		pthread_mutex_t :: struct {
-			__private: [10 when size_of(rawptr) == 8 else 1]i32,
-		}
-	} else {
-		pthread_cond_t :: struct {
-			__size: [40]c.char, // NOTE: may be smaller depending on libc or arch, but never larger.
-			__align: c.long,
-		}
-
-		pthread_mutex_t :: struct {
-			__size: [32]c.char, // NOTE: may be smaller depending on libc or arch, but never larger.
-			__align: c.long,
-		}
+	pthread_mutex_t :: struct {
+		__size: [32]c.char, // NOTE: may be smaller depending on libc or arch, but never larger.
+		__align: c.long,
 	}
 
 	sched_param :: struct {

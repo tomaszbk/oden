@@ -2,13 +2,8 @@ package sdl2
 
 import "core:c"
 
-when ODIN_OS == .Windows {
-	@(ignore_duplicates)
-	foreign import lib "SDL2.lib"
-} else {
-	@(ignore_duplicates)
-	foreign import lib "system:SDL2"
-}
+@(ignore_duplicates)
+foreign import lib "system:SDL2"
 
 // An opaque handle to a HID device, which HID_open and HID_open_path return.
 hid_device :: struct {}

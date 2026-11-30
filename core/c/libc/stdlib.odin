@@ -2,9 +2,7 @@ package libc
 
 // 7.22 General utilities
 
-when ODIN_OS == .Windows {
-	foreign import libc "system:libucrt.lib"
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	foreign import libc "system:System"
 } else {
 	foreign import libc "system:c"
@@ -13,19 +11,7 @@ when ODIN_OS == .Windows {
 @(require)
 import "base:runtime"
 
-when ODIN_OS == .Windows {
-	RAND_MAX :: 0x7fff
 
-	@(private="file")
-	@(default_calling_convention="c")
-	foreign libc {
-		___mb_cur_max_func :: proc() -> int ---
-	}
-
-	MB_CUR_MAX :: #force_inline proc() -> size_t {
-		return size_t(___mb_cur_max_func())
-	}
-}
 
 when ODIN_OS == .Linux {
 	RAND_MAX :: 0x7fffffff
@@ -42,7 +28,7 @@ when ODIN_OS == .Linux {
 	}
 }
 
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .OpenBSD {
+when ODIN_OS == .Darwin {
 	RAND_MAX :: 0x7fffffff
 
 	@(private="file")
@@ -56,19 +42,7 @@ when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .OpenBSD {
 	}
 }
 
-when ODIN_OS == .NetBSD {
-	RAND_MAX :: 0x7fffffff
 
-	@(private="file")
-	@(default_calling_convention="c")
-	foreign libc {
-		__mb_cur_max: size_t
-	}
-
-	MB_CUR_MAX :: #force_inline proc() -> size_t {
-		return __mb_cur_max
-	}
-}
 
 // C does not declare what these values should be, as an implementation is free
 // to use any two distinct values it wants to indicate success or failure.
@@ -142,34 +116,13 @@ foreign libc {
 
 
 aligned_alloc :: #force_inline proc "c" (alignment, size: size_t) -> rawptr {
-	when ODIN_OS == .Windows {
-		foreign libc {
-			_aligned_malloc :: proc(size, alignment: size_t) -> rawptr ---
-		}
-		return _aligned_malloc(size=size, alignment=alignment)
-	} else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
-		context = runtime.default_context()
-		data, _ := runtime.mem_alloc_bytes(auto_cast size, auto_cast alignment)
-		return raw_data(data)
-	} else {
-		foreign libc {
-			aligned_alloc :: proc(alignment, size: size_t) -> rawptr ---
-		}
-		return aligned_alloc(alignment=alignment, size=size)
+	foreign libc {
+		aligned_alloc :: proc(alignment, size: size_t) -> rawptr ---
 	}
+	return aligned_alloc(alignment=alignment, size=size)
 }
 
 
 aligned_free :: #force_inline proc "c" (ptr: rawptr) {
-	when ODIN_OS == .Windows {
-		foreign libc {
-			_aligned_free :: proc(ptr: rawptr) ---
-		}
-		_aligned_free(ptr)
-	} else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
-		context = runtime.default_context()
-		runtime.mem_free(ptr)
-	} else {
-		free(ptr)
-	}
+	free(ptr)
 }

@@ -51,32 +51,11 @@ PROP_THREAD_CREATE_STACKSIZE_NUMBER       :: "SDL.thread.create.stacksize"
 
 
 BeginThreadFunction :: proc "c" () -> FunctionPointer {
-	when ODIN_OS == .Windows {
-		foreign {
-			_beginthreadex :: proc "c" (
-			        security: rawptr,
-			        stack_size: c.uint,
-				start_address: proc "c" (rawptr),
-				arglist: rawptr,
-				initflag: c.uint,
-				thraddr: ^c.uint,
-			) -> uintptr ---
-		}
-		return FunctionPointer(_beginthreadex)
-	} else {
-		return nil
-	}
+	return nil
 }
 
 EndThreadFunction :: proc "c" () -> FunctionPointer {
-	when ODIN_OS == .Windows {
-		foreign {
-			_endthreadex :: proc "c" (retval: c.uint) ---
-		}
-		return FunctionPointer(_endthreadex)
-	} else {
-		return nil
-	}
+	return nil
 }
 
 @(default_calling_convention="c", link_prefix="SDL_", require_results)

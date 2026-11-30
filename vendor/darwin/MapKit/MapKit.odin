@@ -494,13 +494,7 @@ AnnotationViewCollisionMode :: enum cffi.long {
 	None      = 2,
 }
 
-when ODIN_PLATFORM_SUBTARGET_IOS {
-	MapFeatureType :: enum cffi.long {
-		PointOfInterest = 0,
-		Territory       = 1,
-		PhysicalFeature = 2,
-	}
-}
+
 
 MapItemDetailSelectionAccessoryCalloutStyle :: enum cffi.long {
 	Automatic = 0,
@@ -530,13 +524,7 @@ PinAnnotationColor :: enum cffi.ulong {
 	Purple = 2,
 }
 
-when ODIN_PLATFORM_SUBTARGET_IOS {
-	MapFeatureOption :: enum cffi.long {
-		OptionPointsOfInterest = 0,
-		OptionTerritories      = 1,
-		OptionPhysicalFeatures = 2,
-	}
-}
+
 
 LookAroundBadgePosition :: enum cffi.long {
 	TopLeading     = 0,
@@ -544,15 +532,7 @@ LookAroundBadgePosition :: enum cffi.long {
 	BottomTrailing = 2,
 }
 
-when ODIN_PLATFORM_SUBTARGET_IOS {
-	MapFeatureOptions :: bit_set[MapFeatureOption; cffi.long]
 
-	ScaleViewAlignment :: enum cffi.long {
-		Leading  = 0,
-		Trailing = 1,
-		Center   = 2,
-	}
-}
 
 CoordinateSpan :: struct #align (8) {
 	latitudeDelta:  CL.LocationDegrees,

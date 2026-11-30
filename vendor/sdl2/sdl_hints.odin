@@ -2,13 +2,8 @@ package sdl2
 
 import "core:c"
 
-when ODIN_OS == .Windows {
-	@(ignore_duplicates)
-	foreign import lib "SDL2.lib"
-} else {
-	@(ignore_duplicates)
-	foreign import lib "system:SDL2"
-}
+@(ignore_duplicates)
+foreign import lib "system:SDL2"
 
 HINT_ACCELEROMETER_AS_JOYSTICK                :: "SDL_ACCELEROMETER_AS_JOYSTICK"
 HINT_ALLOW_ALT_TAB_WHILE_GRABBED              :: "SDL_ALLOW_ALT_TAB_WHILE_GRABBED"

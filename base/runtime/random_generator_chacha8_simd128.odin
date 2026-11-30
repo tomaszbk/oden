@@ -1,4 +1,3 @@
-#+build !i386
 package runtime
 
 import "base:intrinsics"
@@ -120,7 +119,7 @@ chacha8rand_refill_simd128 :: proc(r: ^Default_Random_State) {
 	// may change in the future (ARMv7 is still relevant), and things
 	// like Cortex-A8/A9 does "pretend" 128-bit SIMD 64-bits at a time
 	// thus needs bemchmarking.
-	when ODIN_ARCH == .arm64 || ODIN_ARCH == .riscv64 {
+	when ODIN_ARCH == .arm64 {
 		for _ in 0..<2 {
 			x0_0, x1_0, x2_0, x3_0 := S0, S1, S2, S3
 			x4_0, x5_0, x6_0, x7_0 := s4, s5, s6, s7

@@ -1,4 +1,3 @@
-#+build darwin, linux, freebsd, openbsd, netbsd
 package posix
 
 import "core:c"
@@ -147,41 +146,18 @@ D_Type :: enum c.uint8_t {
 	WHT     = 14,
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LALPHASORT :: "__alphasort30"
-	@(private) LSCANDIR   :: "__scandir30"
-	@(private) LOPENDIR   :: "__opendir30"
-	@(private) LREADDIR   :: "__readdir30"
+@(private) LALPHASORT :: "alphasort" + INODE_SUFFIX
+@(private) LSCANDIR   :: "scandir"   + INODE_SUFFIX
+@(private) LOPENDIR   :: "opendir"   + INODE_SUFFIX
+@(private) LREADDIR   :: "readdir"   + INODE_SUFFIX
 
+foreign lib {
 	/*
 	Return a file descriptor referring to the same directory as the dirp argument.
 
 	[[ More; https://pubs.opengroup.org/onlinepubs/9699919799/functions/dirfd.html ]]
 	*/
-	dirfd :: proc "c" (dirp: DIR) -> FD {
-		_dirdesc :: struct {
-			dd_fd: FD,
-
-			// more stuff...
-		}
-
-		return (^_dirdesc)(dirp).dd_fd
-	}
-
-} else {
-	@(private) LALPHASORT :: "alphasort" + INODE_SUFFIX
-	@(private) LSCANDIR   :: "scandir"   + INODE_SUFFIX
-	@(private) LOPENDIR   :: "opendir"   + INODE_SUFFIX
-	@(private) LREADDIR   :: "readdir"   + INODE_SUFFIX
-
-	foreign lib {
-		/*
-		Return a file descriptor referring to the same directory as the dirp argument.
-
-		[[ More; https://pubs.opengroup.org/onlinepubs/9699919799/functions/dirfd.html ]]
-		*/
-		dirfd :: proc(dirp: DIR) -> FD ---
-	}
+	dirfd :: proc(dirp: DIR) -> FD ---
 }
 
 when ODIN_OS == .Darwin {
@@ -195,29 +171,7 @@ when ODIN_OS == .Darwin {
 		d_name:    [1024]c.char `fmt:"s,0"`, /* [PSX] entry name */
 	}
 
-} else when ODIN_OS == .FreeBSD || ODIN_OS == .OpenBSD {
-
-	dirent :: struct {
-		d_ino:     ino_t,                   /* [PSX] file number of entry */
-		d_off:     off_t,                   /* directory offset of the next entry */
-		d_reclen:  c.uint16_t,              /* length of this record */
-		d_type:    D_Type,                  /* file type  */
-		d_namelen: c.uint8_t,               /* length of string in d_name */
-		d_pad0:    c.uint32_t,
-		d_name:    [256]c.char `fmt:"s,0"`, /* [PSX] entry name */
-	}
-
-} else when ODIN_OS == .NetBSD {
-
-	dirent :: struct {
-		d_ino:     ino_t,                   /* [PSX] file number of entry */
-		d_reclen:  c.uint16_t,              /* length of this record */
-		d_namelen: c.uint16_t,              /* length of string in d_name */
-		d_type:    D_Type,                  /* file type  */
-		d_name:    [512]c.char `fmt:"s,0"`, /* [PSX] entry name */
-	}
-
-} else when ODIN_OS == .Linux {
+} else {
 
 	dirent :: struct {
 		d_ino:    u64,                     /* [PSX] file number of entry */

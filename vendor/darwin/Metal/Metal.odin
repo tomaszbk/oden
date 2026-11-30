@@ -87,16 +87,14 @@ foreign lib {
 	@(link_name="MTLCounterErrorDomain")
 	CounterErrorDomain: ^NS.String
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="MTLDeviceWasAddedNotification")
-		DeviceWasAddedNotification: ^NS.String
+	@(link_name="MTLDeviceWasAddedNotification")
+	DeviceWasAddedNotification: ^NS.String
 
-		@(link_name="MTLDeviceRemovalRequestedNotification")
-		DeviceRemovalRequestedNotification: ^NS.String
+	@(link_name="MTLDeviceRemovalRequestedNotification")
+	DeviceRemovalRequestedNotification: ^NS.String
 
-		@(link_name="MTLDeviceWasRemovedNotification")
-		DeviceWasRemovedNotification: ^NS.String
-	}
+	@(link_name="MTLDeviceWasRemovedNotification")
+	DeviceWasRemovedNotification: ^NS.String
 
 	@(link_name="MTLDeviceErrorDomain")
 	DeviceErrorDomain: ^NS.String
@@ -131,13 +129,11 @@ foreign lib {
 	@(link_name="MTLCopyAllDevices")
 	CopyAllDevices :: proc() -> ^NS.Array ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="MTLCopyAllDevicesWithObserver")
-		CopyAllDevicesWithObserver :: proc(observer: ^^NS.ObjectProtocol, handler: DeviceNotificationHandler) -> ^NS.Array ---
+	@(link_name="MTLCopyAllDevicesWithObserver")
+	CopyAllDevicesWithObserver :: proc(observer: ^^NS.ObjectProtocol, handler: DeviceNotificationHandler) -> ^NS.Array ---
 
-		@(link_name="MTLRemoveDeviceObserver")
-		RemoveDeviceObserver :: proc(observer: ^NS.ObjectProtocol) ---
-	}
+	@(link_name="MTLRemoveDeviceObserver")
+	RemoveDeviceObserver :: proc(observer: ^NS.ObjectProtocol) ---
 
 	@(link_name="MTLIOCompressionContextDefaultChunkSize")
 	IOCompressionContextDefaultChunkSize :: proc() -> cffi.size_t ---
@@ -172,10 +168,8 @@ CommonCounter :: distinct ^NS.String
 CommonCounterSet :: distinct ^NS.String
 MTL4NewBinaryFunctionCompletionHandler :: ^Objc_Block(proc "c" ( function: ^MTL4BinaryFunctionProtocol, error: ^NS.Error ))
 MTL4NewMachineLearningPipelineStateCompletionHandler :: ^Objc_Block(proc "c" ( mlPipelineState: ^MTL4MachineLearningPipelineState, error: ^NS.Error ))
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	DeviceNotificationName :: distinct ^NS.String
-	DeviceNotificationHandler :: ^Objc_Block(proc "c" ( device: ^Device, notifyName: ^NS.String ))
-}
+DeviceNotificationName :: distinct ^NS.String
+DeviceNotificationHandler :: ^Objc_Block(proc "c" ( device: ^Device, notifyName: ^NS.String ))
 Timestamp :: distinct cffi.uint64_t
 CommandBufferHandler :: ^Objc_Block(proc "c" ( _0: ^CommandBuffer ))
 DrawablePresentedHandler :: ^Objc_Block(proc "c" ( _0: ^Drawable ))
@@ -786,13 +780,11 @@ GPUFamily :: enum cffi.long {
 	Metal4       = 5002,
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	DeviceLocation :: enum cffi.ulong {
-		BuiltIn     = 0,
-		Slot        = 1,
-		External    = 2,
-		Unspecified = 18446744073709551615,
-	}
+DeviceLocation :: enum cffi.ulong {
+	BuiltIn     = 0,
+	Slot        = 1,
+	External    = 2,
+	Unspecified = 18446744073709551615,
 }
 
 PipelineOption :: enum cffi.ulong {

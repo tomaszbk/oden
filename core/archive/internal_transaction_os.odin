@@ -1,4 +1,3 @@
-#+build !js
 package archive
 
 import "base:runtime"
@@ -140,20 +139,15 @@ _disk_publish :: proc(d: ^Disk) -> (err: Error) {
 	if !d.no_sync {
 		os.sync(d.temp) or_return
 	}
-	when ODIN_OS == .Windows {
-		_close_held(d)
-		return _replace(d.temp_path, d.path, !d.no_sync, d.allocator)
-	} else {
-		if d.target != nil {
-			_copy_mode(d.target, d.temp, d.allocator)
-		}
-		_replace(d.temp_path, d.path, d.allocator) or_return
-		if !d.no_sync {
-			_sync_parent(d.path)
-		}
-		_close_held(d)
-		return nil
+	if d.target != nil {
+		_copy_mode(d.target, d.temp, d.allocator)
 	}
+	_replace(d.temp_path, d.path, d.allocator) or_return
+	if !d.no_sync {
+		_sync_parent(d.path)
+	}
+	_close_held(d)
+	return nil
 }
 
 _disk_close :: proc(d: ^Disk) {
@@ -227,15 +221,9 @@ _remove_held :: proc(f: ^^os.File, path: string) {
 	if f^ == nil {
 		return
 	}
-	when ODIN_OS == .Windows {
-		os.close(f^)
-		f^ = nil
-		os.remove(path)
-	} else {
-		os.remove(path)
-		os.close(f^)
-		f^ = nil
-	}
+	os.remove(path)
+	os.close(f^)
+	f^ = nil
 }
 
 @(private)
@@ -253,18 +241,16 @@ _clear_stale :: proc(path: string, allocator: runtime.Allocator) -> (err: Error)
 
 @(private)
 _sync_parent :: proc(path: string) {
-	when ODIN_OS != .Windows {
-		parent := os.dir(path)
-		if parent == "" {
-			parent = "."
-		}
-		d, open_err := os.open(parent, {.Read})
-		if open_err != nil {
-			return
-		}
-		os.sync(d)
-		os.close(d)
+	parent := os.dir(path)
+	if parent == "" {
+		parent = "."
 	}
+	d, open_err := os.open(parent, {.Read})
+	if open_err != nil {
+		return
+	}
+	os.sync(d)
+	os.close(d)
 }
 
 @(private)
@@ -428,21 +414,17 @@ _recover :: proc(target: ^os.File, journal_path: string, allocator: runtime.Allo
 
 @(private)
 _same_file :: proc(f: ^os.File, path: string, allocator: runtime.Allocator) -> (same: bool, err: Error) {
-	when ODIN_OS == .Windows {
-		return true, nil
-	} else {
-		held, held_err := os.fstat(f, allocator)
-		if held_err != nil {
-			return false, held_err
-		}
-		defer os.file_info_delete(held, allocator)
-		named, named_err := os.stat(path, allocator)
-		if named_err != nil {
-			return false, named_err
-		}
-		defer os.file_info_delete(named, allocator)
-		return held.inode == named.inode && held.device == named.device, nil
+	held, held_err := os.fstat(f, allocator)
+	if held_err != nil {
+		return false, held_err
 	}
+	defer os.file_info_delete(held, allocator)
+	named, named_err := os.stat(path, allocator)
+	if named_err != nil {
+		return false, named_err
+	}
+	defer os.file_info_delete(named, allocator)
+	return held.inode == named.inode && held.device == named.device, nil
 }
 
 @(private)

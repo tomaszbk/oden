@@ -692,7 +692,7 @@ _copy_soa_and_slice :: proc "contextless" (soa: $S/#soa[]$E, aos: []E, $TO_SOA: 
 // With AVX2, blocks of 4-byte fields are 8x8 matrices, and blocks of 8-byte fields 4x4.
 // Not where LLVM splits unaligned 32-byte loads in two (e.g. `-target-features:avx2` on the default microarchitecture), as that is slower.
 @(private)
-_SOA_AVX2 :: (ODIN_ARCH == .amd64 || ODIN_ARCH == .i386) && intrinsics.has_target_feature("avx2") && !intrinsics.has_target_feature("slow-unaligned-mem-32")
+_SOA_AVX2 :: ODIN_ARCH == .amd64 && intrinsics.has_target_feature("avx2") && !intrinsics.has_target_feature("slow-unaligned-mem-32")
 
 // On arm64, blocks of 3 or 4 fields use NEON's structured loads and stores.
 // LLVM only forms those from wide accesses when optimizing for speed: below that, the same code is moves lane by lane.

@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -160,25 +159,14 @@ Clock :: enum clockid_t {
 	THREAD_CPUTIME_ID  = CLOCK_THREAD_CPUTIME_ID,
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LCTIMER       :: "__ctime_r50"
-	@(private) LGMTIMER      :: "__gmtime_r50"
-	@(private) LLOCALTIMER   :: "__localtime_r50"
-	@(private) LCLOCKGETRES  :: "__clock_getres50"
-	@(private) LCLOCKGETTIME :: "__clock_gettime50"
-	@(private) LCLOCKSETTIME :: "__clock_settime50"
-	@(private) LNANOSLEEP    :: "__nanosleep50"
-	@(private) LTIMEZONE     :: "__timezone13"
-} else {
-	@(private) LCTIMER       :: "ctime_r"
-	@(private) LGMTIMER      :: "gmtime_r"
-	@(private) LLOCALTIMER   :: "localtime_r"
-	@(private) LCLOCKGETRES  :: "clock_getres"
-	@(private) LCLOCKGETTIME :: "clock_gettime"
-	@(private) LCLOCKSETTIME :: "clock_settime"
-	@(private) LNANOSLEEP    :: "nanosleep"
-	@(private) LTIMEZONE     :: "timezone"
-}
+@(private) LCTIMER       :: "ctime_r"
+@(private) LGMTIMER      :: "gmtime_r"
+@(private) LLOCALTIMER   :: "localtime_r"
+@(private) LCLOCKGETRES  :: "clock_getres"
+@(private) LCLOCKGETTIME :: "clock_gettime"
+@(private) LCLOCKSETTIME :: "clock_settime"
+@(private) LNANOSLEEP    :: "nanosleep"
+@(private) LTIMEZONE     :: "timezone"
 
 when ODIN_OS == .Darwin {
 
@@ -193,44 +181,7 @@ when ODIN_OS == .Darwin {
 		getdate_err: Errno
 	}
 
-} else when ODIN_OS == .FreeBSD {
-
-	clockid_t :: distinct c.int
-
-	CLOCK_MONOTONIC          :: 4
-	CLOCK_PROCESS_CPUTIME_ID :: 15
-	CLOCK_REALTIME           :: 0
-	CLOCK_THREAD_CPUTIME_ID  :: 14
-
-	foreign lib {
-		getdate_err: Errno
-	}
-
-} else when ODIN_OS == .NetBSD {
-
-	clockid_t :: distinct c.uint
-
-	CLOCK_MONOTONIC          :: 3
-	CLOCK_PROCESS_CPUTIME_ID :: 0x40000000
-	CLOCK_REALTIME           :: 0
-	CLOCK_THREAD_CPUTIME_ID  :: 0x20000000
-
-	foreign lib {
-		getdate_err: Errno
-	}
-
-} else when ODIN_OS == .OpenBSD {
-
-	clockid_t :: distinct c.uint
-
-	CLOCK_MONOTONIC          :: 3
-	CLOCK_PROCESS_CPUTIME_ID :: 2
-	CLOCK_REALTIME           :: 0
-	CLOCK_THREAD_CPUTIME_ID  :: 4
-
-	getdate_err: Errno = .ENOSYS // NOTE: looks like it's not a thing on OpenBSD.
-
-} else when ODIN_OS == .Linux {
+} else {
 
 	clockid_t :: distinct c.int
 

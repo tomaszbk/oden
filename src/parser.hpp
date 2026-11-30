@@ -329,22 +329,13 @@ enum ProcCallingConvention : i32 {
 	ProcCC_Odin        = 1,
 	ProcCC_Contextless = 2,
 	ProcCC_CDecl       = 3,
-	ProcCC_StdCall     = 4,
-	ProcCC_FastCall    = 5,
-
-	ProcCC_None        = 6,
-	ProcCC_Naked       = 7,
-
-	ProcCC_InlineAsm   = 8,
-
-	ProcCC_Win64       = 9,
-	ProcCC_SysV        = 10,
-
-	ProcCC_PreserveNone = 11,
-	ProcCC_PreserveMost = 12,
-	ProcCC_PreserveAll  = 13,
-
-	ProcCC_VectorCall   = 14,
+	ProcCC_None        = 4,
+	ProcCC_Naked       = 5,
+	ProcCC_InlineAsm   = 6,
+	ProcCC_SysV        = 7,
+	ProcCC_PreserveNone = 8,
+	ProcCC_PreserveMost = 9,
+	ProcCC_PreserveAll  = 10,
 
 	ProcCC_MAX,
 
@@ -357,17 +348,13 @@ gb_global char const *proc_calling_convention_strings[ProcCC_MAX] = {
 	"odin",
 	"contextless",
 	"cdecl",
-	"stdcall",
-	"fastcall",
 	"none",
 	"naked",
 	"inlineasm",
-	"win64",
 	"sysv",
 	"preserve/none",
 	"preserve/most",
 	"preserve/all",
-	"vectorcall",
 };
 
 gb_internal ProcCallingConvention default_calling_convention(void) {
@@ -766,10 +753,6 @@ AST_KIND(_ComplexStmtBegin, "", bool) \
 	}) \
 	AST_KIND(DeferStmt,  "defer statement",  struct { Token token; Ast *stmt; }) \
 	AST_KIND(BranchStmt, "branch statement", struct { Token token; Ast *label; }) \
-	AST_KIND(UsingStmt,  "using statement",  struct { \
-		Token token; \
-		Slice<Ast *> list; \
-	}) \
 AST_KIND(_ComplexStmtEnd, "", bool) \
 AST_KIND(_StmtEnd,        "", bool) \
 AST_KIND(_DeclBegin,      "", bool) \

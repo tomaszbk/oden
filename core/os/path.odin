@@ -828,11 +828,7 @@ glob :: proc(pattern: string, allocator := context.allocator) -> (matches: []str
 		Everything else will be "".
 */
 volume_name :: proc(path: string) -> string {
-	when ODIN_OS == .Windows {
-		return path[:_volume_name_len(path)]
-	} else {
-		return ""
-	}
+	return ""
 }
 
 @(private="file")
@@ -848,10 +844,8 @@ scan_chunk :: proc(pattern: string) -> (star: bool, chunk, rest: string) {
 	scan_loop: for i = 0; i < len(pattern); i += 1 {
 		switch pattern[i] {
 		case '\\':
-			when ODIN_OS != .Windows {
-				if i+1 < len(pattern) {
-					i += 1
-				}
+			if i+1 < len(pattern) {
+				i += 1
 			}
 		case '[':
 			in_range = true
@@ -926,12 +920,10 @@ match_chunk :: proc(chunk, s: string) -> (rest: string, ok: bool, err: Error) {
 			chunk = chunk[1:]
 
 		case '\\':
-			when ODIN_OS != .Windows {
-				chunk = chunk[1:]
-				if len(chunk) == 0 {
-					err = .Pattern_Syntax_Error
-					return
-				}
+			chunk = chunk[1:]
+			if len(chunk) == 0 {
+				err = .Pattern_Syntax_Error
+				return
 			}
 			fallthrough
 		case:
@@ -953,7 +945,7 @@ get_escape :: proc(chunk: string) -> (r: rune, next_chunk: string, err: Error) {
 		return
 	}
 	chunk := chunk
-	if chunk[0] == '\\' && ODIN_OS != .Windows {
+	if chunk[0] == '\\'  {
 		chunk = chunk[1:]
 		if len(chunk) == 0 {
 			err = .Pattern_Syntax_Error
@@ -1033,40 +1025,17 @@ _glob :: proc(dir, pattern: string, matches: ^[dynamic]string, allocator := cont
 
 @(private)
 has_meta :: proc(path: string) -> bool {
-	when ODIN_OS == .Windows {
-		CHARS :: `*?[`
-	} else {
-		CHARS :: `*?[\`
-	}
+	CHARS :: `*?[\`
 	return strings.contains_any(path, CHARS)
 }
 
 @(private)
 clean_glob_path :: proc(path: string, temp_buf: []byte) -> (int, string) {
-	when ODIN_OS == .Windows {
-		vol_len := _volume_name_len(path)
-		switch {
-		case path == "":
-			return 0, "."
-		case vol_len+1 == len(path) && is_path_separator(path[len(path)-1]): // /, \, C:\, C:/
-			return vol_len+1, path
-		case vol_len == len(path) && len(path) == 2: // C:
-			copy(temp_buf[:], path)
-			temp_buf[2] = '.'
-			return vol_len, string(temp_buf[:3])
-		}
-
-		if vol_len >= len(path) {
-			vol_len = len(path) -1
-		}
-		return vol_len, path[:len(path)-1]
-	} else {
-		switch path {
-		case "":
-			return 0, "."
-		case Path_Separator_String:
-			return 0, path
-		}
-		return 0, path[:len(path)-1]
+	switch path {
+	case "":
+		return 0, "."
+	case Path_Separator_String:
+		return 0, path
 	}
+	return 0, path[:len(path)-1]
 }

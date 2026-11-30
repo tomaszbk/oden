@@ -2,9 +2,7 @@ package libc
 
 // 7.14 Signal handling
 
-when ODIN_OS == .Windows {
-	foreign import libc "system:libucrt.lib"
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	foreign import libc "system:System"
 } else {
 	foreign import libc "system:c"
@@ -21,20 +19,9 @@ foreign libc {
 	raise  :: proc(sig: int) -> int ---
 }
 
-when ODIN_OS == .Windows {
-	SIG_ERR :: rawptr(~uintptr(0)) 
-	SIG_DFL :: rawptr(uintptr(0))
-	SIG_IGN :: rawptr(uintptr(1))
 
-	SIGABRT :: 22
-	SIGFPE  :: 8
-	SIGILL  :: 4
-	SIGINT  :: 2
-	SIGSEGV :: 11
-	SIGTERM :: 15
-}
 
-when ODIN_OS == .Linux || ODIN_OS == .FreeBSD || ODIN_OS == .OpenBSD || ODIN_OS == .NetBSD || ODIN_OS == .Darwin {
+when ODIN_OS == .Linux || ODIN_OS == .Darwin {
 	SIG_ERR  :: rawptr(~uintptr(0))
 	SIG_DFL  :: rawptr(uintptr(0))
 	SIG_IGN  :: rawptr(uintptr(1)) 

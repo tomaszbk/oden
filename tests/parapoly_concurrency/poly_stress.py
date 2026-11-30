@@ -21,15 +21,15 @@ nonzero exit as a crash, and a differing set of emitted `define` symbols as nond
 Examples
 --------
     # struct pairs (the default), heavy:
-    python poly_stress.py all --odin ../../odin.exe --work ./_work \
+    python poly_stress.py all --odin ../../oden --work ./_work \
         --kind struct --pairs 300 --procs 200 --threads 32 --iters 25
 
     # union pairs (currently reproduces a pre-existing mutual-recursion crash):
-    python poly_stress.py all --odin ../../odin.exe --work ./_work --kind union --pairs 50
+    python poly_stress.py all --odin ../../oden --work ./_work --kind union --pairs 50
 
     # generate once, then run repeatedly:
     python poly_stress.py gen --out ./_work/corpus --kind struct --pairs 300
-    python poly_stress.py run --odin ../../odin.exe --corpus ./_work/corpus --work ./_work
+    python poly_stress.py run --odin ../../oden --corpus ./_work/corpus --work ./_work
 """
 
 import argparse

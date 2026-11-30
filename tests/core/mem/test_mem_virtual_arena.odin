@@ -91,12 +91,7 @@ arena_worker_proc :: proc(w: ^Arena_Worker) {
 
 @(test)
 test_virtual_reserve_limits :: proc(t: ^testing.T) {
-	when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
-		for size in ([?]uint{0, max(uint)}) {
-			data, err := virtual.reserve(size)
-			testing.expectf(t, err == .Out_Of_Memory && data == nil, "reserve(%v) = %v bytes, %v", size, len(data), err)
-		}
-	}
+
 	data, err := virtual.reserve(1)
 	testing.expect_value(t, err, nil)
 	testing.expect(t, raw_data(data) != nil)

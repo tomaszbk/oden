@@ -1,4 +1,4 @@
-#+build arm32, arm64
+#+build darwin
 package sysinfo
 
 import "core:sys/unix"
@@ -55,18 +55,11 @@ _cpu_name :: proc() -> (name: string) {
 
 @(init, private)
 _init_cpu_name :: proc "contextless" () {
-	when ODIN_OS == .Darwin {
-		if unix.sysctlbyname("machdep.cpu.brand_string", &_name_buf) {
-			_name = string(cstring(rawptr(&_name_buf)))
-			return
-		}
+	if unix.sysctlbyname("machdep.cpu.brand_string", &_name_buf) {
+		_name = string(cstring(rawptr(&_name_buf)))
+		return
 	}
 
-	when ODIN_ARCH == .arm64 {
-		copy(_name_buf[:], "ARM64")
-		_name = string(_name_buf[:len("ARM64")])
-	} else {
-		copy(_name_buf[:], "ARM")
-		_name = string(_name_buf[:len("ARM")])
-	}
+	copy(_name_buf[:], "ARM64")
+	_name = string(_name_buf[:len("ARM64")])
 }

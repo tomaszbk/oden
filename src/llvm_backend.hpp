@@ -1,8 +1,4 @@
-#if defined(GB_SYSTEM_WINDOWS)
-#include <llvm-c/Config/llvm-config.h>
-#else
 #include <llvm/Config/llvm-config.h>
-#endif
 
 #if LLVM_VERSION_MAJOR < 17
 #error "LLVM Version 17 is the minimum required"
@@ -279,8 +275,6 @@ struct lbGenerator : LinkerData {
 	MPSCQueue<lbObjCGlobal>       objc_selectors;
 	MPSCQueue<lbObjCGlobal>       objc_classes;
 	MPSCQueue<lbObjCGlobal>       objc_ivars;
-	MPSCQueue<String>             raddebug_section_strings;
-	MPSCQueue<String>             raddebug_generated_views;
 };
 
 
@@ -817,21 +811,19 @@ lbCallingConventionKind const lb_calling_convention_map[ProcCC_MAX] = {
 	lbCallingConvention_C,            // ProcCC_Odin,
 	lbCallingConvention_C,            // ProcCC_Contextless,
 	lbCallingConvention_C,            // ProcCC_CDecl,
-	lbCallingConvention_X86_StdCall,  // ProcCC_StdCall,
-	lbCallingConvention_X86_FastCall, // ProcCC_FastCall,
+
+
 
 	lbCallingConvention_C,            // ProcCC_None,
 	lbCallingConvention_C,            // ProcCC_Naked,
 	lbCallingConvention_C,            // ProcCC_InlineAsm,
 
-	lbCallingConvention_Win64,        // ProcCC_Win64,
 	lbCallingConvention_X86_64_SysV,  // ProcCC_SysV,
 
 	lbCallingConvention_PreserveNone,  // ProcCC_PreserveNone,
 	lbCallingConvention_PreserveMost,  // ProcCC_PreserveMost,
 	lbCallingConvention_PreserveAll,   // ProcCC_PreserveAll,
 
-	lbCallingConvention_X86_VectorCall, // ProcCC_VectorCall,
 };
 
 gb_internal lbCallingConventionKind lb_calling_convention_kind(ProcCallingConvention cc);

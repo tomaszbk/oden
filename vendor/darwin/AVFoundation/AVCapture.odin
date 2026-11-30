@@ -2986,10 +2986,8 @@ foreign lib {
 	@(objc_type=CaptureScreenInput, objc_selector="new", objc_name="new", objc_is_class_method=true)
 	CaptureScreenInput_new :: proc() -> ^CaptureScreenInput ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=CaptureScreenInput, objc_selector="initWithDisplayID:", objc_name="initWithDisplayID")
-		CaptureScreenInput_initWithDisplayID :: proc(self: ^CaptureScreenInput, displayID: CG.DirectDisplayID) -> instancetype ---
-	}
+	@(objc_type=CaptureScreenInput, objc_selector="initWithDisplayID:", objc_name="initWithDisplayID")
+	CaptureScreenInput_initWithDisplayID :: proc(self: ^CaptureScreenInput, displayID: CG.DirectDisplayID) -> instancetype ---
 
 	@(objc_type=CaptureScreenInput, objc_selector="minFrameDuration", objc_name="minFrameDuration")
 	CaptureScreenInput_minFrameDuration :: proc(self: ^CaptureScreenInput) -> CM.Time ---

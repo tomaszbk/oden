@@ -3,12 +3,7 @@ package libc
 import "core:c"
 import "core:io"
 
-when ODIN_OS == .Windows {
-	foreign import libc {
-		"system:libucrt.lib",
-		"system:legacy_stdio_definitions.lib",
-	}
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	foreign import libc "system:System"
 } else {
 	foreign import libc "system:c"
@@ -25,39 +20,7 @@ Whence :: enum int {
 }
 
 // MSVCRT compatible.
-when ODIN_OS == .Windows {
-	_IOFBF       :: 0x0000
-	_IONBF       :: 0x0004
-	_IOLBF       :: 0x0040
 
-	BUFSIZ       :: 512
-
-	EOF          :: int(-1)
-
-	FOPEN_MAX    :: 20
-
-	FILENAME_MAX :: 260
-
-	L_tmpnam     :: 15 // `"\\" + 12 + NUL`
-
-	SEEK_SET     :: 0
-	SEEK_CUR     :: 1
-	SEEK_END     :: 2
-
-	TMP_MAX      :: 32767 // SHRT_MAX
-
-	fpos_t       :: distinct i64
-
-	@(private="file")
-	@(default_calling_convention="c")
-	foreign libc {
-		__acrt_iob_func :: proc (index: uint) -> ^FILE ---
-	}
-
-	stdin  := __acrt_iob_func(0)
-	stdout := __acrt_iob_func(1)
-	stderr := __acrt_iob_func(2)
-}
 
 // GLIBC and MUSL compatible.
 when ODIN_OS == .Linux {
@@ -73,13 +36,8 @@ when ODIN_OS == .Linux {
 
 	FILENAME_MAX  :: 4096
 
-	when ODIN_PLATFORM_SUBTARGET == .Android {
-		FOPEN_MAX :: 20
-		L_tmpnam  :: 4096
-	} else {
-		FOPEN_MAX :: 1000
-		L_tmpnam  :: 20
-	}
+	FOPEN_MAX :: 1000
+	L_tmpnam  :: 20
 
 	SEEK_SET      :: 0
 	SEEK_CUR      :: 1
@@ -94,100 +52,11 @@ when ODIN_OS == .Linux {
 	}
 }
 
-when ODIN_OS == .JS {
-	fpos_t        :: struct #raw_union { _: [16]char, _: longlong, _: double, }
 
-	_IOFBF        :: 0
-	_IOLBF        :: 1
-	_IONBF        :: 2
 
-	BUFSIZ        :: 1024
 
-	EOF           :: int(-1)
 
-	FOPEN_MAX     :: 1000
 
-	FILENAME_MAX  :: 4096
-
-	L_tmpnam      :: 20
-
-	SEEK_SET      :: 0
-	SEEK_CUR      :: 1
-	SEEK_END      :: 2
-
-	TMP_MAX       :: 308915776
-}
-
-when ODIN_OS == .OpenBSD || ODIN_OS == .NetBSD {
-	fpos_t :: distinct i64
-
-	_IOFBF :: 0
-	_IOLBF :: 1
-	_IONBF :: 1
-
-	BUFSIZ :: 1024
-
-	EOF :: int(-1)
-
-	FOPEN_MAX	:: 20
-	FILENAME_MAX	:: 1024
-
-	SEEK_SET :: 0
-	SEEK_CUR :: 1
-	SEEK_END :: 2
-
-	TMP_MAX :: 308915776
-
-	when ODIN_OS == .OpenBSD {
-		foreign libc {
-			__stdin:  FILE
-			__stdout: FILE
-			__stderr: FILE
-		}
-
-		stdin:  ^FILE = &__stdin
-		stdout: ^FILE = &__stdout
-		stderr: ^FILE = &__stderr
-	} else {
-		@(private)
-		NETBSD_FILE_SIZE :: 152
-
-		foreign libc {
-			__sF: [3][NETBSD_FILE_SIZE]u8
-		}
-
-		stdin:  ^FILE = cast(^FILE)&__sF[0]
-		stdout: ^FILE = cast(^FILE)&__sF[1]
-		stderr: ^FILE = cast(^FILE)&__sF[2]
-	}
-}
-
-when ODIN_OS == .FreeBSD {
-	fpos_t :: distinct i64
-
-	_IOFBF :: 0
-	_IOLBF :: 1
-	_IONBF :: 1
-
-	BUFSIZ :: 1024
-
-	EOF :: int(-1)
-
-	FOPEN_MAX	:: 20
-	FILENAME_MAX	:: 1024
-
-	SEEK_SET :: 0
-	SEEK_CUR :: 1
-	SEEK_END :: 2
-
-	TMP_MAX :: 308915776
-
-	foreign libc {
-		@(link_name="__stderrp") stderr: ^FILE
-		@(link_name="__stdinp")  stdin:  ^FILE
-		@(link_name="__stdoutp") stdout: ^FILE
-	}
-}
 
 when ODIN_OS == .Darwin {
 	fpos_t :: distinct i64
@@ -219,15 +88,9 @@ when ODIN_OS == .Darwin {
 	}
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LRENAME  :: "__posix_rename"
-	@(private) LFGETPOS :: "__fgetpos50"
-	@(private) LFSETPOS :: "__fsetpos50"
-} else {
-	@(private) LRENAME  :: "rename"
-	@(private) LFGETPOS :: "fgetpos"
-	@(private) LFSETPOS :: "fsetpos"
-}
+@(private) LRENAME  :: "rename"
+@(private) LFGETPOS :: "fgetpos"
+@(private) LFSETPOS :: "fsetpos"
 
 @(default_calling_convention="c")
 foreign libc {

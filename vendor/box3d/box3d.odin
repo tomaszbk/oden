@@ -10,17 +10,9 @@ ENABLE_VALIDATION :: false
 BOX3D_SHARED :: #config(BOX3D_SHARED, false)
 
 @(private)
-LIB_PATH :: (
-	     "lib/box3d_wasm.o"           when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32
-	else "lib/linux-amd64/libbox3d.a" when ODIN_OS == .Linux && ODIN_ARCH == .amd64 && !BOX3D_SHARED
-	else "lib/linux-arm64/libbox3d.a" when ODIN_OS == .Linux && ODIN_ARCH == .arm64 && !BOX3D_SHARED
-	else "lib/darwin/libbox3d.a"      when ODIN_OS == .Darwin && (ODIN_ARCH == .amd64 || ODIN_ARCH == .arm64) && !BOX3D_SHARED
-	else "lib/box3ddll.lib"           when ODIN_OS == .Windows && BOX3D_SHARED
-	else "lib/box3d.lib"              when ODIN_OS == .Windows
-	else ""
-)
+LIB_PATH :: "lib/darwin/libbox3d.a" when ODIN_OS == .Darwin else "lib/linux-amd64/libbox3d.a"
 
-when LIB_PATH != "" {
+when !BOX3D_SHARED {
 	when !#exists(LIB_PATH) {
 		#panic("Could not find the compiled Box3D library at \"" + LIB_PATH + "\", it can be compiled by running `\"" + ODIN_ROOT + "vendor/box3d/src/build.sh\"`")
 	}

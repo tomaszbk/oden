@@ -1,5 +1,5 @@
 #+private
-#+build darwin, freebsd, openbsd, netbsd
+#+build darwin
 package time
 
 import "core:sys/posix"
@@ -31,12 +31,7 @@ _sleep :: proc "contextless" (d: Duration) {
 	}
 }
 
-when ODIN_OS == .Darwin {
-	TICK_CLOCK :: posix.Clock(4) // CLOCK_MONOTONIC_RAW
-} else {
-	// It looks like the BSDs don't have a CLOCK_MONOTONIC_RAW equivalent.
-	TICK_CLOCK :: posix.Clock.MONOTONIC
-}
+TICK_CLOCK :: posix.Clock(4) // CLOCK_MONOTONIC_RAW
 
 _tick_now :: proc "contextless" () -> Tick {
 	t: posix.timespec

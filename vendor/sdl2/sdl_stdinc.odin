@@ -2,13 +2,8 @@ package sdl2
 
 import "core:c"
 
-when ODIN_OS == .Windows {
-	@(ignore_duplicates)
-	foreign import lib "SDL2.lib"
-} else {
-	@(ignore_duplicates)
-	foreign import lib "system:SDL2"
-}
+@(ignore_duplicates)
+foreign import lib "system:SDL2"
 
 bool :: distinct b32
 #assert(size_of(bool) == size_of(c.int))

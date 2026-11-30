@@ -56,31 +56,29 @@ foreign lib {
 	@(objc_type=Value, objc_selector="rangeValue", objc_name="rangeValue")
 	Value_rangeValue :: proc(self: ^Value) -> _NSRange ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Value, objc_selector="valueWithPoint:", objc_name="valueWithPoint", objc_is_class_method=true)
-		Value_valueWithPoint :: proc(point: CG.Point) -> ^Value ---
+	@(objc_type=Value, objc_selector="valueWithPoint:", objc_name="valueWithPoint", objc_is_class_method=true)
+	Value_valueWithPoint :: proc(point: CG.Point) -> ^Value ---
 
-		@(objc_type=Value, objc_selector="valueWithSize:", objc_name="valueWithSize", objc_is_class_method=true)
-		Value_valueWithSize :: proc(size: Size) -> ^Value ---
+	@(objc_type=Value, objc_selector="valueWithSize:", objc_name="valueWithSize", objc_is_class_method=true)
+	Value_valueWithSize :: proc(size: Size) -> ^Value ---
 
-		@(objc_type=Value, objc_selector="valueWithRect:", objc_name="valueWithRect", objc_is_class_method=true)
-		Value_valueWithRect :: proc(rect: Rect) -> ^Value ---
+	@(objc_type=Value, objc_selector="valueWithRect:", objc_name="valueWithRect", objc_is_class_method=true)
+	Value_valueWithRect :: proc(rect: Rect) -> ^Value ---
 
-		@(objc_type=Value, objc_selector="valueWithEdgeInsets:", objc_name="valueWithEdgeInsets", objc_is_class_method=true)
-		Value_valueWithEdgeInsets :: proc(insets: EdgeInsets) -> ^Value ---
+	@(objc_type=Value, objc_selector="valueWithEdgeInsets:", objc_name="valueWithEdgeInsets", objc_is_class_method=true)
+	Value_valueWithEdgeInsets :: proc(insets: EdgeInsets) -> ^Value ---
 
-		@(objc_type=Value, objc_selector="pointValue", objc_name="pointValue")
-		Value_pointValue :: proc(self: ^Value) -> CG.Point ---
+	@(objc_type=Value, objc_selector="pointValue", objc_name="pointValue")
+	Value_pointValue :: proc(self: ^Value) -> CG.Point ---
 
-		@(objc_type=Value, objc_selector="sizeValue", objc_name="sizeValue")
-		Value_sizeValue :: proc(self: ^Value) -> Size ---
+	@(objc_type=Value, objc_selector="sizeValue", objc_name="sizeValue")
+	Value_sizeValue :: proc(self: ^Value) -> Size ---
 
-		@(objc_type=Value, objc_selector="rectValue", objc_name="rectValue")
-		Value_rectValue :: proc(self: ^Value) -> Rect ---
+	@(objc_type=Value, objc_selector="rectValue", objc_name="rectValue")
+	Value_rectValue :: proc(self: ^Value) -> Rect ---
 
-		@(objc_type=Value, objc_selector="edgeInsetsValue", objc_name="edgeInsetsValue")
-		Value_edgeInsetsValue :: proc(self: ^Value) -> EdgeInsets ---
-	}
+	@(objc_type=Value, objc_selector="edgeInsetsValue", objc_name="edgeInsetsValue")
+	Value_edgeInsetsValue :: proc(self: ^Value) -> EdgeInsets ---
 }
 
 

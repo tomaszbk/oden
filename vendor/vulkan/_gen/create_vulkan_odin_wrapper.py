@@ -1025,57 +1025,34 @@ with open("../structs.odin", 'w', encoding='utf-8') as f:
     f.write("""
 import "core:c"
 
-import win32 "core:sys/windows"
-_ :: win32
-
 import "vendor:x11/xlib"
 _ :: xlib
 
-import android "core:sys/android"
-_ :: android
-
-when ODIN_OS == .Windows {
-\tHINSTANCE           :: win32.HINSTANCE
-\tHWND                :: win32.HWND
-\tHMONITOR            :: win32.HMONITOR
-\tHANDLE              :: win32.HANDLE
-\tLPCWSTR             :: win32.LPCWSTR
-\tSECURITY_ATTRIBUTES :: win32.SECURITY_ATTRIBUTES
-\tDWORD               :: win32.DWORD
-\tLONG                :: win32.LONG
-\tLUID                :: win32.LUID
-} else {
-\tHINSTANCE           :: distinct rawptr
-\tHWND                :: distinct rawptr
-\tHMONITOR            :: distinct rawptr
-\tHANDLE              :: distinct rawptr
-\tLPCWSTR             :: ^u16
-\tSECURITY_ATTRIBUTES :: struct {}
-\tDWORD               :: u32
-\tLONG                :: c.long
-\tLUID :: struct {
-\t\tLowPart:  DWORD,
-\t\tHighPart: LONG,
-\t}
+HINSTANCE           :: distinct rawptr
+HWND                :: distinct rawptr
+HMONITOR            :: distinct rawptr
+HANDLE              :: distinct rawptr
+LPCWSTR             :: ^u16
+SECURITY_ATTRIBUTES :: struct {}
+DWORD               :: u32
+LONG                :: i32
+LUID :: struct {
+	LowPart:  DWORD,
+	HighPart: LONG,
 }
 
 when xlib.IS_SUPPORTED {
-\tXlibDisplay  :: xlib.Display
-\tXlibWindow   :: xlib.Window
-\tXlibVisualID :: xlib.VisualID
+	XlibDisplay  :: xlib.Display
+	XlibWindow   :: xlib.Window
+	XlibVisualID :: xlib.VisualID
 } else {
-\tXlibDisplay  :: struct {} // Opaque struct defined by Xlib
-\tXlibWindow   :: c.ulong
-\tXlibVisualID :: c.ulong
+	XlibDisplay  :: struct {} // Opaque struct defined by Xlib
+	XlibWindow   :: c.ulong
+	XlibVisualID :: c.ulong
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Android {
-\tANativeWindow   :: android.ANativeWindow
-\tAHardwareBuffer :: android.AHardwareBuffer
-} else {
-\tANativeWindow   :: struct {} // Opaque struct defined by the Android NDK
-\tAHardwareBuffer :: struct {} // Opaque struct defined by the Android NDK
-}
+ANativeWindow   :: struct {} // Opaque struct defined by the Android NDK
+AHardwareBuffer :: struct {} // Opaque struct defined by the Android NDK
 
 xcb_visualid_t :: u32
 xcb_window_t   :: u32

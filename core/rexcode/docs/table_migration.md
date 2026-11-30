@@ -23,7 +23,7 @@
 - **Use the in-repo compiler**, not the system `odin`. gingerBill's fix that
   lets a `bit_field`-bearing struct const-init under `@(rodata)` across a
   package boundary is in this branch's `src/` but not in master/system odin.
-  Build once: `./build_odin.sh release` → use `./odin` for everything.
+  Build once: `make release` → use `./oden` for everything.
   (With the system odin, both the original tables *and* the moved SoT fail to
   compile with `@(rodata) must have constant initialization`.)
 

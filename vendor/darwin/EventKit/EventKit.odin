@@ -26,11 +26,7 @@ ABAddressBook:: NS.Object
 ABPerson::      NS.Object
 
 ABAddressBookRef :: CF.TypeRef
-when ODIN_PLATFORM_SUBTARGET_IOS {
-	ABRecordRef      :: CF.TypeRef
-} else {
-	ABRecordRef      :: rawptr
-}
+ABRecordRef      :: rawptr
 
 
 

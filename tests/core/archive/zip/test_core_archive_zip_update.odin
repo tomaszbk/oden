@@ -188,34 +188,32 @@ test_update_modify :: proc(t: ^testing.T) {
 		{name = "d.bin",        type = .Regular,   content = text},
 		{name = "f.txt",        type = .Regular,   content = fresh},
 	}
-	when ODIN_OS != .Windows && ODIN_OS != .JS && ODIN_OS != .WASI {
-		private := os.Permissions{.Read_User, .Write_User}
-		testing.expect_value(t, os.chmod(p.path, private), nil)
-		if testing.expect_value(t, zip.update(&zw, p.path), nil) {
-			testing.expect_value(t, zip.rename_entry(&zw, "f.txt", "g.txt"), nil)
-			testing.expect_value(t, zip.commit(&zw), nil)
-			zip.close(&zw)
-		}
-		renamed_info, stat_err := os.stat(p.path, context.temp_allocator)
-		testing.expectf(t, stat_err == nil && renamed_info.mode == private, "a rewrite keeps the mode: %v %v", renamed_info.mode, stat_err)
-		if testing.expect_value(t, zip.update(&zw, p.path), nil) {
-			testing.expect_value(t, zip.rename_entry(&zw, "g.txt", "f.txt"), nil)
-			testing.expect_value(t, zip.commit(&zw), nil)
-			zip.close(&zw)
-		}
-		data, _ = os.read_entire_file(p.path, context.temp_allocator)
-
-		replaced := update_paths(root, "private.zip")
-		testing.expect_value(t, os.write_entire_file(replaced.path, old), nil)
-		testing.expect_value(t, os.chmod(replaced.path, private), nil)
-		if testing.expect_value(t, zip.create(&zw, replaced.path), nil) {
-			testing.expect_value(t, zip.write_entry(&zw, "a.txt", text), nil)
-			testing.expect_value(t, zip.commit(&zw), nil)
-			zip.close(&zw)
-		}
-		created_info, created_err := os.stat(replaced.path, context.temp_allocator)
-		testing.expectf(t, created_err == nil && created_info.mode == private, "create over an archive keeps its mode: %v %v", created_info.mode, created_err)
+	private := os.Permissions{.Read_User, .Write_User}
+	testing.expect_value(t, os.chmod(p.path, private), nil)
+	if testing.expect_value(t, zip.update(&zw, p.path), nil) {
+		testing.expect_value(t, zip.rename_entry(&zw, "f.txt", "g.txt"), nil)
+		testing.expect_value(t, zip.commit(&zw), nil)
+		zip.close(&zw)
 	}
+	renamed_info, stat_err := os.stat(p.path, context.temp_allocator)
+	testing.expectf(t, stat_err == nil && renamed_info.mode == private, "a rewrite keeps the mode: %v %v", renamed_info.mode, stat_err)
+	if testing.expect_value(t, zip.update(&zw, p.path), nil) {
+		testing.expect_value(t, zip.rename_entry(&zw, "g.txt", "f.txt"), nil)
+		testing.expect_value(t, zip.commit(&zw), nil)
+		zip.close(&zw)
+	}
+	data, _ = os.read_entire_file(p.path, context.temp_allocator)
+
+	replaced := update_paths(root, "private.zip")
+	testing.expect_value(t, os.write_entire_file(replaced.path, old), nil)
+	testing.expect_value(t, os.chmod(replaced.path, private), nil)
+	if testing.expect_value(t, zip.create(&zw, replaced.path), nil) {
+		testing.expect_value(t, zip.write_entry(&zw, "a.txt", text), nil)
+		testing.expect_value(t, zip.commit(&zw), nil)
+		zip.close(&zw)
+	}
+	created_info, created_err := os.stat(replaced.path, context.temp_allocator)
+	testing.expectf(t, created_err == nil && created_info.mode == private, "create over an archive keeps its mode: %v %v", created_info.mode, created_err)
 	expect_archive(t, "modify", data, want, "modify")
 	expect_compact(t, "modify", data)
 	expect_flags(t, "modify", data, {"ünï/cödé.txt"})

@@ -1,4 +1,4 @@
-#+build amd64
+#+build linux
 package hash
 
 import "base:intrinsics"
@@ -19,9 +19,7 @@ adler32_avx2_detected := ADLER32_AVX2_STATIC
 
 @(init, private)
 adler32_detect :: proc "contextless" () {
-	when ODIN_OS == .FreeBSD || ODIN_OS == .OpenBSD || ODIN_OS == .NetBSD {
-		return
-	}
+
 	max_id, _, _, _ := intrinsics.x86_cpuid(0, 0)
 	_, _, ecx1, _ := intrinsics.x86_cpuid(1, 0)
 	if max_id < 7 || ecx1 & (1 << 27) == 0 || ecx1 & (1 << 28) == 0 {

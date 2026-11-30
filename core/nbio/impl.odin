@@ -28,11 +28,7 @@ _tls_event_loop: Event_Loop
 _acquire_thread_event_loop :: proc() -> General_Error {
 	l := &_tls_event_loop
 	if l.err == nil && l.refs == 0 {
-		when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 && ODIN_OS != .Orca {
-			allocator := runtime.default_wasm_allocator()
-		} else {
-			allocator := runtime.heap_allocator()
-		}
+		allocator := runtime.heap_allocator()
 
 		l.allocator = allocator
 

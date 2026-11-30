@@ -2,38 +2,20 @@ package vulkan
 
 import "core:c"
 
-import win32 "core:sys/windows"
-_ :: win32
-
 import "vendor:x11/xlib"
 _ :: xlib
 
-import android "core:sys/android"
-_ :: android
-
-when ODIN_OS == .Windows {
-	HINSTANCE           :: win32.HINSTANCE
-	HWND                :: win32.HWND
-	HMONITOR            :: win32.HMONITOR
-	HANDLE              :: win32.HANDLE
-	LPCWSTR             :: win32.LPCWSTR
-	SECURITY_ATTRIBUTES :: win32.SECURITY_ATTRIBUTES
-	DWORD               :: win32.DWORD
-	LONG                :: win32.LONG
-	LUID                :: win32.LUID
-} else {
-	HINSTANCE           :: distinct rawptr
-	HWND                :: distinct rawptr
-	HMONITOR            :: distinct rawptr
-	HANDLE              :: distinct rawptr
-	LPCWSTR             :: ^u16
-	SECURITY_ATTRIBUTES :: struct {}
-	DWORD               :: u32
-	LONG                :: c.long
-	LUID :: struct {
-		LowPart:  DWORD,
-		HighPart: LONG,
-	}
+HINSTANCE           :: distinct rawptr
+HWND                :: distinct rawptr
+HMONITOR            :: distinct rawptr
+HANDLE              :: distinct rawptr
+LPCWSTR             :: ^u16
+SECURITY_ATTRIBUTES :: struct {}
+DWORD               :: u32
+LONG                :: i32
+LUID :: struct {
+	LowPart:  DWORD,
+	HighPart: LONG,
 }
 
 when xlib.IS_SUPPORTED {
@@ -46,13 +28,8 @@ when xlib.IS_SUPPORTED {
 	XlibVisualID :: c.ulong
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Android {
-	ANativeWindow   :: android.ANativeWindow
-	AHardwareBuffer :: android.AHardwareBuffer
-} else {
-	ANativeWindow   :: struct {} // Opaque struct defined by the Android NDK
-	AHardwareBuffer :: struct {} // Opaque struct defined by the Android NDK
-}
+ANativeWindow   :: struct {} // Opaque struct defined by the Android NDK
+AHardwareBuffer :: struct {} // Opaque struct defined by the Android NDK
 
 xcb_visualid_t :: u32
 xcb_window_t   :: u32

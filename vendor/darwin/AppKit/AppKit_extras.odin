@@ -1,4 +1,4 @@
-#+build darwin:default
+#+build darwin
 package darwin_AppKit
 
 // Hand-written Odin-specific helpers which complement the generated bindings.

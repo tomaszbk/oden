@@ -5,13 +5,7 @@ import c "core:c"
 import stbrp "vendor:stb/rect_pack"
 
 @(private)
-LIB :: (
-	     "../lib/stb_truetype.lib"      when ODIN_OS == .Windows
-	else "../lib/stb_truetype.a"        when ODIN_OS == .Linux || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD
-	else "../lib/darwin/stb_truetype.a" when ODIN_OS == .Darwin
-	else "../lib/stb_truetype_wasm.o"   when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32
-	else ""
-)
+LIB :: "../lib/darwin/stb_truetype.a" when ODIN_OS == .Darwin else "../lib/stb_truetype.a"
 
 when LIB != "" {
 	when !#exists(LIB) {
@@ -19,9 +13,7 @@ when LIB != "" {
 	}
 }
 
-when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
-	foreign import stbtt "../lib/stb_truetype_wasm.o"
-} else when LIB != "" {
+when LIB != "" {
 	foreign import stbtt { LIB }
 } else {
 	foreign import stbtt "system:stb_truetype"

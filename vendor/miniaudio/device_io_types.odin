@@ -2,18 +2,9 @@ package miniaudio
 
 import "core:c"
 
-SUPPORT_WASAPI     :: ODIN_OS == .Windows
-SUPPORT_DSOUND     :: ODIN_OS == .Windows
-SUPPORT_WINMM      :: ODIN_OS == .Windows
 SUPPORT_COREAUDIO  :: ODIN_OS == .Darwin
-SUPPORT_SNDIO      :: ODIN_OS == .OpenBSD
-SUPPORT_AUDIO4     :: false // ODIN_OS == .OpenBSD || ODIN_OS == .NetBSD
-SUPPORT_OSS        :: ODIN_OS == .FreeBSD
-SUPPORT_PULSEAUDIO :: ODIN_OS == .Linux && ODIN_PLATFORM_SUBTARGET != .Android
-SUPPORT_ALSA       :: ODIN_OS == .Linux && ODIN_PLATFORM_SUBTARGET != .Android
-SUPPORT_JACK       :: ODIN_OS == .Windows
-SUPPORT_AAUDIO     :: ODIN_PLATFORM_SUBTARGET == .Android
-SUPPORT_OPENSL     :: ODIN_PLATFORM_SUBTARGET == .Android
+SUPPORT_PULSEAUDIO :: ODIN_OS == .Linux
+SUPPORT_ALSA       :: ODIN_OS == .Linux
 SUPPORT_WEBAUDIO   :: false // ODIN_OS == .Emscripten
 SUPPORT_CUSTOM     :: true
 SUPPORT_NULL       :: true // ODIN_OS != .Emscripten
@@ -27,13 +18,7 @@ device_state :: enum c.int {
 }
 
 
-when SUPPORT_WASAPI {
-	IMMNotificationClient :: struct {
-		lpVtbl:  rawptr,
-		counter: u32,
-		pDevice: ^device,
-	}
-}
+
 
 /* Backend enums must be in priority order. */
 backend :: enum c.int {
@@ -639,49 +624,8 @@ context_type :: struct {
 	pDeviceInfos:            [^]device_info,   /* Playback devices first, then capture. */
 
 	using _: struct #raw_union {
-		wasapi: (struct {
-			commandThread:                   thread,
-			commandLock:                     mutex,
-			commandSem:                      semaphore,
-			commandIndex:                    u32,
-			commandCount:                    u32,
-			commands:                        [4]context_command__wasapi,
-			hAvrt:                           handle,
-			AvSetMmThreadCharacteristicsA:   proc "system" (),
-			AvRevertMmThreadCharacteristics: proc "system" (),
-			hMMDevapi:                       handle,
-			ActivateAudioInterfaceAsync:     proc "system" (),
-		} when SUPPORT_WASAPI else struct {}),
 		
-		dsound: (struct {
-			hWnd:                         handle, /* Can be null. */
-			hDSoundDLL:                   handle,
-			DirectSoundCreate:            proc "system" (),
-			DirectSoundEnumerateA:        proc "system" (),
-			DirectSoundCaptureCreate:     proc "system" (),
-			DirectSoundCaptureEnumerateA: proc "system" (),
-		} when SUPPORT_DSOUND else struct {}),
 		
-		winmm: (struct {
-			hWinMM:                 handle,
-			waveOutGetNumDevs:      proc "system" (),
-			waveOutGetDevCapsA:     proc "system" (),
-			waveOutOpen:            proc "system" (),
-			waveOutClose:           proc "system" (),
-			waveOutPrepareHeader:   proc "system" (),
-			waveOutUnprepareHeader: proc "system" (),
-			waveOutWrite:           proc "system" (),
-			waveOutReset:           proc "system" (),
-			waveInGetNumDevs:       proc "system" (),
-			waveInGetDevCapsA:      proc "system" (),
-			waveInOpen:             proc "system" (),
-			waveInClose:            proc "system" (),
-			waveInPrepareHeader:    proc "system" (),
-			waveInUnprepareHeader:  proc "system" (),
-			waveInAddBuffer:        proc "system" (),
-			waveInStart:            proc "system" (),
-			waveInReset:            proc "system" (),
-		} when SUPPORT_WINMM else struct {}),
 
 		alsa: (struct {
 			asoundSO:                               handle,
@@ -826,28 +770,6 @@ context_type :: struct {
 			pServerName:                    cstring, /* Set when the context is initialized. Used by devices for their local pa_context objects. */
 		} when SUPPORT_PULSEAUDIO else struct {}),
 		
-		jack: (struct {
-			jackSO:                        handle,
-			jack_client_open:              proc "system" (),
-			jack_client_close:             proc "system" (),
-			jack_client_name_size:         proc "system" (),
-			jack_set_process_callback:     proc "system" (),
-			jack_set_buffer_size_callback: proc "system" (),
-			jack_on_shutdown:              proc "system" (),
-			jack_get_sample_rate:          proc "system" (),
-			jack_get_buffer_size:          proc "system" (),
-			jack_get_ports:                proc "system" (),
-			jack_activate:                 proc "system" (),
-			jack_deactivate:               proc "system" (),
-			jack_connect:                  proc "system" (),
-			jack_port_register:            proc "system" (),
-			jack_port_name:                proc "system" (),
-			jack_port_get_buffer:          proc "system" (),
-			jack_free:                     proc "system" (),
-
-			pClientName:    cstring,
-			tryStartServer: b32,
-		} when SUPPORT_JACK else struct {}),
 
 		coreaudio: (struct {
 			hCoreFoundation:    handle,
@@ -878,81 +800,10 @@ context_type :: struct {
 			noAudioSessionDeactivate:     b32, /* For tracking whether or not the iOS audio session should be explicitly deactivated. Set from the config in ma_context_init__coreaudio(). */
 		} when SUPPORT_COREAUDIO else struct {}),
 		
-		sndio: (struct {
-			sndioSO:     handle,
-			sio_open:    proc "system" (),
-			sio_close:   proc "system" (),
-			sio_setpar:  proc "system" (),
-			sio_getpar:  proc "system" (),
-			sio_getcap:  proc "system" (),
-			sio_start:   proc "system" (),
-			sio_stop:    proc "system" (),
-			sio_read:    proc "system" (),
-			sio_write:   proc "system" (),
-			sio_onmove:  proc "system" (),
-			sio_nfds:    proc "system" (),
-			sio_pollfd:  proc "system" (),
-			sio_revents: proc "system" (),
-			sio_eof:     proc "system" (),
-			sio_setvol:  proc "system" (),
-			sio_onvol:   proc "system" (),
-			sio_initpar: proc "system" (),
-		} when SUPPORT_SNDIO else struct {}),
 
-		audio4: (struct {
-			_unused: c.int,
-		} when SUPPORT_AUDIO4 else struct {}),
 
-		oss: (struct {
-			versionMajor: c.int,
-			versionMinor: c.int,
-		} when SUPPORT_OSS else struct {}),
 
-		aaudio: (struct {
-			hAAudio:                                       handle, /* libaaudio.so */
-			AAudio_createStreamBuilder:                    proc "system" (),
-			AAudioStreamBuilder_delete:                    proc "system" (),
-			AAudioStreamBuilder_setDeviceId:               proc "system" (),
-			AAudioStreamBuilder_setDirection:              proc "system" (),
-			AAudioStreamBuilder_setSharingMode:            proc "system" (),
-			AAudioStreamBuilder_setFormat:                 proc "system" (),
-			AAudioStreamBuilder_setChannelCount:           proc "system" (),
-			AAudioStreamBuilder_setSampleRate:             proc "system" (),
-			AAudioStreamBuilder_setBufferCapacityInFrames: proc "system" (),
-			AAudioStreamBuilder_setFramesPerDataCallback:  proc "system" (),
-			AAudioStreamBuilder_setDataCallback:           proc "system" (),
-			AAudioStreamBuilder_setErrorCallback:          proc "system" (),
-			AAudioStreamBuilder_setPerformanceMode:        proc "system" (),
-			AAudioStreamBuilder_setUsage:                  proc "system" (),
-			AAudioStreamBuilder_setContentType:            proc "system" (),
-			AAudioStreamBuilder_setInputPreset:            proc "system" (),
-			AAudioStreamBuilder_setAllowedCapturePolicy:   proc "system" (),
-			AAudioStreamBuilder_openStream:                proc "system" (),
-			AAudioStream_close:                            proc "system" (),
-			AAudioStream_getState:                         proc "system" (),
-			AAudioStream_waitForStateChange:               proc "system" (),
-			AAudioStream_getFormat:                        proc "system" (),
-			AAudioStream_getChannelCount:                  proc "system" (),
-			AAudioStream_getSampleRate:                    proc "system" (),
-			AAudioStream_getBufferCapacityInFrames:        proc "system" (),
-			AAudioStream_getFramesPerDataCallback:         proc "system" (),
-			AAudioStream_getFramesPerBurst:                proc "system" (),
-			AAudioStream_requestStart:                     proc "system" (),
-			AAudioStream_requestStop:                      proc "system" (),
-			jobThread:                                     device_job_thread, /* For processing operations outside of the error callback, specifically device disconnections and rerouting. */
-		} when SUPPORT_AAUDIO else struct {}),
 
-		opensl: (struct {
-			libOpenSLES:                      handle,
-			SL_IID_ENGINE:                    handle,
-			SL_IID_AUDIOIODEVICECAPABILITIES: handle,
-			SL_IID_ANDROIDSIMPLEBUFFERQUEUE:  handle,
-			SL_IID_RECORD:                    handle,
-			SL_IID_PLAY:                      handle,
-			SL_IID_OUTPUTMIX:                 handle,
-			SL_IID_ANDROIDCONFIGURATION:      handle,
-			slCreateEngine:                   proc "system" (),
-		} when SUPPORT_OPENSL else struct {}),
 		
 		webaudio: (struct {
 			_unused: c.int,
@@ -963,31 +814,10 @@ context_type :: struct {
 		} when SUPPORT_NULL else struct {}),
 	},
 	using _: struct #raw_union {
-		win32: (struct {
-			/*HMODULE*/ hOle32DLL:       handle,
-			CoInitialize:                proc "system" (),
-			CoInitializeEx:              proc "system" (),
-			CoUninitialize:              proc "system" (),
-			CoCreateInstance:            proc "system" (),
-			CoTaskMemFree:               proc "system" (),
-			PropVariantClear:            proc "system" (),
-			StringFromGUID2:             proc "system" (),
-
-			/*HMODULE*/ hUser32DLL:      handle,
-			GetForegroundWindow:         proc "system" (),
-			GetDesktopWindow:            proc "system" (),
-
-			/*HMODULE*/ hAdvapi32DLL:    handle,
-			RegOpenKeyExA:               proc "system" (),
-			RegCloseKey:                 proc "system" (),
-			RegQueryValueExA:            proc "system" (),
-
-			/*HRESULT*/ CoInitializeResult: c.long,
-		} when ODIN_OS == .Windows else struct {}),
 		
 		posix: (struct {
 			_unused: c.int,
-		} when ODIN_OS != .Windows else struct {}),
+		}),
 		
 		_unused: c.int,
 	},
@@ -1071,69 +901,8 @@ device :: struct {
 	},
 
 	using _: struct #raw_union {
-		wasapi: (struct {
-			/*IAudioClient**/ pAudioClientPlayback: rawptr,
-			/*IAudioClient**/ pAudioClientCapture: rawptr,
-			/*IAudioRenderClient**/ pRenderClient: rawptr,
-			/*IAudioCaptureClient**/ pCaptureClient: rawptr,
-			/*IMMDeviceEnumerator**/ pDeviceEnumerator: rawptr,      /* Used for IMMNotificationClient notifications. Required for detecting default device changes. */
-			notificationClient: IMMNotificationClient,
-			/*HANDLE*/ hEventPlayback: handle,                    /* Auto reset. Initialized to signaled. */
-			/*HANDLE*/ hEventCapture: handle,                     /* Auto reset. Initialized to unsignaled. */
-			actualPeriodSizeInFramesPlayback: u32,                /* Value from GetBufferSize(). internalPeriodSizeInFrames is not set to the _actual_ buffer size when low-latency shared mode is being used due to the way the IAudioClient3 API works. */
-			actualPeriodSizeInFramesCapture: u32,
-			originalPeriodSizeInFrames: u32,
-			originalPeriodSizeInMilliseconds: u32,
-			originalPeriods: u32,
-			originalPerformanceProfile: performance_profile,
-			periodSizeInFramesPlayback: u32,
-			periodSizeInFramesCapture: u32,
-			pMappedBufferCapture: rawptr,
-			mappedBufferCaptureCap: u32,
-			mappedBufferCaptureLen: u32,
-			pMappedBufferPlayback: rawptr,
-			mappedBufferPlaybackCap: u32,
-			mappedBufferPlaybackLen: u32,
-			isStartedCapture: b32, /*atomic*/                  /* Can be read and written simultaneously across different threads. Must be used atomically, and must be 32-bit. */
-			isStartedPlayback: b32, /*atomic*/                 /* Can be read and written simultaneously across different threads. Must be used atomically, and must be 32-bit. */
-			loopbackProcessID: u32,
-			loopbackProcessExclude: b8,
-			noAutoConvertSRC: b8,                              /* When set to true, disables the use of AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM. */
-			noDefaultQualitySRC: b8,                           /* When set to true, disables the use of AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY. */
-			noHardwareOffloading: b8,
-			allowCaptureAutoStreamRouting: b8,
-			allowPlaybackAutoStreamRouting: b8,
-			isDetachedPlayback: b8,
-			isDetachedCapture: b8,
-			usage: wasapi_usage,
-			hAvrtHandle: rawptr,
-			rerouteLock: mutex,
-		} when SUPPORT_WASAPI else struct {}),
 		
-		dsound: (struct {
-			/*LPDIRECTSOUND*/ pPlayback: rawptr,
-			/*LPDIRECTSOUNDBUFFER*/ pPlaybackPrimaryBuffer: rawptr,
-			/*LPDIRECTSOUNDBUFFER*/ pPlaybackBuffer: rawptr,
-			/*LPDIRECTSOUNDCAPTURE*/ pCapture: rawptr,
-			/*LPDIRECTSOUNDCAPTUREBUFFER*/ pCaptureBuffer: rawptr,
-		} when SUPPORT_DSOUND else struct {}),
 		
-		winmm: (struct {
-			/*HWAVEOUT*/ hDevicePlayback: handle,
-			/*HWAVEIN*/ hDeviceCapture: handle,
-			/*HANDLE*/ hEventPlayback: handle,
-			/*HANDLE*/ hEventCapture: handle,
-			fragmentSizeInFrames: u32,
-			iNextHeaderPlayback: u32,             /* [0,periods). Used as an index into pWAVEHDRPlayback. */
-			iNextHeaderCapture: u32,              /* [0,periods). Used as an index into pWAVEHDRCapture. */
-			headerFramesConsumedPlayback: u32,    /* The number of PCM frames consumed in the buffer in pWAVEHEADER[iNextHeader]. */
-			headerFramesConsumedCapture: u32,     /* ^^^ */
-			/*WAVEHDR**/ pWAVEHDRPlayback: [^]u8,   /* One instantiation for each period. */
-			/*WAVEHDR**/ pWAVEHDRCapture:  [^]u8,    /* One instantiation for each period. */
-			pIntermediaryBufferPlayback: [^]u8,
-			pIntermediaryBufferCapture: [^]u8,
-			_pHeapData: [^]u8,                      /* Used internally and is used for the heap allocated data for the intermediary buffer and the WAVEHDR structures. */
-		} when SUPPORT_WINMM else struct {}),
 		
 		alsa: (struct {
 			/*snd_pcm_t**/ pPCMPlayback: rawptr,
@@ -1155,13 +924,6 @@ device :: struct {
 			/*pa_stream**/ pStreamCapture: rawptr,
 		} when SUPPORT_PULSEAUDIO else struct {}),
 		
-		jack: (struct {
-			/*jack_client_t**/ pClient: rawptr,
-			/*jack_port_t**/ pPortsPlayback: [^]rawptr,
-			/*jack_port_t**/ pPortsCapture:  [^]rawptr,
-			pIntermediaryBufferPlayback: [^]f32, /* Typed as a float because JACK is always floating point. */
-			pIntermediaryBufferCapture: [^]f32,
-		} when SUPPORT_JACK else struct {}),
 
 		coreaudio: (struct {
 			deviceObjectIDPlayback: u32,
@@ -1182,54 +944,10 @@ device :: struct {
 			pRouteChangeHandler: rawptr,             /* Only used on mobile platforms. Obj-C object for handling route changes. */
 		} when SUPPORT_COREAUDIO else struct {}),
 
-		sndio: (struct {
-			handlePlayback: rawptr,
-			handleCapture: rawptr,
-			isStartedPlayback: b32,
-			isStartedCapture: b32,
-		} when SUPPORT_SNDIO else struct {}),
 
-		audio4: (struct {
-			fdPlayback: c.int,
-			fdCapture: c.int,
-		} when SUPPORT_AUDIO4 else struct {}),
 
-		oss: (struct {
-			fdPlayback: c.int,
-			fdCapture: c.int,
-		} when SUPPORT_OSS else struct {}),
 		
-		aaudio: (struct {
-			/*AAudioStream**/ pStreamPlayback: rawptr,
-			/*AAudioStream**/ pStreamCapture: rawptr,
-			rerouteLock: mutex,
-			isTearingDown: b32,
-			pendingReroutes: u32, /*atomic*/
-			usage: aaudio_usage,
-			contentType: aaudio_content_type,
-			inputPreset: aaudio_input_preset,
-			allowedCapturePolicy: aaudio_allowed_capture_policy,
-			noAutoStartAfterReroute: b32,
-			enableCompatibilityWorkarounds: b32,
-			allowSetBufferCapacity: b32,
-		} when SUPPORT_AAUDIO else struct {}),
 
-		opensl: (struct {
-			/*SLObjectItf*/ pOutputMixObj: rawptr,
-			/*SLOutputMixItf*/ pOutputMix: rawptr,
-			/*SLObjectItf*/ pAudioPlayerObj: rawptr,
-			/*SLPlayItf*/ pAudioPlayer: rawptr,
-			/*SLObjectItf*/ pAudioRecorderObj: rawptr,
-			/*SLRecordItf*/ pAudioRecorder: rawptr,
-			/*SLAndroidSimpleBufferQueueItf*/ pBufferQueuePlayback: rawptr,
-			/*SLAndroidSimpleBufferQueueItf*/ pBufferQueueCapture: rawptr,
-			isDrainingCapture: b32,
-			isDrainingPlayback: b32,
-			currentBufferIndexPlayback: u32,
-			currentBufferIndexCapture: u32,
-			pBufferPlayback: [^]u8,      /* This is malloc()'d and is used for storing audio data. Typed as ma_uint8 for easy offsetting. */
-			pBufferCapture: [^]u8,
-		} when SUPPORT_OPENSL else struct {}),
 
 		webaudio: (struct {
 			/* audioWorklets path. */

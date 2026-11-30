@@ -2,24 +2,7 @@ package vendor_curl
 
 import c "core:c/libc"
 
-when ODIN_OS == .Windows {
-	@(export, extra_linker_flags="/NODEFAULTLIB:msvcrt")
-	foreign import lib {
-		"lib/libcurl.lib",
-		"lib/zs.lib",
-		"lib/brotlidec.lib",
-		"lib/brotlicommon.lib",
-		"lib/zstd_static.lib",
-		"lib/nghttp2.lib",
-		"system:Advapi32.lib",
-		"system:Crypt32.lib",
-		"system:Normaliz.lib",
-		"system:Secur32.lib",
-		"system:Wldap32.lib",
-		"system:Ws2_32.lib",
-		"system:iphlpapi.lib",
-	}
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	@(export)
 	foreign import lib {
 		"system:curl",

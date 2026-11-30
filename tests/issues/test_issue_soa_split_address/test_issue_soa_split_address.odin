@@ -1,5 +1,4 @@
 // A `#soa_split` field of an #soa element has no address, only its own fields do
-#+feature using-stmt
 package test_issue_soa_split_address
 
 V :: struct {
@@ -23,8 +22,7 @@ main :: proc() {
 
 	for &e in s {
 		_ = &e.v
-		using e
-		_ = &v
+		_ = &e.v
 	}
 
 	sp := &s[1]

@@ -65,13 +65,11 @@ foreign lib {
 	@(objc_type=Coder, objc_selector="decodeBytesWithReturnedLength:", objc_name="decodeBytesWithReturnedLength")
 	Coder_decodeBytesWithReturnedLength :: proc(self: ^Coder, lengthp: ^UInteger) -> rawptr ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Coder, objc_selector="encodePropertyList:", objc_name="encodePropertyList")
-		Coder_encodePropertyList :: proc(self: ^Coder, aPropertyList: id) ---
+	@(objc_type=Coder, objc_selector="encodePropertyList:", objc_name="encodePropertyList")
+	Coder_encodePropertyList :: proc(self: ^Coder, aPropertyList: id) ---
 
-		@(objc_type=Coder, objc_selector="decodePropertyList", objc_name="decodePropertyList")
-		Coder_decodePropertyList :: proc(self: ^Coder) -> id ---
-	}
+	@(objc_type=Coder, objc_selector="decodePropertyList", objc_name="decodePropertyList")
+	Coder_decodePropertyList :: proc(self: ^Coder) -> id ---
 
 	@(objc_type=Coder, objc_selector="setObjectZone:", objc_name="setObjectZone")
 	Coder_setObjectZone :: proc(self: ^Coder, zone: ^Zone) ---
@@ -196,76 +194,70 @@ foreign lib {
 	@(objc_type=Coder, objc_selector="error", objc_name="error")
 	Coder_error :: proc(self: ^Coder) -> ^Error ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Coder, objc_selector="encodeNXObject:", objc_name="encodeNXObject")
-		Coder_encodeNXObject :: proc(self: ^Coder, object: id) ---
+	@(objc_type=Coder, objc_selector="encodeNXObject:", objc_name="encodeNXObject")
+	Coder_encodeNXObject :: proc(self: ^Coder, object: id) ---
 
-		@(objc_type=Coder, objc_selector="decodeNXObject", objc_name="decodeNXObject")
-		Coder_decodeNXObject :: proc(self: ^Coder) -> id ---
-	}
+	@(objc_type=Coder, objc_selector="decodeNXObject", objc_name="decodeNXObject")
+	Coder_decodeNXObject :: proc(self: ^Coder) -> id ---
 
 	@(objc_type=Coder, objc_selector="decodeValueOfObjCType:at:", objc_name="decodeValueOfObjCType_at")
 	Coder_decodeValueOfObjCType_at :: proc(self: ^Coder, type: cstring, data: rawptr) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=Coder, objc_selector="encodePoint:", objc_name="encodePoint_")
-		Coder_encodePoint_ :: proc(self: ^Coder, point: CG.Point) ---
+	@(objc_type=Coder, objc_selector="encodePoint:", objc_name="encodePoint_")
+	Coder_encodePoint_ :: proc(self: ^Coder, point: CG.Point) ---
 
-		@(objc_type=Coder, objc_selector="decodePoint", objc_name="decodePoint")
-		Coder_decodePoint :: proc(self: ^Coder) -> CG.Point ---
+	@(objc_type=Coder, objc_selector="decodePoint", objc_name="decodePoint")
+	Coder_decodePoint :: proc(self: ^Coder) -> CG.Point ---
 
-		@(objc_type=Coder, objc_selector="encodeSize:", objc_name="encodeSize_")
-		Coder_encodeSize_ :: proc(self: ^Coder, size: Size) ---
+	@(objc_type=Coder, objc_selector="encodeSize:", objc_name="encodeSize_")
+	Coder_encodeSize_ :: proc(self: ^Coder, size: Size) ---
 
-		@(objc_type=Coder, objc_selector="decodeSize", objc_name="decodeSize")
-		Coder_decodeSize :: proc(self: ^Coder) -> Size ---
+	@(objc_type=Coder, objc_selector="decodeSize", objc_name="decodeSize")
+	Coder_decodeSize :: proc(self: ^Coder) -> Size ---
 
-		@(objc_type=Coder, objc_selector="encodeRect:", objc_name="encodeRect_")
-		Coder_encodeRect_ :: proc(self: ^Coder, rect: Rect) ---
+	@(objc_type=Coder, objc_selector="encodeRect:", objc_name="encodeRect_")
+	Coder_encodeRect_ :: proc(self: ^Coder, rect: Rect) ---
 
-		@(objc_type=Coder, objc_selector="decodeRect", objc_name="decodeRect")
-		Coder_decodeRect :: proc(self: ^Coder) -> Rect ---
+	@(objc_type=Coder, objc_selector="decodeRect", objc_name="decodeRect")
+	Coder_decodeRect :: proc(self: ^Coder) -> Rect ---
 
-		@(objc_type=Coder, objc_selector="encodePoint:forKey:", objc_name="encodePoint_forKey")
-		Coder_encodePoint_forKey :: proc(self: ^Coder, point: CG.Point, key: ^String) ---
+	@(objc_type=Coder, objc_selector="encodePoint:forKey:", objc_name="encodePoint_forKey")
+	Coder_encodePoint_forKey :: proc(self: ^Coder, point: CG.Point, key: ^String) ---
 
-		@(objc_type=Coder, objc_selector="encodeSize:forKey:", objc_name="encodeSize_forKey")
-		Coder_encodeSize_forKey :: proc(self: ^Coder, size: Size, key: ^String) ---
+	@(objc_type=Coder, objc_selector="encodeSize:forKey:", objc_name="encodeSize_forKey")
+	Coder_encodeSize_forKey :: proc(self: ^Coder, size: Size, key: ^String) ---
 
-		@(objc_type=Coder, objc_selector="encodeRect:forKey:", objc_name="encodeRect_forKey")
-		Coder_encodeRect_forKey :: proc(self: ^Coder, rect: Rect, key: ^String) ---
+	@(objc_type=Coder, objc_selector="encodeRect:forKey:", objc_name="encodeRect_forKey")
+	Coder_encodeRect_forKey :: proc(self: ^Coder, rect: Rect, key: ^String) ---
 
-		@(objc_type=Coder, objc_selector="decodePointForKey:", objc_name="decodePointForKey")
-		Coder_decodePointForKey :: proc(self: ^Coder, key: ^String) -> CG.Point ---
+	@(objc_type=Coder, objc_selector="decodePointForKey:", objc_name="decodePointForKey")
+	Coder_decodePointForKey :: proc(self: ^Coder, key: ^String) -> CG.Point ---
 
-		@(objc_type=Coder, objc_selector="decodeSizeForKey:", objc_name="decodeSizeForKey")
-		Coder_decodeSizeForKey :: proc(self: ^Coder, key: ^String) -> Size ---
+	@(objc_type=Coder, objc_selector="decodeSizeForKey:", objc_name="decodeSizeForKey")
+	Coder_decodeSizeForKey :: proc(self: ^Coder, key: ^String) -> Size ---
 
-		@(objc_type=Coder, objc_selector="decodeRectForKey:", objc_name="decodeRectForKey")
-		Coder_decodeRectForKey :: proc(self: ^Coder, key: ^String) -> Rect ---
-	}
+	@(objc_type=Coder, objc_selector="decodeRectForKey:", objc_name="decodeRectForKey")
+	Coder_decodeRectForKey :: proc(self: ^Coder, key: ^String) -> Rect ---
 }
 
 
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	@(objc_type=Coder, objc_name="encodePoint")
-	Coder_encodePoint :: proc {
-		Coder_encodePoint_,
-		Coder_encodePoint_forKey,
-	}
+@(objc_type=Coder, objc_name="encodePoint")
+Coder_encodePoint :: proc {
+	Coder_encodePoint_,
+	Coder_encodePoint_forKey,
+}
 
-	@(objc_type=Coder, objc_name="encodeSize")
-	Coder_encodeSize :: proc {
-		Coder_encodeSize_,
-		Coder_encodeSize_forKey,
-	}
+@(objc_type=Coder, objc_name="encodeSize")
+Coder_encodeSize :: proc {
+	Coder_encodeSize_,
+	Coder_encodeSize_forKey,
+}
 
-	@(objc_type=Coder, objc_name="encodeRect")
-	Coder_encodeRect :: proc {
-		Coder_encodeRect_,
-		Coder_encodeRect_forKey,
-	}
+@(objc_type=Coder, objc_name="encodeRect")
+Coder_encodeRect :: proc {
+	Coder_encodeRect_,
+	Coder_encodeRect_forKey,
 }
 
 @(objc_type=Coder, objc_name="encodeObject")

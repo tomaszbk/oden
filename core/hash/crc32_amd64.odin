@@ -1,4 +1,4 @@
-#+build amd64
+#+build linux
 package hash
 
 import "base:intrinsics"
@@ -28,9 +28,7 @@ crc32_detect :: proc "contextless" () {
 	_, _, ecx1, _ := intrinsics.x86_cpuid(1, 0)
 	crc32_hw_detected = ecx1 & (1 << 1) != 0 && ecx1 & (1 << 19) != 0
 
-	when ODIN_OS == .FreeBSD || ODIN_OS == .OpenBSD || ODIN_OS == .NetBSD {
-		return
-	}
+
 	if max_id < 7 || ecx1 & (1 << 26) == 0 || ecx1 & (1 << 27) == 0 || ecx1 & (1 << 28) == 0 {
 		return
 	}

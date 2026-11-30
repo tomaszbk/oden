@@ -6,13 +6,7 @@ import "core:c"
 #assert(size_of(b32) == size_of(c.int))
 
 @(private)
-LIB :: (
-	     "../lib/stb_rect_pack.lib"      when ODIN_OS == .Windows
-	else "../lib/stb_rect_pack.a"        when ODIN_OS == .Linux || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD
-	else "../lib/darwin/stb_rect_pack.a" when ODIN_OS == .Darwin
-	else "../lib/stb_rect_pack_wasm.o"   when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32
-	else ""
-)
+LIB :: "../lib/darwin/stb_rect_pack.a" when ODIN_OS == .Darwin else "../lib/stb_rect_pack.a"
 
 when LIB != "" {
 	when !#exists(LIB) {
@@ -20,9 +14,7 @@ when LIB != "" {
 	}
 }
 
-when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
-	foreign import lib "../lib/stb_rect_pack_wasm.o"
-} else when LIB != "" {
+when LIB != "" {
 	foreign import lib { LIB }
 } else {
 	foreign import lib "system:stb_rect_pack"

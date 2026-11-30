@@ -30,31 +30,25 @@ package main
 			`,
 			tags = {},
 			matching_targets = {
-				{{.Windows, .amd64, "foo"}, true},
+				{{.Linux, .amd64, "foo"}, true},
 			},
 		}, {// [2]
 			src = `
-#+build linux, darwin, freebsd, openbsd, netbsd
-#+build arm32, arm64
+#+build linux, darwin
+#+build arm64
 package main
 			`,
 			tags = {
 				build = {
 					{os = {.Linux},   arch = runtime.ALL_ODIN_ARCH_TYPES},
 					{os = {.Darwin},  arch = runtime.ALL_ODIN_ARCH_TYPES},
-					{os = {.FreeBSD}, arch = runtime.ALL_ODIN_ARCH_TYPES},
-					{os = {.OpenBSD}, arch = runtime.ALL_ODIN_ARCH_TYPES},
-					{os = {.NetBSD},  arch = runtime.ALL_ODIN_ARCH_TYPES},
 					parser.BUILD_KIND_NEWLINE_MARKER,
-					{os = runtime.ALL_ODIN_OS_TYPES, arch = {.arm32}},
 					{os = runtime.ALL_ODIN_OS_TYPES, arch = {.arm64}},
 				},
 			},
 			matching_targets = {
 				{{.Linux,   .amd64, "foo"}, false},
-				{{.Linux,   .arm64, "foo"}, true},
-				{{.Windows, .amd64, "foo"}, false},
-				{{.Windows, .arm64, "foo"}, false},
+				{{.Darwin, .arm64, "foo"}, true},
 			},
 		}, {// [3]
 			src = `
@@ -77,36 +71,34 @@ package main
 		}, {// [4]
 			src = `
 #+build-project-name foo !bar, baz
-#+build js wasm32, js wasm64p32
+#+build linux amd64, darwin arm64
 package main
 			`,
 			tags = {
 				build_project_name = {{"foo", "!bar"}, {"baz"}},
 				build = {
-					{os = {.JS}, arch = {.wasm32}},
-					{os = {.JS}, arch = {.wasm64p32}},
+					{os = {.Linux},  arch = {.amd64}},
+					{os = {.Darwin}, arch = {.arm64}},
 				},
 			},
 			matching_targets = {
-				{{.JS, .wasm32,    "foo"}, true},
-				{{.JS, .wasm64p32, "baz"}, true},
-				{{.JS, .wasm64p32, "bar"}, false},
+				{{.Linux,  .amd64, "foo"}, true},
+				{{.Darwin, .arm64, "baz"}, true},
+				{{.Darwin, .arm64, "bar"}, false},
 			},
 		}, {// [5]
 			src = `
-#+build !freestanding, wasm32, wasm64p32
+#+build !linux, amd64
 package main`,
 			tags = {
 				build = {
-					{os = runtime.ALL_ODIN_OS_TYPES - {.Freestanding}, arch = runtime.ALL_ODIN_ARCH_TYPES},
-					{os = runtime.ALL_ODIN_OS_TYPES, arch = {.wasm32}},
-					{os = runtime.ALL_ODIN_OS_TYPES, arch = {.wasm64p32}},
+					{os = {.Darwin}, arch = runtime.ALL_ODIN_ARCH_TYPES},
+					{os = runtime.ALL_ODIN_OS_TYPES, arch = {.amd64}},
 				},
 			},
 			matching_targets = {
-				{{.Freestanding, .wasm32,    ""}, true},
-				{{.Freestanding, .wasm64p32, ""}, true},
-				{{.Freestanding, .arm64,     ""}, false},
+				{{.Linux,  .amd64, ""}, true},
+				{{.Darwin, .arm64, ""}, true},
 			},
 		},
 	}

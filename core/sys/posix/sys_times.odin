@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 when ODIN_OS == .Darwin {
@@ -19,13 +18,9 @@ foreign lib {
 	times :: proc(buffer: ^tms) -> clock_t ---
 }
 
-when ODIN_OS == .NetBSD {
-	@(private) LTIMES :: "__times13"
-} else {
-	@(private) LTIMES :: "times"
-}
+@(private) LTIMES :: "times"
 
-when ODIN_OS == .Darwin || ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD || ODIN_OS == .Linux {
+when ODIN_OS == .Darwin || ODIN_OS == .Linux {
 
 	tms :: struct {
 		tms_utime:  clock_t, /* [PSX] user CPU time */

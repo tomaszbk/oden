@@ -3,13 +3,7 @@ package vendor_openexr
 
 OPENEXRCORE_SHARED :: #config(OPENEXRCORE_SHARED, false)
 
-when ODIN_OS == .Windows {
-	when OPENEXRCORE_SHARED {
-		#panic("Dynamic linking is not supported for OpenEXRCore yet")
-	} else {
-		foreign import lib_ "OpenEXRCore-3_5.lib"
-	}
-} else when ODIN_OS == .Darwin {
+when ODIN_OS == .Darwin {
 	when OPENEXRCORE_SHARED {
 		#panic("Dynamic linking is not supported for OpenEXRCore yet")
 	} else {

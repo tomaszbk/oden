@@ -44,10 +44,8 @@ foreign lib {
 	@(objc_type=RunLoop, objc_selector="runMode:beforeDate:", objc_name="runMode")
 	RunLoop_runMode :: proc(self: ^RunLoop, mode: ^String, limitDate: ^Date) -> bool ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=RunLoop, objc_selector="configureAsServer", objc_name="configureAsServer")
-		RunLoop_configureAsServer :: proc(self: ^RunLoop) ---
-	}
+	@(objc_type=RunLoop, objc_selector="configureAsServer", objc_name="configureAsServer")
+	RunLoop_configureAsServer :: proc(self: ^RunLoop) ---
 
 	@(objc_type=RunLoop, objc_selector="performInModes:block:", objc_name="performInModes")
 	RunLoop_performInModes :: proc(self: ^RunLoop, modes: ^Array, block: ^Objc_Block(proc "c" ())) ---

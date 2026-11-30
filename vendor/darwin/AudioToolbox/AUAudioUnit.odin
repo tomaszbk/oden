@@ -248,10 +248,8 @@ foreign lib {
 	@(objc_type=AUAudioUnit, objc_selector="setProfileChangedBlock:", objc_name="setProfileChangedBlock")
 	AUAudioUnit_setProfileChangedBlock :: proc(self: ^AUAudioUnit, profileChangedBlock: AUMIDICIProfileChangedBlock) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=AUAudioUnit, objc_selector="setDeviceID:error:", objc_name="setDeviceID_error")
-		AUAudioUnit_setDeviceID_error :: proc(self: ^AUAudioUnit, deviceID: AUAudioObjectID, outError: ^^NS.Error) -> bool ---
-	}
+	@(objc_type=AUAudioUnit, objc_selector="setDeviceID:error:", objc_name="setDeviceID_error")
+	AUAudioUnit_setDeviceID_error :: proc(self: ^AUAudioUnit, deviceID: AUAudioObjectID, outError: ^^NS.Error) -> bool ---
 
 	@(objc_type=AUAudioUnit, objc_selector="startHardwareAndReturnError:", objc_name="startHardwareAndReturnError_error")
 	AUAudioUnit_startHardwareAndReturnError_error :: proc(self: ^AUAudioUnit, outError: ^^NS.Error) -> bool ---
@@ -289,16 +287,14 @@ foreign lib {
 	@(objc_type=AUAudioUnit, objc_selector="setInputHandler:", objc_name="setInputHandler")
 	AUAudioUnit_setInputHandler :: proc(self: ^AUAudioUnit, inputHandler: AUInputHandler) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=AUAudioUnit, objc_selector="deviceID", objc_name="deviceID")
-		AUAudioUnit_deviceID :: proc(self: ^AUAudioUnit) -> AUAudioObjectID ---
+	@(objc_type=AUAudioUnit, objc_selector="deviceID", objc_name="deviceID")
+	AUAudioUnit_deviceID :: proc(self: ^AUAudioUnit) -> AUAudioObjectID ---
 
-		@(objc_type=AUAudioUnit, objc_selector="deviceInputLatency", objc_name="deviceInputLatency")
-		AUAudioUnit_deviceInputLatency :: proc(self: ^AUAudioUnit) -> NS.TimeInterval ---
+	@(objc_type=AUAudioUnit, objc_selector="deviceInputLatency", objc_name="deviceInputLatency")
+	AUAudioUnit_deviceInputLatency :: proc(self: ^AUAudioUnit) -> NS.TimeInterval ---
 
-		@(objc_type=AUAudioUnit, objc_selector="deviceOutputLatency", objc_name="deviceOutputLatency")
-		AUAudioUnit_deviceOutputLatency :: proc(self: ^AUAudioUnit) -> NS.TimeInterval ---
-	}
+	@(objc_type=AUAudioUnit, objc_selector="deviceOutputLatency", objc_name="deviceOutputLatency")
+	AUAudioUnit_deviceOutputLatency :: proc(self: ^AUAudioUnit) -> NS.TimeInterval ---
 
 	@(objc_type=AUAudioUnit, objc_selector="isRunning", objc_name="isRunning")
 	AUAudioUnit_isRunning :: proc(self: ^AUAudioUnit) -> bool ---
@@ -399,13 +395,11 @@ AUAudioUnit_startHardwareAndReturnError :: #force_inline proc "c" (self: ^AUAudi
 	return
 }
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
 
-	@(objc_type=AUAudioUnit, objc_name="setDeviceID")
-	AUAudioUnit_setDeviceID :: #force_inline proc "c" (self: ^AUAudioUnit, deviceID: AUAudioObjectID) -> (ok: bool, err: ^NS.Error) {
-		ok = AUAudioUnit_setDeviceID_error(self, deviceID, &err)
-		return
-	}
+@(objc_type=AUAudioUnit, objc_name="setDeviceID")
+AUAudioUnit_setDeviceID :: #force_inline proc "c" (self: ^AUAudioUnit, deviceID: AUAudioObjectID) -> (ok: bool, err: ^NS.Error) {
+	ok = AUAudioUnit_setDeviceID_error(self, deviceID, &err)
+	return
 }
 
 

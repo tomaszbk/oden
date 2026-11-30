@@ -1,4 +1,4 @@
-#+build darwin:default
+#+build darwin
 package darwin_AppKit
 
 // Hand-written helpers which create `NSApplicationDelegate` and `NSWindowDelegate` objects

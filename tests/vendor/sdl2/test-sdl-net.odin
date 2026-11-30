@@ -11,11 +11,7 @@ import NET "vendor:sdl2/net"
 test_sdl_net :: proc(t: ^testing.T) {
 	linked := NET.Linked_Version()
 	log.infof("VERSION SDL2_net %v.%v.%v", linked.major, linked.minor, linked.patch)
-	when ODIN_OS == .Windows {
-		got      := [3]int{int(linked.major), int(linked.minor), int(linked.patch)}
-		bindings := [3]int{NET.MAJOR_VERSION, NET.MINOR_VERSION, NET.PATCHLEVEL}
-		testing.expectf(t, got == bindings, "the SDL2_net DLL is %v but the bindings are for %v", got, bindings)
-	}
+
 
 	testing.expect_value(t, NET.Init(), 0)
 	NET.Quit()

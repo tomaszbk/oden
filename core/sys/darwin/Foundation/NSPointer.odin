@@ -50,13 +50,11 @@ foreign lib {
 	@(objc_type=PointerArray, objc_selector="setCount:", objc_name="setCount")
 	PointerArray_setCount :: proc(self: ^PointerArray, count: UInteger) ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(objc_type=PointerArray, objc_selector="pointerArrayWithStrongObjects", objc_name="pointerArrayWithStrongObjects", objc_is_class_method=true)
-		PointerArray_pointerArrayWithStrongObjects :: proc() -> id ---
+	@(objc_type=PointerArray, objc_selector="pointerArrayWithStrongObjects", objc_name="pointerArrayWithStrongObjects", objc_is_class_method=true)
+	PointerArray_pointerArrayWithStrongObjects :: proc() -> id ---
 
-		@(objc_type=PointerArray, objc_selector="pointerArrayWithWeakObjects", objc_name="pointerArrayWithWeakObjects", objc_is_class_method=true)
-		PointerArray_pointerArrayWithWeakObjects :: proc() -> id ---
-	}
+	@(objc_type=PointerArray, objc_selector="pointerArrayWithWeakObjects", objc_name="pointerArrayWithWeakObjects", objc_is_class_method=true)
+	PointerArray_pointerArrayWithWeakObjects :: proc() -> id ---
 
 	@(objc_type=PointerArray, objc_selector="strongObjectsPointerArray", objc_name="strongObjectsPointerArray", objc_is_class_method=true)
 	PointerArray_strongObjectsPointerArray :: proc() -> ^PointerArray ---

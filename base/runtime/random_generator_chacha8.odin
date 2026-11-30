@@ -154,7 +154,7 @@ chacha8rand_refill :: proc(r: ^Default_Random_State) {
 	// accelerated path at the moment.
 	when ODIN_ARCH == .amd64 && intrinsics.has_target_feature("avx2") {
 		chacha8rand_refill_simd256(r)
-	} else when HAS_HARDWARE_SIMD && ODIN_ARCH != .i386 {
+	} else when HAS_HARDWARE_SIMD {
 		chacha8rand_refill_simd128(r)
 	} else {
 		chacha8rand_refill_ref(r)

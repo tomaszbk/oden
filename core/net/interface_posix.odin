@@ -1,4 +1,4 @@
-#+build darwin, openbsd, netbsd
+#+build darwin
 package net
 
 /*
@@ -135,29 +135,15 @@ IF_Flag :: enum u32 {
 @(private)
 IF_Flags :: bit_set[IF_Flag; u32]
 
-when ODIN_OS == .Darwin || ODIN_OS == .OpenBSD {
-	@(private)
-	ifaddrs :: struct {
-		next:    ^ifaddrs,
-		name:    cstring,
-		flags:   IF_Flags,
-		addr:    ^posix.sockaddr,
-		netmask: ^posix.sockaddr,
-		dstaddr: ^posix.sockaddr,
-		data:    rawptr,
-	}
-} else when ODIN_OS == .NetBSD {
-	@(private)
-	ifaddrs :: struct {
-		next:      ^ifaddrs,
-		name:      cstring,
-		flags:     IF_Flags,
-		addr:      ^posix.sockaddr,
-		netmask:   ^posix.sockaddr,
-		dstaddr:   ^posix.sockaddr,
-		data:      rawptr,
-		addrflags: u32,
-	}
+@(private)
+ifaddrs :: struct {
+	next:    ^ifaddrs,
+	name:    cstring,
+	flags:   IF_Flags,
+	addr:    ^posix.sockaddr,
+	netmask: ^posix.sockaddr,
+	dstaddr: ^posix.sockaddr,
+	data:    rawptr,
 }
 
 @(private)

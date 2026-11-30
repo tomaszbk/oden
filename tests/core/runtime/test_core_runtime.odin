@@ -1,5 +1,4 @@
 #+feature dynamic-literals
-#+feature using-stmt
 package test_core_runtime
 
 import "base:intrinsics"
@@ -100,24 +99,7 @@ test_temp_allocator_returns_correct_size :: proc(t: ^testing.T) {
 	testing.expect(t, len(bytes) == 10)
 }
 
-when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
-	@(test)
-	test_wasm_allocator_out_of_memory :: proc(t: ^testing.T) {
-		a := runtime.default_wasm_allocator()
-		for size in ([?]int{-1, min(int), max(int)}) {
-			data, err := runtime.mem_alloc(size, 16, a)
-			testing.expectf(t, err == .Out_Of_Memory && data == nil, "alloc(%v) = %v bytes, %v", size, len(data), err)
-		}
 
-		data, err := runtime.mem_alloc(64, 16, a)
-		testing.expect_value(t, err, nil)
-		for size in ([?]int{-1, min(int)}) {
-			grown, grow_err := runtime.mem_resize(raw_data(data), 64, size, 16, a)
-			testing.expectf(t, grow_err == .Out_Of_Memory && grown == nil, "resize(64 -> %v) = %v bytes, %v", size, len(grown), grow_err)
-		}
-		runtime.mem_free(raw_data(data), a)
-	}
-}
 
 @(test)
 test_read_cycle_counter :: proc(t: ^testing.T) {
@@ -131,17 +113,7 @@ test_read_cycle_counter :: proc(t: ^testing.T) {
 	}
 	testing.expectf(t, now > start, "read_cycle_counter stayed at %v", start)
 
-	when ODIN_OS == .WASI {
-		tick_start  := time.tick_now()
-		cycle_start := intrinsics.read_cycle_counter()
-		time.sleep(20 * time.Millisecond)
-		cycles := time.Duration(intrinsics.read_cycle_counter() - cycle_start)
-		ticks  := time.tick_since(tick_start)
-		testing.expectf(t, cycles >= 20 * time.Millisecond && abs(cycles - ticks) < 5 * time.Millisecond, "read_cycle_counter advanced %v over a %v sleep", cycles, ticks)
 
-		hz, hz_ok := time.tsc_frequency()
-		testing.expectf(t, hz_ok && hz == 1_000_000_000, "tsc_frequency returned %v, %v", hz, hz_ok)
-	}
 }
 
 @(test)
@@ -1485,9 +1457,9 @@ test_soa_array_elem_range :: proc(t: ^testing.T) {
 	testing.expect_value(t, n, 0)
 }
 
-// "using" on an #soa for-in looping variable
+// Field access through an #soa for-in variable
 @(test)
-test_soa_for_in_using :: proc(t: ^testing.T) {
+test_soa_for_in_field_access :: proc(t: ^testing.T) {
 	S :: struct {
 		a: int,
 		b: int,
@@ -1497,14 +1469,12 @@ test_soa_for_in_using :: proc(t: ^testing.T) {
 
 	sum := 0
 	for v in s {
-		using v
-		sum += a + c
+		sum += v.a + v.c
 	}
 	testing.expect_value(t, sum, 14)
 
 	for &v in s {
-		using v
-		b += 10
+		v.b += 10
 	}
 	testing.expect_value(t, s.b[0], 12)
 	testing.expect_value(t, s.b[1], 15)
@@ -1658,17 +1628,16 @@ test_soa_pointer_using :: proc(t: ^testing.T) {
 	testing.expect_value(t, get_id(player), 101)
 	testing.expect_value(t, get_id(boss), 2)
 
-	step :: proc(using e: #soa^#soa[dynamic]Entity) {
-		velocity = 5
-		translation.x = 1
+	step :: proc(e: #soa^#soa[dynamic]Entity) {
+		e.velocity = 5
+		e.translation.x = 1
 	}
 	step(&entities[0])
 	testing.expect_value(t, entities[0].velocity, [1]f32{5})
 	testing.expect_value(t, entities[0].translation.x, 1)
 
 	step_stmt :: proc(e: #soa^#soa[dynamic]Entity) {
-		using e
-		tag = 7
+		e.tag = 7
 	}
 	step_stmt(&entities[0])
 	testing.expect_value(t, entities[0].tag, 7)

@@ -2432,9 +2432,8 @@ hodgepodge_median_of_cbrt :: proc(a, s: []$E, call: $P, $KIND: Sort_Kind) -> (pi
 // The partition moves four 32-bit items at a time with a 16-byte `simd_runtime_swizzle`, where that is one instruction:
 // SSSE3 on x86 (x86-64-v2, the default, has it), NEON on ARM, and simd128 on wasm.
 // Elsewhere the swizzle is emulated a lane at a time, several times slower than the scalar loop.
-HODGEPODGE_PARTITION_SIMD :: (ODIN_ARCH == .amd64  || ODIN_ARCH == .i386)      && intrinsics.has_target_feature("ssse3") ||
-                         (ODIN_ARCH == .arm64  || ODIN_ARCH == .arm32)     && intrinsics.has_target_feature("neon")  ||
-                         (ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32) && intrinsics.has_target_feature("simd128")
+HODGEPODGE_PARTITION_SIMD :: ODIN_ARCH == .amd64 && intrinsics.has_target_feature("ssse3") ||
+                         ODIN_ARCH == .arm64 && intrinsics.has_target_feature("neon")
 
 // For each mask of four lanes, the byte shuffle that moves the masked lanes to the front, in order, and the others after them.
 @(rodata)
@@ -2631,9 +2630,8 @@ hodgepodge_block_partition :: proc(a, s: []$E, b: int, pivot: E, call: $P, $KIND
 
 // Small buckets of 4-byte integers sort with a network in 4-lane vectors, where unsigned 32-bit min and max are one
 // instruction: SSE4.1 on x86, NEON on ARM, and simd128 on wasm.
-HODGEPODGE_RADIX_SIMD :: (ODIN_ARCH == .amd64  || ODIN_ARCH == .i386)      && intrinsics.has_target_feature("sse4.1") ||
-                         (ODIN_ARCH == .arm64  || ODIN_ARCH == .arm32)     && intrinsics.has_target_feature("neon")   ||
-                         (ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32) && intrinsics.has_target_feature("simd128")
+HODGEPODGE_RADIX_SIMD :: ODIN_ARCH == .amd64 && intrinsics.has_target_feature("sse4.1") ||
+                         ODIN_ARCH == .arm64 && intrinsics.has_target_feature("neon")
 
 // Sorts N keys with Batcher's bitonic sorting network, four to a vector.
 // Lanes i and i~J compare at each step, the smaller going first unless i&K.

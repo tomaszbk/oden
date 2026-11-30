@@ -1194,19 +1194,17 @@ foreign lib {
 	@(link_name="kCFUserNotificationOtherButtonAccessibilityIdentifierKey")
 	kUserNotificationOtherButtonAccessibilityIdentifierKey: StringRef
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="kCFXMLTreeErrorDescription")
-		kXMLTreeErrorDescription: StringRef
+	@(link_name="kCFXMLTreeErrorDescription")
+	kXMLTreeErrorDescription: StringRef
 
-		@(link_name="kCFXMLTreeErrorLineNumber")
-		kXMLTreeErrorLineNumber: StringRef
+	@(link_name="kCFXMLTreeErrorLineNumber")
+	kXMLTreeErrorLineNumber: StringRef
 
-		@(link_name="kCFXMLTreeErrorLocation")
-		kXMLTreeErrorLocation: StringRef
+	@(link_name="kCFXMLTreeErrorLocation")
+	kXMLTreeErrorLocation: StringRef
 
-		@(link_name="kCFXMLTreeErrorStatusCode")
-		kXMLTreeErrorStatusCode: StringRef
-	}
+	@(link_name="kCFXMLTreeErrorStatusCode")
+	kXMLTreeErrorStatusCode: StringRef
 
 	@(link_name="CFNullGetTypeID")
 	NullGetTypeID :: proc() -> TypeID ---
@@ -1562,10 +1560,8 @@ foreign lib {
 	@(link_name="CFNotificationCenterGetLocalCenter")
 	NotificationCenterGetLocalCenter :: proc() -> NotificationCenterRef ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="CFNotificationCenterGetDistributedCenter")
-		NotificationCenterGetDistributedCenter :: proc() -> NotificationCenterRef ---
-	}
+	@(link_name="CFNotificationCenterGetDistributedCenter")
+	NotificationCenterGetDistributedCenter :: proc() -> NotificationCenterRef ---
 
 	@(link_name="CFNotificationCenterGetDarwinNotifyCenter")
 	NotificationCenterGetDarwinNotifyCenter :: proc() -> NotificationCenterRef ---
@@ -3816,91 +3812,89 @@ foreign lib {
 	@(link_name="CFUserNotificationDisplayAlert")
 	UserNotificationDisplayAlert :: proc(timeout: TimeInterval, flags: OptionFlags, iconURL: URLRef, soundURL: URLRef, localizationURL: URLRef, alertHeader: StringRef, alertMessage: StringRef, defaultButtonTitle: StringRef, alternateButtonTitle: StringRef, otherButtonTitle: StringRef, responseFlags: ^OptionFlags) -> SInt32 ---
 
-	when ODIN_PLATFORM_SUBTARGET == .Default {
-		@(link_name="CFXMLNodeGetTypeID")
-		XMLNodeGetTypeID :: proc() -> TypeID ---
+	@(link_name="CFXMLNodeGetTypeID")
+	XMLNodeGetTypeID :: proc() -> TypeID ---
 
-		@(link_name="CFXMLNodeCreate")
-		XMLNodeCreate :: proc(alloc: AllocatorRef, xmlType: XMLNodeTypeCode, dataString: StringRef, additionalInfoPtr: rawptr, version: Index) -> XMLNodeRef ---
+	@(link_name="CFXMLNodeCreate")
+	XMLNodeCreate :: proc(alloc: AllocatorRef, xmlType: XMLNodeTypeCode, dataString: StringRef, additionalInfoPtr: rawptr, version: Index) -> XMLNodeRef ---
 
-		@(link_name="CFXMLNodeCreateCopy")
-		XMLNodeCreateCopy :: proc(alloc: AllocatorRef, origNode: XMLNodeRef) -> XMLNodeRef ---
+	@(link_name="CFXMLNodeCreateCopy")
+	XMLNodeCreateCopy :: proc(alloc: AllocatorRef, origNode: XMLNodeRef) -> XMLNodeRef ---
 
-		@(link_name="CFXMLNodeGetTypeCode")
-		XMLNodeGetTypeCode :: proc(node: XMLNodeRef) -> XMLNodeTypeCode ---
+	@(link_name="CFXMLNodeGetTypeCode")
+	XMLNodeGetTypeCode :: proc(node: XMLNodeRef) -> XMLNodeTypeCode ---
 
-		@(link_name="CFXMLNodeGetString")
-		XMLNodeGetString :: proc(node: XMLNodeRef) -> StringRef ---
+	@(link_name="CFXMLNodeGetString")
+	XMLNodeGetString :: proc(node: XMLNodeRef) -> StringRef ---
 
-		@(link_name="CFXMLNodeGetInfoPtr")
-		XMLNodeGetInfoPtr :: proc(node: XMLNodeRef) -> rawptr ---
+	@(link_name="CFXMLNodeGetInfoPtr")
+	XMLNodeGetInfoPtr :: proc(node: XMLNodeRef) -> rawptr ---
 
-		@(link_name="CFXMLNodeGetVersion")
-		XMLNodeGetVersion :: proc(node: XMLNodeRef) -> Index ---
+	@(link_name="CFXMLNodeGetVersion")
+	XMLNodeGetVersion :: proc(node: XMLNodeRef) -> Index ---
 
-		@(link_name="CFXMLTreeCreateWithNode")
-		XMLTreeCreateWithNode :: proc(allocator: AllocatorRef, node: XMLNodeRef) -> XMLTreeRef ---
+	@(link_name="CFXMLTreeCreateWithNode")
+	XMLTreeCreateWithNode :: proc(allocator: AllocatorRef, node: XMLNodeRef) -> XMLTreeRef ---
 
-		@(link_name="CFXMLTreeGetNode")
-		XMLTreeGetNode :: proc(xmlTree: XMLTreeRef) -> XMLNodeRef ---
+	@(link_name="CFXMLTreeGetNode")
+	XMLTreeGetNode :: proc(xmlTree: XMLTreeRef) -> XMLNodeRef ---
 
-		@(link_name="CFXMLParserGetTypeID")
-		XMLParserGetTypeID :: proc() -> TypeID ---
+	@(link_name="CFXMLParserGetTypeID")
+	XMLParserGetTypeID :: proc() -> TypeID ---
 
-		@(link_name="CFXMLParserCreate")
-		XMLParserCreate :: proc(allocator: AllocatorRef, xmlData: DataRef, dataSource: URLRef, parseOptions: OptionFlags, versionOfNodes: Index, callBacks: ^XMLParserCallBacks, _context: ^XMLParserContext) -> XMLParserRef ---
+	@(link_name="CFXMLParserCreate")
+	XMLParserCreate :: proc(allocator: AllocatorRef, xmlData: DataRef, dataSource: URLRef, parseOptions: OptionFlags, versionOfNodes: Index, callBacks: ^XMLParserCallBacks, _context: ^XMLParserContext) -> XMLParserRef ---
 
-		@(link_name="CFXMLParserCreateWithDataFromURL")
-		XMLParserCreateWithDataFromURL :: proc(allocator: AllocatorRef, dataSource: URLRef, parseOptions: OptionFlags, versionOfNodes: Index, callBacks: ^XMLParserCallBacks, _context: ^XMLParserContext) -> XMLParserRef ---
+	@(link_name="CFXMLParserCreateWithDataFromURL")
+	XMLParserCreateWithDataFromURL :: proc(allocator: AllocatorRef, dataSource: URLRef, parseOptions: OptionFlags, versionOfNodes: Index, callBacks: ^XMLParserCallBacks, _context: ^XMLParserContext) -> XMLParserRef ---
 
-		@(link_name="CFXMLParserGetContext")
-		XMLParserGetContext :: proc(parser: XMLParserRef, _context: ^XMLParserContext) ---
+	@(link_name="CFXMLParserGetContext")
+	XMLParserGetContext :: proc(parser: XMLParserRef, _context: ^XMLParserContext) ---
 
-		@(link_name="CFXMLParserGetCallBacks")
-		XMLParserGetCallBacks :: proc(parser: XMLParserRef, callBacks: ^XMLParserCallBacks) ---
+	@(link_name="CFXMLParserGetCallBacks")
+	XMLParserGetCallBacks :: proc(parser: XMLParserRef, callBacks: ^XMLParserCallBacks) ---
 
-		@(link_name="CFXMLParserGetSourceURL")
-		XMLParserGetSourceURL :: proc(parser: XMLParserRef) -> URLRef ---
+	@(link_name="CFXMLParserGetSourceURL")
+	XMLParserGetSourceURL :: proc(parser: XMLParserRef) -> URLRef ---
 
-		@(link_name="CFXMLParserGetLocation")
-		XMLParserGetLocation :: proc(parser: XMLParserRef) -> Index ---
+	@(link_name="CFXMLParserGetLocation")
+	XMLParserGetLocation :: proc(parser: XMLParserRef) -> Index ---
 
-		@(link_name="CFXMLParserGetLineNumber")
-		XMLParserGetLineNumber :: proc(parser: XMLParserRef) -> Index ---
+	@(link_name="CFXMLParserGetLineNumber")
+	XMLParserGetLineNumber :: proc(parser: XMLParserRef) -> Index ---
 
-		@(link_name="CFXMLParserGetDocument")
-		XMLParserGetDocument :: proc(parser: XMLParserRef) -> rawptr ---
+	@(link_name="CFXMLParserGetDocument")
+	XMLParserGetDocument :: proc(parser: XMLParserRef) -> rawptr ---
 
-		@(link_name="CFXMLParserGetStatusCode")
-		XMLParserGetStatusCode :: proc(parser: XMLParserRef) -> XMLParserStatusCode ---
+	@(link_name="CFXMLParserGetStatusCode")
+	XMLParserGetStatusCode :: proc(parser: XMLParserRef) -> XMLParserStatusCode ---
 
-		@(link_name="CFXMLParserCopyErrorDescription")
-		XMLParserCopyErrorDescription :: proc(parser: XMLParserRef) -> StringRef ---
+	@(link_name="CFXMLParserCopyErrorDescription")
+	XMLParserCopyErrorDescription :: proc(parser: XMLParserRef) -> StringRef ---
 
-		@(link_name="CFXMLParserAbort")
-		XMLParserAbort :: proc(parser: XMLParserRef, errorCode: XMLParserStatusCode, errorDescription: StringRef) ---
+	@(link_name="CFXMLParserAbort")
+	XMLParserAbort :: proc(parser: XMLParserRef, errorCode: XMLParserStatusCode, errorDescription: StringRef) ---
 
-		@(link_name="CFXMLParserParse")
-		XMLParserParse :: proc(parser: XMLParserRef) -> Boolean ---
+	@(link_name="CFXMLParserParse")
+	XMLParserParse :: proc(parser: XMLParserRef) -> Boolean ---
 
-		@(link_name="CFXMLTreeCreateFromData")
-		XMLTreeCreateFromData :: proc(allocator: AllocatorRef, xmlData: DataRef, dataSource: URLRef, parseOptions: OptionFlags, versionOfNodes: Index) -> XMLTreeRef ---
+	@(link_name="CFXMLTreeCreateFromData")
+	XMLTreeCreateFromData :: proc(allocator: AllocatorRef, xmlData: DataRef, dataSource: URLRef, parseOptions: OptionFlags, versionOfNodes: Index) -> XMLTreeRef ---
 
-		@(link_name="CFXMLTreeCreateFromDataWithError")
-		XMLTreeCreateFromDataWithError :: proc(allocator: AllocatorRef, xmlData: DataRef, dataSource: URLRef, parseOptions: OptionFlags, versionOfNodes: Index, errorDict: ^DictionaryRef) -> XMLTreeRef ---
+	@(link_name="CFXMLTreeCreateFromDataWithError")
+	XMLTreeCreateFromDataWithError :: proc(allocator: AllocatorRef, xmlData: DataRef, dataSource: URLRef, parseOptions: OptionFlags, versionOfNodes: Index, errorDict: ^DictionaryRef) -> XMLTreeRef ---
 
-		@(link_name="CFXMLTreeCreateWithDataFromURL")
-		XMLTreeCreateWithDataFromURL :: proc(allocator: AllocatorRef, dataSource: URLRef, parseOptions: OptionFlags, versionOfNodes: Index) -> XMLTreeRef ---
+	@(link_name="CFXMLTreeCreateWithDataFromURL")
+	XMLTreeCreateWithDataFromURL :: proc(allocator: AllocatorRef, dataSource: URLRef, parseOptions: OptionFlags, versionOfNodes: Index) -> XMLTreeRef ---
 
-		@(link_name="CFXMLTreeCreateXMLData")
-		XMLTreeCreateXMLData :: proc(allocator: AllocatorRef, xmlTree: XMLTreeRef) -> DataRef ---
+	@(link_name="CFXMLTreeCreateXMLData")
+	XMLTreeCreateXMLData :: proc(allocator: AllocatorRef, xmlTree: XMLTreeRef) -> DataRef ---
 
-		@(link_name="CFXMLCreateStringByEscapingEntities")
-		XMLCreateStringByEscapingEntities :: proc(allocator: AllocatorRef, string: StringRef, entitiesDictionary: DictionaryRef) -> StringRef ---
+	@(link_name="CFXMLCreateStringByEscapingEntities")
+	XMLCreateStringByEscapingEntities :: proc(allocator: AllocatorRef, string: StringRef, entitiesDictionary: DictionaryRef) -> StringRef ---
 
-		@(link_name="CFXMLCreateStringByUnescapingEntities")
-		XMLCreateStringByUnescapingEntities :: proc(allocator: AllocatorRef, string: StringRef, entitiesDictionary: DictionaryRef) -> StringRef ---
-	}
+	@(link_name="CFXMLCreateStringByUnescapingEntities")
+	XMLCreateStringByUnescapingEntities :: proc(allocator: AllocatorRef, string: StringRef, entitiesDictionary: DictionaryRef) -> StringRef ---
 }
 
 
@@ -3952,9 +3946,7 @@ kUserNotificationOtherResponse              :: 2
 kUserNotificationCancelResponse             :: 3
 kUserNotificationNoDefaultButtonFlag        :: 32
 kUserNotificationUseRadioButtonsFlag        :: 64
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	kXMLNodeCurrentVersion                      :: 1
-}
+kXMLNodeCurrentVersion                      :: 1
 kNotFound                                   :: -1
 UInt8 :: cffi.uchar
 SInt8 :: cffi.schar
@@ -4187,19 +4179,17 @@ FileDescriptorRef :: ^__CFFileDescriptor
 FileDescriptorCallBack :: proc "c" ( f: FileDescriptorRef, callBackTypes: OptionFlags, info: rawptr )
 UserNotificationRef :: ^__CFUserNotification
 UserNotificationCallBack :: proc "c" ( userNotification: UserNotificationRef, responseFlags: OptionFlags )
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	XMLNodeRef :: ^__CFXMLNode
-	XMLTreeRef :: TreeRef
-	XMLParserRef :: ^__CFXMLParser
-	XMLParserCreateXMLStructureCallBack :: proc "c" ( parser: XMLParserRef, nodeDesc: XMLNodeRef, info: rawptr ) -> rawptr
-	XMLParserAddChildCallBack :: proc "c" ( parser: XMLParserRef, parent: rawptr, child: rawptr, info: rawptr )
-	XMLParserEndXMLStructureCallBack :: proc "c" ( parser: XMLParserRef, xmlType: rawptr, info: rawptr )
-	XMLParserResolveExternalEntityCallBack :: proc "c" ( parser: XMLParserRef, extID: ^XMLExternalID, info: rawptr ) -> DataRef
-	XMLParserHandleErrorCallBack :: proc "c" ( parser: XMLParserRef, error: XMLParserStatusCode, info: rawptr ) -> Boolean
-	XMLParserRetainCallBack :: proc "c" ( info: rawptr ) -> rawptr
-	XMLParserReleaseCallBack :: proc "c" ( info: rawptr )
-	XMLParserCopyDescriptionCallBack :: proc "c" ( info: rawptr ) -> StringRef
-}
+XMLNodeRef :: ^__CFXMLNode
+XMLTreeRef :: TreeRef
+XMLParserRef :: ^__CFXMLParser
+XMLParserCreateXMLStructureCallBack :: proc "c" ( parser: XMLParserRef, nodeDesc: XMLNodeRef, info: rawptr ) -> rawptr
+XMLParserAddChildCallBack :: proc "c" ( parser: XMLParserRef, parent: rawptr, child: rawptr, info: rawptr )
+XMLParserEndXMLStructureCallBack :: proc "c" ( parser: XMLParserRef, xmlType: rawptr, info: rawptr )
+XMLParserResolveExternalEntityCallBack :: proc "c" ( parser: XMLParserRef, extID: ^XMLExternalID, info: rawptr ) -> DataRef
+XMLParserHandleErrorCallBack :: proc "c" ( parser: XMLParserRef, error: XMLParserStatusCode, info: rawptr ) -> Boolean
+XMLParserRetainCallBack :: proc "c" ( info: rawptr ) -> rawptr
+XMLParserReleaseCallBack :: proc "c" ( info: rawptr )
+XMLParserCopyDescriptionCallBack :: proc "c" ( info: rawptr ) -> StringRef
 
 os_clockid_t :: enum cffi.uint {
 	CLOCK_MACH_ABSOLUTE_TIME = 32,
@@ -4737,65 +4727,63 @@ StringTokenizerTokenTypeFlag :: enum cffi.ulong {
 StringTokenizerTokenType :: bit_set[StringTokenizerTokenTypeFlag; cffi.ulong]
 StringTokenizerTokenType_None :: StringTokenizerTokenType{}
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	XMLNodeTypeCode :: enum cffi.long {
-		Document                 = 1,
-		Element                  = 2,
-		Attribute                = 3,
-		ProcessingInstruction    = 4,
-		Comment                  = 5,
-		Text                     = 6,
-		CDATASection             = 7,
-		DocumentFragment         = 8,
-		Entity                   = 9,
-		EntityReference          = 10,
-		DocumentType             = 11,
-		Whitespace               = 12,
-		Notation                 = 13,
-		ElementTypeDeclaration   = 14,
-		AttributeListDeclaration = 15,
-	}
+XMLNodeTypeCode :: enum cffi.long {
+	Document                 = 1,
+	Element                  = 2,
+	Attribute                = 3,
+	ProcessingInstruction    = 4,
+	Comment                  = 5,
+	Text                     = 6,
+	CDATASection             = 7,
+	DocumentFragment         = 8,
+	Entity                   = 9,
+	EntityReference          = 10,
+	DocumentType             = 11,
+	Whitespace               = 12,
+	Notation                 = 13,
+	ElementTypeDeclaration   = 14,
+	AttributeListDeclaration = 15,
+}
 
-	XMLEntityTypeCode :: enum cffi.long {
-		Parameter      = 0,
-		ParsedInternal = 1,
-		ParsedExternal = 2,
-		Unparsed       = 3,
-		Character      = 4,
-	}
+XMLEntityTypeCode :: enum cffi.long {
+	Parameter      = 0,
+	ParsedInternal = 1,
+	ParsedExternal = 2,
+	Unparsed       = 3,
+	Character      = 4,
+}
 
-	XMLParserOption :: enum cffi.ulong {
-		ValidateDocument        = 0,
-		SkipMetaData            = 1,
-		ReplacePhysicalEntities = 2,
-		SkipWhitespace          = 3,
-		ResolveExternalEntities = 4,
-		AddImpliedAttributes    = 5,
-	}
-	XMLParserOptions :: bit_set[XMLParserOption; cffi.ulong]
-	XMLParserOptions_AllOptions :: transmute(XMLParserOptions)cffi.ulong(0xffffff)
-	XMLParserOptions_NoOptions :: XMLParserOptions{}
+XMLParserOption :: enum cffi.ulong {
+	ValidateDocument        = 0,
+	SkipMetaData            = 1,
+	ReplacePhysicalEntities = 2,
+	SkipWhitespace          = 3,
+	ResolveExternalEntities = 4,
+	AddImpliedAttributes    = 5,
+}
+XMLParserOptions :: bit_set[XMLParserOption; cffi.ulong]
+XMLParserOptions_AllOptions :: transmute(XMLParserOptions)cffi.ulong(0xffffff)
+XMLParserOptions_NoOptions :: XMLParserOptions{}
 
-	XMLParserStatusCode :: enum cffi.long {
-		ParseNotBegun                    = -2,
-		ParseInProgress                  = -1,
-		ParseSuccessful                  = 0,
-		ErrorUnexpectedEOF               = 1,
-		ErrorUnknownEncoding             = 2,
-		ErrorEncodingConversionFailure   = 3,
-		ErrorMalformedProcessingInstruction = 4,
-		ErrorMalformedDTD                = 5,
-		ErrorMalformedName               = 6,
-		ErrorMalformedCDSect             = 7,
-		ErrorMalformedCloseTag           = 8,
-		ErrorMalformedStartTag           = 9,
-		ErrorMalformedDocument           = 10,
-		ErrorElementlessDocument         = 11,
-		ErrorMalformedComment            = 12,
-		ErrorMalformedCharacterReference = 13,
-		ErrorMalformedParsedCharacterData = 14,
-		ErrorNoData                      = 15,
-	}
+XMLParserStatusCode :: enum cffi.long {
+	ParseNotBegun                    = -2,
+	ParseInProgress                  = -1,
+	ParseSuccessful                  = 0,
+	ErrorUnexpectedEOF               = 1,
+	ErrorUnknownEncoding             = 2,
+	ErrorEncodingConversionFailure   = 3,
+	ErrorMalformedProcessingInstruction = 4,
+	ErrorMalformedDTD                = 5,
+	ErrorMalformedName               = 6,
+	ErrorMalformedCDSect             = 7,
+	ErrorMalformedCloseTag           = 8,
+	ErrorMalformedStartTag           = 9,
+	ErrorMalformedDocument           = 10,
+	ErrorElementlessDocument         = 11,
+	ErrorMalformedComment            = 12,
+	ErrorMalformedCharacterReference = 13,
+	ErrorMalformedParsedCharacterData = 14,
+	ErrorNoData                      = 15,
 }
 
 UnsignedWide :: struct #align (2) {
@@ -5162,82 +5150,80 @@ FileDescriptorContext :: struct #align (8) {
 
 __CFUserNotification :: struct {}
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	__CFXMLNode :: struct {}
+__CFXMLNode :: struct {}
 
-	XMLElementInfo :: struct #align (8) {
-		attributes:     DictionaryRef,
-		attributeOrder: ArrayRef,
-		isEmpty:        Boolean,
-		_reserved:      [3]cffi.char,
-	}
+XMLElementInfo :: struct #align (8) {
+	attributes:     DictionaryRef,
+	attributeOrder: ArrayRef,
+	isEmpty:        Boolean,
+	_reserved:      [3]cffi.char,
+}
 
-	XMLProcessingInstructionInfo :: struct #align (8) {
-		dataString: StringRef,
-	}
+XMLProcessingInstructionInfo :: struct #align (8) {
+	dataString: StringRef,
+}
 
-	XMLDocumentInfo :: struct #align (8) {
-		sourceURL: URLRef,
-		encoding:  StringEncoding,
-	}
+XMLDocumentInfo :: struct #align (8) {
+	sourceURL: URLRef,
+	encoding:  StringEncoding,
+}
 
-	XMLExternalID :: struct #align (8) {
-		systemID: URLRef,
-		publicID: StringRef,
-	}
+XMLExternalID :: struct #align (8) {
+	systemID: URLRef,
+	publicID: StringRef,
+}
 
-	XMLDocumentTypeInfo :: struct #align (8) {
-		externalID: XMLExternalID,
-	}
+XMLDocumentTypeInfo :: struct #align (8) {
+	externalID: XMLExternalID,
+}
 
-	XMLNotationInfo :: struct #align (8) {
-		externalID: XMLExternalID,
-	}
+XMLNotationInfo :: struct #align (8) {
+	externalID: XMLExternalID,
+}
 
-	XMLElementTypeDeclarationInfo :: struct #align (8) {
-		contentDescription: StringRef,
-	}
+XMLElementTypeDeclarationInfo :: struct #align (8) {
+	contentDescription: StringRef,
+}
 
-	XMLAttributeDeclarationInfo :: struct #align (8) {
-		attributeName: StringRef,
-		typeString:    StringRef,
-		defaultString: StringRef,
-	}
+XMLAttributeDeclarationInfo :: struct #align (8) {
+	attributeName: StringRef,
+	typeString:    StringRef,
+	defaultString: StringRef,
+}
 
-	XMLAttributeListDeclarationInfo :: struct #align (8) {
-		numberOfAttributes: Index,
-		attributes:         ^XMLAttributeDeclarationInfo,
-	}
+XMLAttributeListDeclarationInfo :: struct #align (8) {
+	numberOfAttributes: Index,
+	attributes:         ^XMLAttributeDeclarationInfo,
+}
 
-	XMLEntityInfo :: struct #align (8) {
-		entityType:      XMLEntityTypeCode,
-		replacementText: StringRef,
-		entityID:        XMLExternalID,
-		notationName:    StringRef,
-	}
+XMLEntityInfo :: struct #align (8) {
+	entityType:      XMLEntityTypeCode,
+	replacementText: StringRef,
+	entityID:        XMLExternalID,
+	notationName:    StringRef,
+}
 
-	XMLEntityReferenceInfo :: struct #align (8) {
-		entityType: XMLEntityTypeCode,
-	}
+XMLEntityReferenceInfo :: struct #align (8) {
+	entityType: XMLEntityTypeCode,
+}
 
-	__CFXMLParser :: struct {}
+__CFXMLParser :: struct {}
 
-	XMLParserCallBacks :: struct #align (8) {
-		version:               Index,
-		createXMLStructure:    XMLParserCreateXMLStructureCallBack,
-		addChild:              XMLParserAddChildCallBack,
-		endXMLStructure:       XMLParserEndXMLStructureCallBack,
-		resolveExternalEntity: XMLParserResolveExternalEntityCallBack,
-		handleError:           XMLParserHandleErrorCallBack,
-	}
+XMLParserCallBacks :: struct #align (8) {
+	version:               Index,
+	createXMLStructure:    XMLParserCreateXMLStructureCallBack,
+	addChild:              XMLParserAddChildCallBack,
+	endXMLStructure:       XMLParserEndXMLStructureCallBack,
+	resolveExternalEntity: XMLParserResolveExternalEntityCallBack,
+	handleError:           XMLParserHandleErrorCallBack,
+}
 
-	XMLParserContext :: struct #align (8) {
-		version:         Index,
-		info:            rawptr,
-		retain:          XMLParserRetainCallBack,
-		release:         XMLParserReleaseCallBack,
-		copyDescription: XMLParserCopyDescriptionCallBack,
-	}
+XMLParserContext :: struct #align (8) {
+	version:         Index,
+	info:            rawptr,
+	retain:          XMLParserRetainCallBack,
+	release:         XMLParserReleaseCallBack,
+	copyDescription: XMLParserCopyDescriptionCallBack,
 }
 
 dispatch_object_t :: struct #raw_union #align (8) {

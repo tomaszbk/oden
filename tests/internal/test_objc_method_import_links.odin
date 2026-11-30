@@ -1,4 +1,4 @@
-#+build darwin:default
+#+build darwin
 package test_internal
 
 import "base:intrinsics"

@@ -267,8 +267,6 @@ walk :: proc(v: ^Visitor, node: ^Node) {
 		if n.label != nil {
 			walk(v, n.label)
 		}
-	case ^Using_Stmt:
-		walk_expr_list(v, n.list)
 
 
 	case ^Bad_Decl:

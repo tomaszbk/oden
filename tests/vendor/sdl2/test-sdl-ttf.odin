@@ -14,11 +14,7 @@ NOTO_SANS :: ODIN_ROOT + "tests/core/assets/Fonts/NotoSans-Regular.ttf"
 test_sdl_ttf :: proc(t: ^testing.T) {
 	linked := TTF.Linked_Version()
 	log.infof("VERSION SDL2_ttf %v.%v.%v", linked.major, linked.minor, linked.patch)
-	when ODIN_OS == .Windows {
-		dll      := [3]int{int(linked.major), int(linked.minor), int(linked.patch)}
-		bindings := [3]int{TTF.MAJOR_VERSION, TTF.MINOR_VERSION, TTF.PATCHLEVEL}
-		testing.expectf(t, dll == bindings, "the SDL2_ttf DLL is %v but the bindings are for %v", dll, bindings)
-	}
+
 
 	testing.expect_value(t, TTF.Init(), 0)
 	defer TTF.Quit()

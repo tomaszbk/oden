@@ -1,4 +1,4 @@
-#+build i386, amd64
+#+build linux
 package simd_x86
 
 @(require_results)
@@ -20,25 +20,23 @@ _subborrow_u32 :: #force_inline proc "c" (c_in: u8, a: u32, b: u32, out: ^u32) -
 	return x
 }
 
-when ODIN_ARCH == .amd64 {
-	@(require_results)
-	_addcarry_u64 :: #force_inline proc "c" (c_in: u8, a: u64, b: u64, out: ^u64) -> u8 {
-		x, y := llvm_addcarry_u64(c_in, a, b)
-		out^ = y
-		return x
-	}
-	@(require_results)
-	_addcarryx_u64 :: #force_inline proc "c" (c_in: u8, a: u64, b: u64, out: ^u64) -> u8 {
-		x, y := llvm_addcarry_u64(c_in, a, b)
-		out^ = y
-		return x
-	}
-	@(require_results)
-	_subborrow_u64 :: #force_inline proc "c" (c_in: u8, a: u64, b: u64, out: ^u64) -> u8 {
-		x, y := llvm_subborrow_u64(c_in, a, b)
-		out^ = y
-		return x
-	}
+@(require_results)
+_addcarry_u64 :: #force_inline proc "c" (c_in: u8, a: u64, b: u64, out: ^u64) -> u8 {
+	x, y := llvm_addcarry_u64(c_in, a, b)
+	out^ = y
+	return x
+}
+@(require_results)
+_addcarryx_u64 :: #force_inline proc "c" (c_in: u8, a: u64, b: u64, out: ^u64) -> u8 {
+	x, y := llvm_addcarry_u64(c_in, a, b)
+	out^ = y
+	return x
+}
+@(require_results)
+_subborrow_u64 :: #force_inline proc "c" (c_in: u8, a: u64, b: u64, out: ^u64) -> u8 {
+	x, y := llvm_subborrow_u64(c_in, a, b)
+	out^ = y
+	return x
 }
 
 @(private, default_calling_convention="none")

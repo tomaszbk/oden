@@ -1,4 +1,3 @@
-#+feature using-stmt
 package test_internal
 
 import "core:testing"
@@ -23,11 +22,11 @@ sum :: proc(xs: []f32) -> (total: f32) {
 }
 
 @(private="file")
-scale :: proc(using s: #soa[]P, k: f32) -> int {
-	for &v in x {
+scale :: proc(s: #soa[]P, k: f32) -> int {
+	for &v in s.x {
 		v *= k
 	}
-	return len(y)
+	return len(s.y)
 }
 
 // A column of an #soa slice or dynamic array is a slice of its `len` elements
@@ -93,11 +92,11 @@ test_soa_columns_using :: proc(t: ^testing.T) {
 }
 
 @(private="file")
-scale_capped :: proc(using c: ^#soa[dynamic; 4]P, k: f32) -> int {
-	for &v in y {
+scale_capped :: proc(c: ^#soa[dynamic; 4]P, k: f32) -> int {
+	for &v in c.y {
 		v *= k
 	}
-	return len(x)
+	return len(c.x)
 }
 
 // The columns of `#soa[N]T` are its arrays

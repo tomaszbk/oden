@@ -161,64 +161,7 @@ gb_internal void check_or_return_split_types(CheckerContext *c, Operand *x, Stri
 }
 
 
-gb_internal bool does_require_msgSend_stret(Type *return_type) {
-	if (return_type == nullptr) {
-		return false;
-	}
-
-	if (build_context.metrics.os != TargetOs_darwin) {
-		return false;
-	}
-
-	if (build_context.metrics.arch == TargetArch_i386 || build_context.metrics.arch == TargetArch_amd64) {
-		i64 struct_limit = type_size_of(t_uintptr) << 1;
-		return type_size_of(return_type) > struct_limit;
-	}
-	if (build_context.metrics.arch == TargetArch_arm64) {
-		return false;
-	}
-
-	// No objc here so this doesn't matter, right?
-	if (build_context.metrics.arch == TargetArch_riscv64) {
-		return false;
-	}
-
-	// if (build_context.metrics.arch == TargetArch_arm32) {
-	// 	i64 struct_limit = type_size_of(t_uintptr);
-	// 	// NOTE(bill): This is technically wrong
-	// 	return is_type_struct(return_type) && !is_type_raw_union(return_type) && type_size_of(return_type) > struct_limit;
-	// }
-	GB_PANIC("unsupported architecture");
-	return false;
-}
-
-gb_internal ObjcMsgKind get_objc_proc_kind(Type *return_type) {
-	if (return_type == nullptr) {
-		return ObjcMsg_normal;
-	}
-
-	if (build_context.metrics.arch == TargetArch_i386 || build_context.metrics.arch == TargetArch_amd64) {
-		if (is_type_float(return_type)) {
-			return ObjcMsg_fpret;
-		}
-		if (build_context.metrics.arch == TargetArch_amd64) {
-			if (is_type_complex(return_type)) {
-				// URL: https://github.com/opensource-apple/objc4/blob/cd5e62a5597ea7a31dccef089317abb3a661c154/runtime/message.h#L143-L159
-				return ObjcMsg_fpret;
-			}
-		}
-	}
-	if (build_context.metrics.arch != TargetArch_arm64) {
-		if (does_require_msgSend_stret(return_type)) {
-			return ObjcMsg_stret;
-		}
-	}
-	return ObjcMsg_normal;
-}
-
 void add_objc_proc_type(CheckerContext *c, Ast *call, Type *return_type, Slice<Type *> param_types) {
-	ObjcMsgKind kind = get_objc_proc_kind(return_type);
-
 	Scope *scope = create_scope(c->info, nullptr);
 
 	// NOTE(bill, 2022-02-08): the backend's ABI handling should handle this correctly, I hope
@@ -242,26 +185,20 @@ void add_objc_proc_type(CheckerContext *c, Ast *call, Type *return_type, Slice<T
 	}
 
 
-	ObjcMsgData data = {};
-	data.kind = kind;
-	data.proc_type = alloc_type_proc(scope, params, param_types.count, results, results->Tuple.variables.count, false, ProcCC_CDecl);
+	Type *proc_type = alloc_type_proc(scope, params, param_types.count, results, results->Tuple.variables.count, false, ProcCC_CDecl);
 
 	mutex_lock(&c->info->objc_objc_msgSend_mutex);
-	map_set(&c->info->objc_msgSend_types, call, data);
+	map_set(&c->info->objc_msgSend_types, call, proc_type);
 	mutex_unlock(&c->info->objc_objc_msgSend_mutex);
 
 	// the Objective-C setup looks up the receiver's class and the selector of every message
 	try_to_add_package_dependency(c, "runtime", "objc_lookUpClass");
 	try_to_add_package_dependency(c, "runtime", "sel_registerName");
 	try_to_add_package_dependency(c, "runtime", "objc_msgSend");
-	try_to_add_package_dependency(c, "runtime", "objc_msgSend_fpret");
-	try_to_add_package_dependency(c, "runtime", "objc_msgSend_fp2ret");
-	try_to_add_package_dependency(c, "runtime", "objc_msgSend_stret");
 
 	Slice<Ast *> args = call->CallExpr.args;
 	if (args.count > 0 && args[0]->kind == Ast_CallExpr && args[0]->CallExpr.objc_super_target) {
 		try_to_add_package_dependency(c, "runtime", "objc_msgSendSuper2");
-		try_to_add_package_dependency(c, "runtime", "objc_msgSendSuper2_stret");
 	}
 }
 
@@ -2302,7 +2239,7 @@ gb_internal bool check_atomic_ptr_argument(Operand *operand, String const &built
 		error(operand->expr, "Only an integer, floating-point, boolean, or pointer can be used as an atomic for '%.*s'", LIT(builtin_name));
 		return false;
 	}
-	if (!target_atomics_are_plain() && !is_type_lock_free(elem)) {
+	if (!is_type_lock_free(elem)) {
 		ERROR_BLOCK();
 		gbString str = type_to_string(elem);
 		error(operand->expr, "'%s' cannot be used as an atomic for '%.*s' on this target, as it is not lock-free", str, LIT(builtin_name));
@@ -3299,13 +3236,6 @@ gb_internal bool check_builtin_procedure(CheckerContext *c, Operand *operand, As
 		return ok;
 	}
 
-	if (BuiltinProc__atomic_begin < id && id < BuiltinProc__atomic_end) {
-		if (build_context.metrics.arch == TargetArch_riscv64) {
-			if (!check_target_feature_is_enabled(str_lit("a"), nullptr)) {
-				error(call, "missing required target feature \"a\" for atomics, enable it by setting a different -microarch or explicitly adding it through -target-features");
-			}
-		}
-	}
 
 	switch (id) {
 	default:
@@ -6080,9 +6010,6 @@ gb_internal bool check_builtin_procedure(CheckerContext *c, Operand *operand, As
 		break;
 
 	case BuiltinProc_read_cycle_counter:
-		if (build_context.metrics.os == TargetOs_wasi || build_context.metrics.os == TargetOs_js || build_context.metrics.os == TargetOs_orca) {
-			add_package_dependency(c, "runtime", "_read_cycle_counter");
-		}
 		operand->mode = Addressing_Value;
 		operand->type = t_i64;
 		break;
@@ -6116,23 +6043,6 @@ gb_internal bool check_builtin_procedure(CheckerContext *c, Operand *operand, As
 					return false;
 				}
 			}
-			if (is_arch_wasm()) {
-				// wasm has no addressable return addresses, and LLVM has no frames above the current one
-				if (id == BuiltinProc_return_address) {
-					error(call, "'%.*s' is not allowed on wasm targets", LIT(builtin_name));
-					return false;
-				} else if (level > 0) {
-					error(call, "'%.*s' with a level above 0 is not allowed on wasm targets", LIT(builtin_name));
-					return false;
-				}
-			}
-			if (level > 0 &&
-			    build_context.metrics.arch == TargetArch_amd64 &&
-			    (build_context.metrics.os == TargetOs_windows || build_context.metrics.abi == TargetABI_Win64)) {
-				// frames can only be walked with the unwind tables, so LLVM ignores the level
-				error(call, "'%.*s' with a level above 0 is not allowed on Windows amd64 targets", LIT(builtin_name));
-				return false;
-			}
 			operand->mode = Addressing_Value;
 			operand->type = t_rawptr;
 		}
@@ -6144,15 +6054,6 @@ gb_internal bool check_builtin_procedure(CheckerContext *c, Operand *operand, As
 		break;
 
 	case BuiltinProc_address_of_return_address:
-		switch (build_context.metrics.arch) {
-		case TargetArch_amd64:
-		case TargetArch_i386:
-		case TargetArch_arm64:
-			break;
-		default:
-			error(call, "'%.*s' is only allowed on amd64, i386, and arm64 targets", LIT(builtin_name));
-			return false;
-		}
 		operand->mode = Addressing_Value;
 		operand->type = alloc_type_pointer(t_rawptr);
 		break;
@@ -7333,23 +7234,7 @@ gb_internal bool check_builtin_procedure(CheckerContext *c, Operand *operand, As
 				}
 			}
 
-			isize max_arg_count = 32;
-
-			switch (build_context.metrics.os) {
-			case TargetOs_darwin:
-			case TargetOs_linux:
-				switch (build_context.metrics.arch) {
-				case TargetArch_i386:
-				case TargetArch_amd64:
-				case TargetArch_arm64:
-					max_arg_count = 7;
-					break;
-				}
-				break;
-			default:
-				error(call, "'%.*s' is not supported on this platform (%.*s)", LIT(builtin_name), LIT(target_os_names[build_context.metrics.os]));
-				break;
-			}
+			constexpr isize max_arg_count = 7;
 
 			if (ce->args.count > max_arg_count) {
 				error(ast_end_token(call), "'%.*s' has a maximum of %td arguments on this platform (%.*s), got %td", LIT(builtin_name), max_arg_count, LIT(target_os_names[build_context.metrics.os]), ce->args.count);
@@ -7362,57 +7247,6 @@ gb_internal bool check_builtin_procedure(CheckerContext *c, Operand *operand, As
 			return true;
 		}
 		break;
-	case BuiltinProc_syscall_bsd:
-		{
-			convert_to_typed(c, operand, t_uintptr);
-			if (!is_type_uintptr(operand->type)) {
-				gbString t = type_to_string(operand->type);
-				error(operand->expr, "Argument 0 must be of type 'uintptr', got %s", t);
-				gb_string_free(t);
-			}
-			for (isize i = 1; i < ce->args.count; i++) {
-				Operand x = {};
-				check_expr(c, &x, ce->args[i]);
-				if (x.mode != Addressing_Invalid) {
-					convert_to_typed(c, &x, t_uintptr);
-				}
-				convert_to_typed(c, &x, t_uintptr);
-				if (!is_type_uintptr(x.type)) {
-					gbString t = type_to_string(x.type);
-					error(x.expr, "Argument %td must be of type 'uintptr', got %s", i, t);
-					gb_string_free(t);
-				}
-			}
-
-			isize max_arg_count = 32;
-
-			switch (build_context.metrics.os) {
-			case TargetOs_freebsd:
-			case TargetOs_netbsd:
-			case TargetOs_openbsd:
-				switch (build_context.metrics.arch) {
-				case TargetArch_amd64:
-				case TargetArch_arm64:
-					max_arg_count = 7;
-					break;
-				}
-				break;
-			default:
-				error(call, "'%.*s' is not supported on this platform (%.*s)", LIT(builtin_name), LIT(target_os_names[build_context.metrics.os]));
-				break;
-			}
-
-			if (ce->args.count > max_arg_count) {
-				error(ast_end_token(call), "'%.*s' has a maximum of %td arguments on this platform (%.*s), got %td", LIT(builtin_name), max_arg_count, LIT(target_os_names[build_context.metrics.os]), ce->args.count);
-			}
-
-			operand->mode = Addressing_Value;
-			operand->type = make_optional_ok_type(t_uintptr);
-			return true;
-		}
-		break;
-
-
 	case BuiltinProc_type_base_type:
 		if (operand->mode != Addressing_Type) {
 			error(operand->expr, "Expected a type for '%.*s'", LIT(builtin_name));
@@ -9052,180 +8886,10 @@ gb_internal bool check_builtin_procedure(CheckerContext *c, Operand *operand, As
 		}
 
 
-	case BuiltinProc_wasm_memory_grow:
-		{
-			if (!is_arch_wasm()) {
-				error(call, "'%.*s' is only allowed on wasm targets", LIT(builtin_name));
-				return false;
-			}
-
-			Operand index = {};
-			Operand delta = {};
-			check_expr(c, &index, ce->args[0]); if (index.mode == Addressing_Invalid) return false;
-			check_expr(c, &delta, ce->args[1]); if (delta.mode == Addressing_Invalid) return false;
-
-			convert_to_typed(c, &index, t_uintptr); if (index.mode == Addressing_Invalid) return false;
-			convert_to_typed(c, &delta, t_uintptr); if (delta.mode == Addressing_Invalid) return false;
-
-			if (!is_operand_value(index) || !check_is_assignable_to(c, &index, t_uintptr)) {
-				gbString e = expr_to_string(index.expr);
-				gbString t = type_to_string(index.type);
-				error(index.expr, "'%.*s' expected a uintptr for the memory index, got '%s' of type %s", LIT(builtin_name), e, t);
-				gb_string_free(t);
-				gb_string_free(e);
-				return false;
-			}
-
-			if (!is_operand_value(delta) || !check_is_assignable_to(c, &delta, t_uintptr)) {
-				gbString e = expr_to_string(delta.expr);
-				gbString t = type_to_string(delta.type);
-				error(delta.expr, "'%.*s' expected a uintptr for the memory delta, got '%s' of type %s", LIT(builtin_name), e, t);
-				gb_string_free(t);
-				gb_string_free(e);
-				return false;
-			}
-
-			operand->mode = Addressing_Value;
-			operand->type = t_int;
-			operand->value = {};
-			break;
-		}
-		break;
-	case BuiltinProc_wasm_memory_size:
-		{
-			if (!is_arch_wasm()) {
-				error(call, "'%.*s' is only allowed on wasm targets", LIT(builtin_name));
-				return false;
-			}
-
-			Operand index = {};
-			check_expr(c, &index, ce->args[0]); if (index.mode == Addressing_Invalid) return false;
-
-			convert_to_typed(c, &index, t_uintptr); if (index.mode == Addressing_Invalid) return false;
-
-			if (!is_operand_value(index) || !check_is_assignable_to(c, &index, t_uintptr)) {
-				gbString e = expr_to_string(index.expr);
-				gbString t = type_to_string(index.type);
-				error(index.expr, "'%.*s' expected a uintptr for the memory index, got '%s' of type %s", LIT(builtin_name), e, t);
-				gb_string_free(t);
-				gb_string_free(e);
-				return false;
-			}
-
-			operand->mode = Addressing_Value;
-			operand->type = t_int;
-			operand->value = {};
-			break;
-		}
-		break;
-
-	case BuiltinProc_wasm_memory_atomic_wait32:
-		{
-			if (!is_arch_wasm()) {
-				error(call, "'%.*s' is only allowed on wasm targets", LIT(builtin_name));
-				return false;
-			}
-
-			if (!check_target_feature_is_enabled(str_lit("atomics"), nullptr)) {
-				error(call, "'%.*s' requires target feature 'atomics' to be enabled, enable it with -target-features:\"atomics\" or choose a different -microarch", LIT(builtin_name));
-				return false;
-			}
-
-			Operand ptr = {};
-			Operand expected = {};
-			Operand timeout = {};
-			check_expr(c, &ptr,      ce->args[0]); if (ptr.mode == Addressing_Invalid) return false;
-			check_expr(c, &expected, ce->args[1]); if (expected.mode == Addressing_Invalid) return false;
-			check_expr(c, &timeout,  ce->args[2]); if (timeout.mode == Addressing_Invalid) return false;
-
-			Type *t_u32_ptr = alloc_type_pointer(t_u32);
-			convert_to_typed(c, &ptr, t_u32_ptr);  if (ptr.mode == Addressing_Invalid) return false;
-			convert_to_typed(c, &expected, t_u32); if (expected.mode == Addressing_Invalid) return false;
-			convert_to_typed(c, &timeout, t_i64);  if (timeout.mode == Addressing_Invalid) return false;
-
-			if (!is_operand_value(ptr) || !check_is_assignable_to(c, &ptr, t_u32_ptr)) {
-				gbString e = expr_to_string(ptr.expr);
-				gbString t = type_to_string(ptr.type);
-				error(ptr.expr, "'%.*s' expected ^u32 for the memory pointer, got '%s' of type %s", LIT(builtin_name), e, t);
-				gb_string_free(t);
-				gb_string_free(e);
-				return false;
-			}
-
-			if (!is_operand_value(expected) || !check_is_assignable_to(c, &expected, t_u32)) {
-				gbString e = expr_to_string(expected.expr);
-				gbString t = type_to_string(expected.type);
-				error(expected.expr, "'%.*s' expected u32 for the 'expected' value, got '%s' of type %s", LIT(builtin_name), e, t);
-				gb_string_free(t);
-				gb_string_free(e);
-				return false;
-			}
-
-			if (!is_operand_value(timeout) || !check_is_assignable_to(c, &timeout, t_i64)) {
-				gbString e = expr_to_string(timeout.expr);
-				gbString t = type_to_string(timeout.type);
-				error(timeout.expr, "'%.*s' expected i64 for the timeout, got '%s' of type %s", LIT(builtin_name), e, t);
-				gb_string_free(t);
-				gb_string_free(e);
-				return false;
-			}
-
-			operand->mode = Addressing_Value;
-			operand->type = t_u32;
-			operand->value = {};
-			break;
-		}
-		break;
-	case BuiltinProc_wasm_memory_atomic_notify32:
-		{
-			if (!is_arch_wasm()) {
-				error(call, "'%.*s' is only allowed on wasm targets", LIT(builtin_name));
-				return false;
-			}
-
-			if (!check_target_feature_is_enabled(str_lit("atomics"), nullptr)) {
-				error(call, "'%.*s' requires target feature 'atomics' to be enabled, enable it with -target-features:\"atomics\" or choose a different -microarch", LIT(builtin_name));
-				return false;
-			}
-
-			Operand ptr = {};
-			Operand waiters = {};
-			check_expr(c, &ptr,     ce->args[0]); if (ptr.mode == Addressing_Invalid) return false;
-			check_expr(c, &waiters, ce->args[1]); if (waiters.mode == Addressing_Invalid) return false;
-
-			Type *t_u32_ptr = alloc_type_pointer(t_u32);
-			convert_to_typed(c, &ptr, t_u32_ptr); if (ptr.mode == Addressing_Invalid) return false;
-			convert_to_typed(c, &waiters, t_u32); if (waiters.mode == Addressing_Invalid) return false;
-
-			if (!is_operand_value(ptr) || !check_is_assignable_to(c, &ptr, t_u32_ptr)) {
-				gbString e = expr_to_string(ptr.expr);
-				gbString t = type_to_string(ptr.type);
-				error(ptr.expr, "'%.*s' expected ^u32 for the memory pointer, got '%s' of type %s", LIT(builtin_name), e, t);
-				gb_string_free(t);
-				gb_string_free(e);
-				return false;
-			}
-
-			if (!is_operand_value(waiters) || !check_is_assignable_to(c, &waiters, t_u32)) {
-				gbString e = expr_to_string(waiters.expr);
-				gbString t = type_to_string(waiters.type);
-				error(waiters.expr, "'%.*s' expected u32 for the 'waiters' value, got '%s' of type %s", LIT(builtin_name), e, t);
-				gb_string_free(t);
-				gb_string_free(e);
-				return false;
-			}
-
-			operand->mode = Addressing_Value;
-			operand->type = t_u32;
-			operand->value = {};
-			break;
-		}
-		break;
-
 	case BuiltinProc_x86_cpuid:
 		{
 			if (!is_arch_x86()) {
-				error(call, "'%.*s' is only allowed on x86 targets (i386, amd64)", LIT(builtin_name));
+				error(call, "'%.*s' is only allowed on amd64 targets", LIT(builtin_name));
 				return false;
 			}
 
@@ -9258,7 +8922,7 @@ gb_internal bool check_builtin_procedure(CheckerContext *c, Operand *operand, As
 	case BuiltinProc_x86_xgetbv:
 		{
 			if (!is_arch_x86()) {
-				error(call, "'%.*s' is only allowed on x86 targets (i386, amd64)", LIT(builtin_name));
+				error(call, "'%.*s' is only allowed on amd64 targets", LIT(builtin_name));
 				return false;
 			}
 
@@ -9282,7 +8946,7 @@ gb_internal bool check_builtin_procedure(CheckerContext *c, Operand *operand, As
 
 	case BuiltinProc_valgrind_client_request:
 		{
-			// NOTE(bill): Check it but make it a no-op for non x86 (i386, amd64) targets
+			// NOTE(bill): Check it but make it a no-op on ARM64.
 
 			enum {ARG_COUNT = 7};
 			GB_ASSERT(builtin_procs[BuiltinProc_valgrind_client_request].arg_count == ARG_COUNT);

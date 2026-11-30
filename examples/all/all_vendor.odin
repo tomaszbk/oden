@@ -1,12 +1,9 @@
-#+build !js
-#+build !riscv64
 package all
 
 @(require) import "vendor:cgltf"
 @(require) import "vendor:curl"
 @(require) import "vendor:ENet"
 @(require) import "vendor:OpenEXRCore"
-@(require) import "vendor:ggpo"
 @(require) import "vendor:OpenGL"
 @(require) import "vendor:glfw"
 @(require) import "vendor:microui"
@@ -30,11 +27,6 @@ package all
 @(require) import "vendor:nanovg/gl"
 @(require) import "vendor:fontstash"
 
-@(require) import "vendor:directx/dxc"
-@(require) import "vendor:directx/d3d11"
-@(require) import "vendor:directx/d3d12"
-@(require) import "vendor:directx/d3d_compiler"
-@(require) import "vendor:directx/dxgi"
 @(require) import "vendor:commonmark"
 
 @(require) import "vendor:stb/easy_font"

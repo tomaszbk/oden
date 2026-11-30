@@ -7,11 +7,7 @@ import "core:testing"
 
 @(test)
 test_split_list :: proc(t: ^testing.T) {
-	when ODIN_OS == .Windows {
-		test_split_list_windows(t)
-	} else {
-		test_split_list_unix(t)
-	}
+	test_split_list_unix(t)
 }
 
 test_split_list_windows :: proc(t: ^testing.T) {
@@ -142,15 +138,8 @@ test_dir :: proc(t: ^testing.T) {
 		{"W:/Odin/odin", "W:/Odin"},
 		{"",             "."},
 	}
-	when ODIN_OS == .Windows {
-		@static os_dirs := [][2]string{
-			{"W:\\Odin\\odin", "W:\\Odin"},
-			{"W:/odin",        "W:/"},
-		}
-	} else {
-		@static os_dirs := [][2]string{
-			{"/bin", "/"},
-		}
+	@static os_dirs := [][2]string{
+		{"/bin", "/"},
 	}
 
 	for d in dirs {

@@ -1,4 +1,3 @@
-#+build !windows
 package os
 
 import "base:intrinsics"

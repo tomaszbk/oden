@@ -1,5 +1,4 @@
 // An Odin-native source port of [[ Fontstash ; https://github.com/memononen/fontstash ]].
-#+feature using-stmt
 package fontstash
 
 import "base:runtime"
@@ -212,20 +211,20 @@ __atlasReset :: proc(ctx: ^FontContext, w, h: int) {
 	})
 }
 
-__AtlasAddSkylineLevel :: proc(using ctx: ^FontContext, idx: int, x, y, w, h: int) {
+__AtlasAddSkylineLevel :: proc(ctx: ^FontContext, idx: int, x, y, w, h: int) {
 	// insert new node
 	__atlasInsertNode(ctx, idx, x, y + h, w)
 
 	// Delete skyline segments that fall under the shadow of the new segment.
-	for i := idx + 1; i < len(nodes); i += 1 {
-		if nodes[i].x >= nodes[i-1].x + nodes[i-1].width {
+	for i := idx + 1; i < len(ctx.nodes); i += 1 {
+		if ctx.nodes[i].x >= ctx.nodes[i-1].x + ctx.nodes[i-1].width {
 			break
 		}
-		shrink := nodes[i-1].x + nodes[i-1].width - nodes[i].x
-		nodes[i].x += i16(shrink)
-		nodes[i].width -= i16(shrink)
+		shrink := ctx.nodes[i-1].x + ctx.nodes[i-1].width - ctx.nodes[i].x
+		ctx.nodes[i].x += i16(shrink)
+		ctx.nodes[i].width -= i16(shrink)
 
-		if nodes[i].width > 0 {
+		if ctx.nodes[i].width > 0 {
 			break
 		}
 		__atlasRemoveNode(ctx, i)
@@ -233,9 +232,9 @@ __AtlasAddSkylineLevel :: proc(using ctx: ^FontContext, idx: int, x, y, w, h: in
 	}
 
 	// Merge same height skyline segments that are next to each other.
-	for i := 0; i < len(nodes) - 1; /**/ {
-		if nodes[i].y == nodes[i+1].y {
-			nodes[i].width += nodes[i+1].width
+	for i := 0; i < len(ctx.nodes) - 1; /**/ {
+		if ctx.nodes[i].y == ctx.nodes[i+1].y {
+			ctx.nodes[i].width += ctx.nodes[i+1].width
 			__atlasRemoveNode(ctx, i+1)
 		} else {
 			i += 1
@@ -243,50 +242,50 @@ __AtlasAddSkylineLevel :: proc(using ctx: ^FontContext, idx: int, x, y, w, h: in
 	}
 }
 
-__AtlasRectFits :: proc(using ctx: ^FontContext, i, w, h: int) -> int {
+__AtlasRectFits :: proc(ctx: ^FontContext, i, w, h: int) -> int {
 	// Checks if there is enough space at the location of skyline span 'i',
 	// and return the max height of all skyline spans under that at that location,
 	// (think tetris block being dropped at that position). Or -1 if no space found.
 
 	i := i
-	x, y := int(nodes[i].x), int(nodes[i].y)
+	x, y := int(ctx.nodes[i].x), int(ctx.nodes[i].y)
 
-	if x + w > width {
+	if x + w > ctx.width {
 		return -1
 	}
 
 	space_left := w
 	for space_left > 0 {
-		if i == len(nodes) {
+		if i == len(ctx.nodes) {
 			return -1
 		}
 
-		y = max(y, int(nodes[i].y))
-		if y + h > height {
+		y = max(y, int(ctx.nodes[i].y))
+		if y + h > ctx.height {
 			return -1
 		}
 
-		space_left -= int(nodes[i].width)
+		space_left -= int(ctx.nodes[i].width)
 		i += 1
 	}
 
 	return y
 }
 
-__AtlasAddRect :: proc(using ctx: ^FontContext, rw, rh: int) -> (rx, ry: int, ok: bool) {
-	bestw, besth := width, height
+__AtlasAddRect :: proc(ctx: ^FontContext, rw, rh: int) -> (rx, ry: int, ok: bool) {
+	bestw, besth := ctx.width, ctx.height
 	besti, bestx, besty := -1, -1, -1
 
 	// Bottom left fit heuristic.
-	for i in 0..<len(nodes) {
+	for i in 0..<len(ctx.nodes) {
 		y := __AtlasRectFits(ctx, i, rw, rh)
 		
 		if y != -1 {
-			if y + rh < besth || (y + rh == besth && int(nodes[i].width) < bestw) {
+			if y + rh < besth || (y + rh == besth && int(ctx.nodes[i].width) < bestw) {
 				besti = i
-				bestw = int(nodes[i].width)
+				bestw = int(ctx.nodes[i].width)
 				besth = y + rh
-				bestx = int(nodes[i].x)
+				bestx = int(ctx.nodes[i].x)
 				besty = y
 			}
 		}
@@ -753,20 +752,20 @@ LineBounds :: proc(ctx: ^FontContext, y: f32) -> (miny, maxy: f32) {
 }
 
 // reset dirty rect
-__dirtyRectReset :: proc(using ctx: ^FontContext) {
-	dirtyRect[0] = f32(width)
-	dirtyRect[1] = f32(height)
-	dirtyRect[2] = 0
-	dirtyRect[3] = 0
+__dirtyRectReset :: proc(ctx: ^FontContext) {
+	ctx.dirtyRect[0] = f32(ctx.width)
+	ctx.dirtyRect[1] = f32(ctx.height)
+	ctx.dirtyRect[2] = 0
+	ctx.dirtyRect[3] = 0
 }
 
 // true when the dirty rectangle is valid and needs a texture update on the gpu
-ValidateTexture :: proc(using ctx: ^FontContext, dirty: ^[4]f32) -> bool {
-	if dirtyRect[0] < dirtyRect[2] && dirtyRect[1] < dirtyRect[3] {
-		dirty[0] = dirtyRect[0]
-		dirty[1] = dirtyRect[1]
-		dirty[2] = dirtyRect[2]
-		dirty[3] = dirtyRect[3]
+ValidateTexture :: proc(ctx: ^FontContext, dirty: ^[4]f32) -> bool {
+	if ctx.dirtyRect[0] < ctx.dirtyRect[2] && ctx.dirtyRect[1] < ctx.dirtyRect[3] {
+		dirty[0] = ctx.dirtyRect[0]
+		dirty[1] = ctx.dirtyRect[1]
+		dirty[2] = ctx.dirtyRect[2]
+		dirty[3] = ctx.dirtyRect[3]
 		__dirtyRectReset(ctx)
 		return true
 	}
@@ -875,22 +874,22 @@ TextIter :: struct {
 }
 
 // push a state, copies the current one over to the next one
-PushState :: proc(using ctx: ^FontContext, loc := #caller_location) #no_bounds_check {
-	runtime.bounds_check_error_loc(loc, state_count, MAX_STATES)
+PushState :: proc(ctx: ^FontContext, loc := #caller_location) #no_bounds_check {
+	runtime.bounds_check_error_loc(loc, ctx.state_count, MAX_STATES)
 
-	if state_count > 0 {
-		states[state_count] = states[state_count - 1]
+	if ctx.state_count > 0 {
+		ctx.states[ctx.state_count] = ctx.states[ctx.state_count - 1]
 	}
 
-	state_count += 1
+	ctx.state_count += 1
 }
 
 // pop a state 
-PopState :: proc(using ctx: ^FontContext) {
-	if state_count <= 1 {
+PopState :: proc(ctx: ^FontContext) {
+	if ctx.state_count <= 1 {
 		log.error("FONTSTASH: state underflow! to many pops were called")
 	} else {
-		state_count -= 1
+		ctx.state_count -= 1
 	}
 }
 
@@ -1178,11 +1177,11 @@ BeginState :: proc(ctx: ^FontContext) {
 }
 
 // checks for texture updates after potential __getGlyph calls
-EndState :: proc(using ctx: ^FontContext) {
+EndState :: proc(ctx: ^FontContext) {
 	// check for texture update
-	if dirtyRect[0] < dirtyRect[2] && dirtyRect[1] < dirtyRect[3] {
-		if callbackUpdate != nil {
-			callbackUpdate(userData, dirtyRect, raw_data(textureData))
+	if ctx.dirtyRect[0] < ctx.dirtyRect[2] && ctx.dirtyRect[1] < ctx.dirtyRect[3] {
+		if ctx.callbackUpdate != nil {
+			ctx.callbackUpdate(ctx.userData, ctx.dirtyRect, raw_data(ctx.textureData))
 		}
 		__dirtyRectReset(ctx)
 	}

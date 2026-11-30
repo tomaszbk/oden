@@ -1,4 +1,3 @@
-#+build !js
 package tga
 
 import "base:runtime"

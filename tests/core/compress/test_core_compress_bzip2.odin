@@ -1,6 +1,3 @@
-#+build !freebsd
-#+build !netbsd
-#+build !openbsd
 package test_core_compress
 
 import "core:bytes"

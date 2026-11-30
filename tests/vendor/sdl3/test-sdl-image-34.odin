@@ -71,9 +71,5 @@ test_sdl_image_34 :: proc(t: ^testing.T) {
 	}
 	log.infof("SDL3_image formats since 3.4 %v", working[:])
 
-	when ODIN_OS == .Windows {
-		testing.expectf(t, len(working) == len(Format34), "SDL3_image could only write and read %v of all %v formats, its DLLs are missing or the wrong version", working[:], len(Format34))
-	} else {
-		testing.expect(t, len(working) > 0, "SDL3_image works with no format at all")
-	}
+	testing.expect(t, len(working) > 0, "SDL3_image works with no format at all")
 }

@@ -271,7 +271,7 @@ desktop.ini
 Thumbs.db
 
 # - Linux/MacOS
-odin
+/oden
 !odin/
 **/*.dSYM
 *.bin

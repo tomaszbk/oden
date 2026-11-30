@@ -1,4 +1,3 @@
-#+build darwin, freebsd, openbsd, netbsd, linux, windows, wasi
 #+private
 package net
 

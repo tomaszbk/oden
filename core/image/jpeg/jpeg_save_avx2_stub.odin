@@ -1,4 +1,4 @@
-#+build !amd64
+#+build darwin
 package jpeg
 
 @(private)

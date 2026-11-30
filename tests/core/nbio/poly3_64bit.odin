@@ -1,4 +1,3 @@
-#+build amd64, arm64, riscv64
 package tests_nbio
 
 import "core:nbio"

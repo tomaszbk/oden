@@ -1,4 +1,4 @@
-#+build darwin:default
+#+build darwin
 
 package glfw
 

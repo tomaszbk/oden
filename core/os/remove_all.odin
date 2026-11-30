@@ -1,5 +1,4 @@
 #+private
-#+build linux, darwin, netbsd, freebsd, openbsd, windows, wasi
 package os
 
 import "base:runtime"

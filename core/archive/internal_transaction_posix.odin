@@ -1,5 +1,5 @@
 #+private
-#+build darwin, freebsd, netbsd, openbsd
+#+build darwin
 package archive
 
 import "base:runtime"
@@ -7,11 +7,7 @@ import "core:c"
 import "core:os"
 import "core:sys/posix"
 
-when ODIN_OS == .Darwin {
-	foreign import libc "system:System"
-} else {
-	foreign import libc "system:c"
-}
+foreign import libc "system:System"
 
 LOCK_SH :: 1
 LOCK_EX :: 2

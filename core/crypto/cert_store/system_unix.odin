@@ -1,4 +1,4 @@
-#+build linux, freebsd, netbsd, openbsd
+#+build linux
 #+private
 package cert_store
 

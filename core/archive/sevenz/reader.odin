@@ -445,9 +445,7 @@ _register :: proc "contextless" () {
 		extract          = _archive_extract,
 		open_member      = _archive_open_member,
 	}
-	when ODIN_OS != .JS {
-		procs.open_path = _archive_open_path
-	}
+	procs.open_path = _archive_open_path
 	archive._register(.SevenZ, procs)
 }
 

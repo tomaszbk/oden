@@ -1,4 +1,4 @@
-#+build amd64
+#+build linux
 package linux
 
 // AMD64 uses the new way to define syscalls, i.e. one that

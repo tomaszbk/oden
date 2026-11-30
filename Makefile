@@ -1,25 +1,18 @@
-all: default
+.PHONY: all debug release check test demo
 
-demo:
-	./odin run examples/demo/demo.odin -file
-
-report:
-	./odin report
-
-default:
-	PROGRAM=make ./build_odin.sh # debug
+all: debug
 
 debug:
-	./build_odin.sh debug
+	./build_oden.sh debug
 
 release:
-	./build_odin.sh release
+	./build_oden.sh release
 
-release-native:
-	./build_odin.sh release-native
+check:
+	./check_all.sh
 
-release_native:
-	./build_odin.sh release-native
+test:
+	./run_tests.sh
 
-nightly:
-	./build_odin.sh nightly
+demo:
+	./oden run examples/demo

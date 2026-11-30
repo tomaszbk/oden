@@ -234,15 +234,10 @@ foreign lib {
 }
 
 
-when ODIN_PLATFORM_SUBTARGET == .Default {
-	@(objc_class="GKGameCenterViewController", objc_superclass=UI_ViewController)
-	GameCenterViewController :: struct {
-		using _: UI_ViewController,
-		using _: ViewController,
-	}
-} else when ODIN_PLATFORM_SUBTARGET_IOS {
-	@(objc_class="GKGameCenterViewController", objc_superclass=UI_NavigationController)
-	GameCenterViewController :: struct { using _: UI_NavigationController}
+@(objc_class="GKGameCenterViewController", objc_superclass=UI_ViewController)
+GameCenterViewController :: struct {
+	using _: UI_ViewController,
+	using _: ViewController,
 }
 
 foreign lib {

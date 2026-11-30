@@ -1,4 +1,4 @@
-#+build darwin:default
+#+build darwin
 package wgpu_glfw_glue
 
 import    "vendor:glfw"

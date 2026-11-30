@@ -1,4 +1,3 @@
-#+build linux, darwin, netbsd, openbsd, freebsd
 package posix
 
 import "core:c"
@@ -158,21 +157,7 @@ when ODIN_OS == .Darwin {
 
 	P_tmpdir :: "/var/tmp/"
 
-} else when ODIN_OS == .FreeBSD || ODIN_OS == .NetBSD || ODIN_OS == .OpenBSD {
-
-	L_ctermid :: 1024
-	L_tmpnam  :: 1024
-
-	P_tmpdir :: "/tmp/"
-
-} else when ODIN_PLATFORM_SUBTARGET == .Android {
-
-	L_ctermid :: 1024
-	L_tmpnam  :: 4096
-
-	P_tmpdir :: "/tmp/"
-
-} else when ODIN_OS == .Linux {
+} else {
 
 	L_ctermid :: 20 // 20 on musl, 9 on glibc
 	L_tmpnam  :: 20
