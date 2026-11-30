@@ -1178,7 +1178,7 @@ gb_internal bool parse_build_flags(Array<String> args) {
 							} else {
 								gb_printf_err("Unknown build mode '%.*s'\n", LIT(str));
 								gb_printf_err("Valid build modes:\n");
-								gb_printf_err("\tdll, shared, dynamic\n");
+								gb_printf_err("\tshared, dynamic\n");
 								gb_printf_err("\tlib, static\n");
 								gb_printf_err("\tobj, object\n");
 								gb_printf_err("\texe\n");
@@ -2760,7 +2760,6 @@ gb_internal int print_show_help(String const arg0, String command, String option
 			print_usage_line(2, "Available options:");
 				print_usage_line(3, "-build-mode:exe         Builds as an executable.");
 				print_usage_line(3, "-build-mode:test        Builds as an executable that executes tests.");
-				print_usage_line(3, "-build-mode:dll         Builds as a dynamically linked library.");
 				print_usage_line(3, "-build-mode:shared      Builds as a dynamically linked library.");
 				print_usage_line(3, "-build-mode:dynamic     Builds as a dynamically linked library.");
 				print_usage_line(3, "-build-mode:lib         Builds as a statically linked library.");

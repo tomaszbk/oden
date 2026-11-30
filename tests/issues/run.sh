@@ -846,7 +846,7 @@ else
 fi
 test ! -e no_such_dir
 
-"$ODEN" build issue_7990/.hiddendir -build-mode:dll -out:no_extension
+"$ODEN" build issue_7990/.hiddendir -build-mode:shared -out:no_extension
 test -f no_extension.so || test -f no_extension.dylib || test -f no_extension.dll
 
 DIRECTIVES_OUT=$("$ODEN" check ../test_paths_directives -no-entry-point $COMMON_CHECK 2>&1 || true)
@@ -900,7 +900,7 @@ echo keep > tempfiles/t-helper.ll
 echo keep > tempfiles/dll/t-helper.o
 "$ODEN" build ../test_paths_tempfiles $COMMON -out:tempfiles/t
 ./tempfiles/t
-"$ODEN" build ../test_paths_tempfiles $COMMON -build-mode:dll -out:tempfiles/dll/t.so
+"$ODEN" build ../test_paths_tempfiles $COMMON -build-mode:shared -out:tempfiles/dll/t.so
 [[ -f tempfiles/t-helper.ll ]]
 [[ -f tempfiles/dll/t-helper.o ]]
 
@@ -911,7 +911,7 @@ if [[ $(uname) == Darwin ]]; then
 	"$ODEN" build ../test_paths_needed/darwin $COMMON -out:needed/darwin_system_dylib
 	./needed/darwin_system_dylib
 elif command -v readelf > /dev/null; then
-	"$ODEN" build needed/lib $COMMON -build-mode:dll -out:needed/lib/libtpneeded.so
+	"$ODEN" build needed/lib $COMMON -build-mode:shared -out:needed/lib/libtpneeded.so
 	"$ODEN" build needed/app $COMMON -out:needed/lib/app
 	./needed/lib/app
 	[[ $(readelf -d needed/lib/app | grep -c -F '[libtpneeded.so]') -eq 1 ]]

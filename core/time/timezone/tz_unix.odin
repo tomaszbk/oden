@@ -1,70 +1,25 @@
 #+private
 package timezone
 
+import "core:mem"
 import "core:os"
 import "core:strings"
 import "core:time/datetime"
 import "core:path/filepath"
 
-local_tz_name :: proc(allocator := context.allocator) -> (name: string, success: bool) {
-	local_str, ok := os.lookup_env("TZ", allocator)
-	if !ok {
-		orig_localtime_path := "/etc/localtime"
-		path, err := os.get_absolute_path(orig_localtime_path, allocator)
-		if err != nil {
-			// If we can't find /etc/localtime, fallback to UTC
-			if err == .Not_Exist {
-				str, err2 := strings.clone("UTC", allocator)
-				if err2 != nil { return }
-				return str, true
-			}
-
-			return
-		}
-		defer delete(path, allocator)
-
-		// FreeBSD makes me sad.
-		// This is a hackaround, because FreeBSD copies rather than softlinks their local timezone file,
-		// *sometimes* and then stores the original name of the timezone in /var/db/zoneinfo instead
-		if path == orig_localtime_path {
-			data, data_err := os.read_entire_file("/var/db/zoneinfo", allocator)
-			if data_err != nil {
-				return "", false
-			}
-			return strings.trim_right_space(string(data)), true
-		}
-
-		// Looking for tz path (ex fmt: "UTC", "Etc/UTC" or "America/Los_Angeles")
-		path_dir, path_file := os.split_path(path)
-
-		if path_dir == "" {
-			return
-		}
-		upper_path_dir, upper_path_chunk := os.split_path(path_dir[:len(path_dir)])
-		if upper_path_dir == "" {
-			return
-		}
-
-		if strings.contains(upper_path_chunk, "zoneinfo") {
-			region_str, err := strings.clone(path_file, allocator)
-			if err != nil { return }
-			return region_str, true
-		} else {
-			region_str, region_str_err := os.join_path({upper_path_chunk, path_file}, allocator = allocator)
-			if region_str_err != nil { return }
-			return region_str, true
-		}
+load_local_region :: proc(allocator: mem.Allocator) -> (region: ^datetime.TZ_Region, ok: bool) {
+	path, err := os.get_absolute_path("/etc/localtime", allocator)
+	if err != nil {
+		return nil, err == .Not_Exist
 	}
+	defer delete(path, allocator)
 
-	if local_str == "" {
-		delete(local_str, allocator)
-
-		str, err := strings.clone("UTC", allocator)
-		if err != nil { return }
-		return str, true
+	name := "local"
+	marker :: "/zoneinfo/"
+	if marker_at := strings.index(path, marker); marker_at >= 0 {
+		name = path[marker_at + len(marker):]
 	}
-
-	return local_str, true
+	return load_tzif_file(path, name, allocator)
 }
 
 _region_load :: proc(_reg_str: string, allocator := context.allocator) -> (out_reg: ^datetime.TZ_Region, success: bool) {
@@ -73,16 +28,19 @@ _region_load :: proc(_reg_str: string, allocator := context.allocator) -> (out_r
 		return nil, true
 	}
 
+	local_name := ""
+	defer delete(local_name, allocator)
 	if reg_str == "local" {
-		local_name := local_tz_name(allocator) or_return
-		if local_name == "UTC" {
-			delete(local_name, allocator)
+		ok: bool
+		local_name, ok = os.lookup_env("TZ", allocator)
+		if !ok {
+			return load_local_region(allocator)
+		}
+		if local_name == "" || local_name == "UTC" {
 			return nil, true
 		}
-
 		reg_str = local_name
 	}
-	defer if _reg_str == "local" { delete(reg_str, allocator) }
 
 	tzdir_str, tzdir_ok := os.lookup_env("TZDIR", allocator)
 	defer if tzdir_ok { delete(tzdir_str, allocator) }

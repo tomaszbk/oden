@@ -36,4 +36,5 @@ jobs:
           ./tests/oden/run.sh
           ./oden run examples/demo
           ./oden test tests/internal -all-packages
+          ./oden test tests/core/os -all-packages
           (cd tests/abi && ./run.sh)
